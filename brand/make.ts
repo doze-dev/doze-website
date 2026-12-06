@@ -31,7 +31,7 @@ function twigs(color: string) {
   </g>`;
 }
 
-function cloud(color: string, letters: string) {
+function cloud(color: string, letters: string | null) {
   return `<g fill="${color}">
     <rect x="398" y="166" width="254" height="66" rx="33" />
     <circle cx="430" cy="200" r="32" />
@@ -39,15 +39,15 @@ function cloud(color: string, letters: string) {
     <circle cx="550" cy="140" r="62" />
     <circle cx="614" cy="182" r="44" />
   </g>
-  <path transform="translate(525 186)" fill="${letters}" d="${AWS}" />`;
+  ${letters ? `<path transform="translate(525 186)" fill="${letters}" d="${AWS}" />` : ""}`;
 }
 
 function z(x: number, y: number, s: number, w: number) {
   return `<path d="M${x} ${y}h${s}l${-s} ${s}h${s}" stroke-width="${w}" />`;
 }
 
-function icon(o: { bat: string; accent: string; perch: Perch; sleep: boolean }) {
-  const perch = o.perch === "cloud" ? cloud(o.bat, o.accent) : o.perch === "twigs" ? twigs(o.bat) : "";
+function icon(o: { bat: string; accent: string; perch: Perch; sleep: boolean; letters?: boolean }) {
+  const perch = o.perch === "cloud" ? cloud(o.bat, o.letters === false ? null : o.accent) : o.perch === "twigs" ? twigs(o.bat) : "";
   // A sleeping bat moves left to make room for its z's, which rise to the right.
   const cx = o.sleep ? 455 : o.perch === "twigs" ? 500 : 520;
   const cy = o.perch === "twigs" ? 452 : 440;
@@ -72,7 +72,20 @@ const icons = {
   doze: { bat: "#3A2448", accent: "#F0A24B", perch: "branch" as Perch, sleep: true },
   "doze-kafka": { bat: "#16150F", accent: "#FFD60A", perch: "twigs" as Perch, sleep: false },
   "doze-aws": { bat: "#1F2A44", accent: "#5BB8E8", perch: "cloud" as Perch, sleep: false },
+  // The products by their names since the repository split (2026-12): doze-cloud's cloud carries no letters, so the
+  // mark names no other company's product; doze-broker is the doze-kafka tile.
+  "doze-cloud": { bat: "#1F2A44", accent: "#5BB8E8", perch: "cloud" as Perch, sleep: false, letters: false },
+  "doze-broker": { bat: "#16150F", accent: "#FFD60A", perch: "twigs" as Perch, sleep: false },
 };
+
+// The doze mark on its own: the plain bat, in the amber of the moon, no tile; its closed eyes are cut out of it, so they
+// read on any ground. Its viewBox is the traced body's box
+// (measured in a browser), so it sits tight against its neighbours in a header.
+const BAT_BOX = "360 182 320 598";
+await Bun.write(
+  "../public/brand/doze-bat.svg",
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${BAT_BOX}" width="320" height="598"><title>doze</title><mask id="eyes"><rect x="0" y="0" width="1000" height="1000" fill="#fff"/><g fill="#000">${eyes}</g></mask><g fill="#F0A24B" mask="url(#eyes)">${body}</g></svg>\n`,
+);
 
 for (const [name, v] of Object.entries(icons)) await Bun.write(`../public/brand/${name}.svg`, icon(v));
 console.log("wrote", Object.keys(icons).join(", "));
