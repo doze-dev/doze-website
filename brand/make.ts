@@ -16,24 +16,21 @@ const AWS =
 
 type Perch = "branch" | "twigs" | "cloud" | "container";
 
-// A shipping container, side on, solid in the bat's colour, its underside where the traced bar is: the bat's feet
-// grip it, as the broker bat grips its branch. Its ribs and corner castings are cut in the tile's colour; at 16 px
-// they close up and it reads as a box.
+// A shipping container in three-quarter view, solid in the bat's colour: the long corrugated side faces you, the
+// door end and roof recede up and to the right. Its underside is where the traced bar is, so the bat's feet grip it as
+// the broker bat grips its branch. Edges, ribs and the door's two locking bars are cut in the tile's colour; at 16 px
+// they close up and it reads as a box with a slanted end. Drawn a little smaller (0.98) about its underside.
 function container(color: string, cut: string) {
-  // Side on: a frame (corner posts and top and bottom rails), the corrugated wall between, and the four corner
-  // castings with their oval holes, which make it a shipping container rather than any box.
-  const ribs = Array.from({ length: 10 }, (_, i) => `<path d="M${384 + i * 30} 94V194" />`).join("");
-  const holes = [
-    [349, 76],
-    [669, 76],
-    [349, 198],
-    [669, 198],
-  ]
-    .map(([x, y]) => `<rect x="${x}" y="${y}" width="22" height="12" rx="6" />`)
-    .join("");
-  return `<rect x="336" y="66" width="368" height="156" rx="12" fill="${color}" />
-  <g stroke="${cut}" fill="none" stroke-linecap="round" stroke-width="11">${ribs}</g>
-  <g fill="${cut}">${holes}</g>`;
+  const ribs = Array.from({ length: 12 }, (_, i) => `<path d="M${(358 + (256 * i) / 11).toFixed(1)} 100V206" stroke-width="6" />`).join("");
+  return `<g transform="translate(520 222) scale(0.98) translate(-520 -222)">
+  <path d="M336 84H636L706 46V188L636 222H336Z" fill="${color}" />
+  <path d="M336 84L398 50H706L636 84" fill="${color}" />
+  <g stroke="${cut}" fill="none" stroke-linejoin="round">
+    <path d="M336 84H636V222M636 84L706 46" stroke-width="7" />
+    ${ribs}
+    <path d="M660 88V198M684 76V186" stroke-width="6" stroke-linecap="round" />
+  </g>
+  </g>`;
 }
 
 // doze's branch, grown into a small network: two twigs end in ring nodes,
@@ -103,8 +100,8 @@ const icons = {
   // mark names no other company's product; doze-broker is the doze-kafka tile.
   "doze-cloud": { bat: "#1F2A44", accent: "#5BB8E8", perch: "cloud" as Perch, sleep: false, letters: false },
   "doze-broker": { bat: "#16150F", accent: "#FFD60A", perch: "twigs" as Perch, sleep: false },
-  // doze-containers (2026-12): the bat hangs from a shipping container.
-  "doze-containers": { bat: "#12241C", accent: "#3DD68C", perch: "container" as Perch, sleep: false },
+  // doze-containers (2026-12): the bat hangs from a shipping container, on violet (the owner's pick, round 2).
+  "doze-containers": { bat: "#21113A", accent: "#A97CF5", perch: "container" as Perch, sleep: false },
 };
 
 // The doze mark on its own: the plain bat, in the amber of the moon, no tile; its closed eyes are cut out of it, so they
