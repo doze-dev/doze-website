@@ -14,7 +14,27 @@ const eyes = [paths[4], paths[5]].map((d) => `<path d="${d}" />`).join("");
 const AWS =
   "M-39.88 20.45L-42.31 13.25L-57.51 13.25L-59.94 20.45L-70.33 20.45L-55.59-20.27L-44.11-20.27L-29.38 20.45L-39.88 20.45ZM-54.90 5.60L-44.86 5.60L-49.91-9.31L-54.90 5.60ZM22.77-20.27L33.44-20.27L22.82 20.45L10.82 20.45L4.32-6.35L-2.41 20.45L-14.41 20.45L-24.74-20.27L-14.12-20.27L-8.26 9.37L-1.01-20.27L9.89-20.27L16.85 9.37L22.77-20.27ZM55.48 20.85Q51.01 20.85 47.47 19.40Q43.94 17.95 41.82 15.11Q39.70 12.27 39.59 8.26L39.59 8.26L50.14 8.26Q50.37 10.53 51.71 11.72Q53.04 12.91 55.19 12.91L55.19 12.91Q57.39 12.91 58.67 11.89Q59.94 10.88 59.94 9.08L59.94 9.08Q59.94 7.57 58.93 6.58Q57.91 5.60 56.43 4.96Q54.96 4.32 52.23 3.51L52.23 3.51Q48.29 2.29 45.79 1.07Q43.30-0.14 41.50-2.52Q39.70-4.90 39.70-8.73L39.70-8.73Q39.70-14.41 43.82-17.63Q47.94-20.85 54.55-20.85L54.55-20.85Q61.28-20.85 65.40-17.63Q69.51-14.41 69.80-8.67L69.80-8.67L59.07-8.67Q58.96-10.64 57.62-11.77Q56.29-12.91 54.20-12.91L54.20-12.91Q52.40-12.91 51.30-11.95Q50.20-10.99 50.20-9.19L50.20-9.19Q50.20-7.22 52.06-6.12Q53.91-5.02 57.86-3.74L57.86-3.74Q61.80-2.41 64.26-1.19Q66.73 0.03 68.53 2.35Q70.33 4.67 70.33 8.32L70.33 8.32Q70.33 11.80 68.56 14.64Q66.79 17.49 63.42 19.17Q60.06 20.85 55.48 20.85L55.48 20.85Z";
 
-type Perch = "branch" | "twigs" | "cloud";
+type Perch = "branch" | "twigs" | "cloud" | "container";
+
+// A shipping container, side on, solid in the bat's colour, its underside where the traced bar is: the bat's feet
+// grip it, as the broker bat grips its branch. Its ribs and corner castings are cut in the tile's colour; at 16 px
+// they close up and it reads as a box.
+function container(color: string, cut: string) {
+  // Side on: a frame (corner posts and top and bottom rails), the corrugated wall between, and the four corner
+  // castings with their oval holes, which make it a shipping container rather than any box.
+  const ribs = Array.from({ length: 10 }, (_, i) => `<path d="M${384 + i * 30} 94V194" />`).join("");
+  const holes = [
+    [349, 76],
+    [669, 76],
+    [349, 198],
+    [669, 198],
+  ]
+    .map(([x, y]) => `<rect x="${x}" y="${y}" width="22" height="12" rx="6" />`)
+    .join("");
+  return `<rect x="336" y="66" width="368" height="156" rx="12" fill="${color}" />
+  <g stroke="${cut}" fill="none" stroke-linecap="round" stroke-width="11">${ribs}</g>
+  <g fill="${cut}">${holes}</g>`;
+}
 
 // doze's branch, grown into a small network: two twigs end in ring nodes,
 // and the branch ends in the largest ring. The branch covers the traced bar.
@@ -47,10 +67,17 @@ function z(x: number, y: number, s: number, w: number) {
 }
 
 function icon(o: { bat: string; accent: string; perch: Perch; sleep: boolean; letters?: boolean }) {
-  const perch = o.perch === "cloud" ? cloud(o.bat, o.letters === false ? null : o.accent) : o.perch === "twigs" ? twigs(o.bat) : "";
+  const perch =
+    o.perch === "cloud"
+      ? cloud(o.bat, o.letters === false ? null : o.accent)
+      : o.perch === "twigs"
+        ? twigs(o.bat)
+        : o.perch === "container"
+          ? container(o.bat, o.accent)
+          : "";
   // A sleeping bat moves left to make room for its z's, which rise to the right.
   const cx = o.sleep ? 455 : o.perch === "twigs" ? 500 : 520;
-  const cy = o.perch === "twigs" ? 452 : 440;
+  const cy = o.perch === "twigs" || o.perch === "container" ? 452 : 440;
   const zs = o.sleep
     ? `<g fill="none" stroke="${o.bat}" stroke-linecap="round" stroke-linejoin="round">
         ${z(640, 476, 34, 11)}${z(688, 368, 46, 13)}${z(744, 240, 60, 15)}
@@ -76,6 +103,8 @@ const icons = {
   // mark names no other company's product; doze-broker is the doze-kafka tile.
   "doze-cloud": { bat: "#1F2A44", accent: "#5BB8E8", perch: "cloud" as Perch, sleep: false, letters: false },
   "doze-broker": { bat: "#16150F", accent: "#FFD60A", perch: "twigs" as Perch, sleep: false },
+  // doze-containers (2026-12): the bat hangs from a shipping container.
+  "doze-containers": { bat: "#12241C", accent: "#3DD68C", perch: "container" as Perch, sleep: false },
 };
 
 // The doze mark on its own: the plain bat, in the amber of the moon, no tile; its closed eyes are cut out of it, so they
