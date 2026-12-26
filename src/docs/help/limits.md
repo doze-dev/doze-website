@@ -28,7 +28,7 @@ doze is before its first public release, a beta. Its commands and its file forma
 ## Linux
 
 - **A container can't reach your project's other blocks.** Your apps reach your containers, but a container can't call an app or another container through what `doze.hcl` gives it. `doze lint` warns when a file needs that. Containers on one Docker network do reach each other.
-- **Names need systemd-resolved or dnsmasq.** With anything else, use `names = false`.
+- **Names need systemd-resolved or dnsmasq.** With anything else, blocks are at `127.0.0.1` and their port.
 - **Repairs ask for your password.** On a Mac, a helper makes small ones without it.
 - **The container engine is a system service,** and whoever is in its group could take over the computer through it, as with Docker's group.
 - **There's no virtual machine,** so the engine's `memory` and `cpus` settings don't exist.
@@ -43,7 +43,8 @@ There's no doze for Windows today. Some of its code runs there, but containers d
 |---|---|
 | After a restart of the computer | Projects stay down until `doze up` |
 | Another computer | A project runs on one machine. Nobody else can connect to it |
-| Backups | doze has no command to copy data out or in. Use the database's own, as in [Your data](/docs/idea/data/#copy-it-out-and-back-in) |
+| Backups | Only when you run [`doze backup`](/docs/idea/data/#keep-a-copy): there's no schedule. The data sleeps while it's copied, and the file isn't encrypted |
+| A new major version | `doze restore` doesn't turn a database's files into those of another version. [Use a dump](/docs/guides/databases/#to-another-major-version) |
 | `container` blocks | No build, no `restart`, no `watch`. To rebuild your own code when it changes, use an `app` |
 | `watch` | doze looks at the files about once a second, less often after a quiet minute |
 | `download` in a `service` | `.tar.gz` or a single program, not `.zip` |

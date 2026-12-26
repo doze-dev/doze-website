@@ -67,7 +67,7 @@ container "db" {
 }
 ```
 
-If you turn names off with `defaults { names = false }`, blocks answer on `127.0.0.1` and their own port, and no two can share one.
+If you turn names off with `defaults { names = false }`, or [never set them up](/docs/idea/names/#before-its-done), blocks answer on `127.0.0.1` and their own port, and no two can share one.
 
 A container of the project reaches the other blocks at the same `.doze` names. That works on a Mac. On Linux, a container can't reach another block of its project yet; `doze lint` warns when one tries. An `app` can, on both.
 

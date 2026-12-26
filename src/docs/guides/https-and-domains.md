@@ -93,7 +93,7 @@ So prefer a name below yours, like `dev.example.com`. If you list `example.com` 
 | `example.localhost`, `web.shop.doze`, `127.0.0.1` | refused |
 | `*.com`, `*.github.io` | refused: other people's names are under them |
 
-Only an `app` can have `domains`, and names have to be on, which they are unless your file says `names = false`.
+Only an `app` can have `domains`, and it needs names: they're on unless your file says `names = false`, and open after [the set-up](/docs/idea/names/#the-one-time-set-up).
 
 ### Sign in with Google, GitHub and others
 

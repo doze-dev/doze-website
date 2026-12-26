@@ -11,11 +11,12 @@ doze starts doze-cloud for you, and `doze.hcl` is the only place it takes settin
 |---|---|
 | `port`, `listen`, `sleep`, `routes` | What doze itself does with the module: [doze.hcl](/docs/reference/doze-hcl/#module) |
 | `region` | `region` |
+| `iam` | `iam`: `"off"`, `"soft"` or `"enforce"` |
 | [`ses`](/registry/doze/aws/ses/) | `ses-sandbox` and the `ses-relay-…` options |
 | [`containers`](/registry/doze/aws/containers/) | `containers-socket` |
 | `bucket`, `queue` and the other things | What's made at the start |
 
-That's all of it today. **Every other option on this page has its normal value in a project.** The ones you're most likely to miss are `iam`, `sqs-skip-60s-waits`, `dynamodb-create-ms`, `logs-retention-days` and the variables that shorten waits. If you need one, [run doze-cloud by hand](/docs/aws/alone/) and give your programs that address.
+That's all of it today. **Every other option on this page has its normal value in a project.** The ones you're most likely to miss are `sqs-skip-60s-waits`, `dynamodb-create-ms`, `logs-retention-days` and the variables that shorten waits. If you need one, [run doze-cloud by hand](/docs/aws/alone/) and give your programs that address.
 
 ## By hand
 

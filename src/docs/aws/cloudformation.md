@@ -108,9 +108,7 @@ $ curl http://127.0.0.1:4566/_aws/execute-api/numj3uq7us\
 
 Many SAM templates print an address that ends in `amazonaws.com`, because the template spells it out. That one leads to AWS, where your API isn't. Use the one above.
 
-`Function`, `Api`, `SimpleTable`, `LayerVersion` and `StateMachine` work.
-
-> `HttpApi` doesn't work in the current release, nor does any template that makes an `AWS::ApiGatewayV2::Api`. The deployment fails with `The request must contain the parameter ApiId`, and the stack is left half removed. Use `Api` for now, or make the HTTP API [with the `aws` command](/docs/aws/functions/#apis).
+`Function`, `Api`, `HttpApi`, `SimpleTable`, `LayerVersion` and `StateMachine` work. For an `HttpApi`, the output `!GetAtt ServerlessHttpApi.ApiEndpoint` is an address you can open.
 
 ## The CDK
 

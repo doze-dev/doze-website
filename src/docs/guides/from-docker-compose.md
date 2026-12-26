@@ -82,6 +82,10 @@ container "cache" {
   port  = 6379
   ready = exec("valkey-cli ping | grep -qE 'PONG|NOAUTH'")
   url   = "redis://$HOST:$PORT"
+
+  volume "data" {
+    path = "/data"
+  }
 }
 ```
 
@@ -96,6 +100,7 @@ If you have to run your own image, build it and use it by its name: `docker buil
 | a service with `image` | a [`container`](/docs/reference/doze-hcl/#container). A Kafka or AWS image that a doze module can stand in for becomes that `module` |
 | `ports: ["5432:5432"]` | `port = 5432` |
 | `ports: ["8081:8080"]` | `port = 8080` and `host_port = 8081` |
+| a second port, as in `"8025:8025"` | a [`port "web"`](/docs/reference/doze-hcl/#more-ports) block, when it's a web page doze knows. Otherwise its number is its name, as in `port "port-53"` |
 | `expose` | `port`, if nothing better is known |
 | `environment` | `env` |
 | `${NAME}`, `${NAME:-x}` | `env("NAME")`, `env("NAME", "x")` |
@@ -126,8 +131,7 @@ and run `doze init` in a folder where that is the `compose.yaml`.
 | `build` | an `app`, as above |
 | `restart` | nothing. A container is started again when somebody needs it |
 | `networks`, `links`, `hostname`, `network_mode` | nothing. Every block has a name that the others can use |
-| a second port | a container has one port. Pick the one your code uses, or run the program as a [`service`](/docs/reference/doze-hcl/#service) |
-| a range of ports | the same |
+| a range of ports, `7000-7010:7000-7010` | a [`port`](/docs/reference/doze-hcl/#more-ports) block for each one you need |
 | `deploy`, `scale` | `count = 3` on the block makes copies |
 | `service_completed_successfully` | a [`task`](/docs/guides/migrations-and-seeds/). A block waits for a task to end, not for a container |
 | a volume two services share | each gets its own. For files both need, use a `mount` in both |
@@ -140,8 +144,8 @@ doze names each one it left out, on the screen and as a comment above the block:
 ```text
 search: not carried over from compose.yaml: restart
 search: set in .env, or where doze runs: SEARCH_KEY
-mail: port 8025 is not reached from outside: a container has one port
-here, and it is 1025
+search: port 9600-9610:9600-9610 is not carried over: doze reads one
+number, not a range or a variable nothing sets
 ```
 
 ## Your data

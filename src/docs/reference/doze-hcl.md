@@ -103,7 +103,7 @@ The hash in `data_dir` is made from the folder's path. A project you move or ren
 | Argument | Type | Default | What it does |
 |---|---|---|---|
 | `sleep` | duration or `"never"` | `"2m"` | How long a block is unused before it sleeps |
-| `names` | true or false | `true` | Every block has a name of its own, such as `api.shop.doze`. With `false`, blocks answer on `127.0.0.1` instead. See [Names and addresses](/docs/idea/names/) |
+| `names` | true or false | `true` | Every block has a name of its own, such as `api.shop.doze`. With `false`, or on a computer that isn't set up for names, blocks answer on `127.0.0.1` instead. See [Names and addresses](/docs/idea/names/) |
 | `dir` | path | the file's folder | Where `dir` and `env_file` start from in apps, services and tasks. Containers don't use it |
 | `env` | map | none | Variables added to every app, service, task and container. A block's own value wins |
 | `ready_timeout` | duration | see each block | How long a start may take. Not for tasks |
@@ -178,7 +178,7 @@ An image, run by doze's own container engine.
 | Argument | Type | Default | What it does |
 |---|---|---|---|
 | `image` | string | required | `"postgres:18"`, `"ghcr.io/owner/name:tag"`, or either with `@sha256:…` |
-| `port` | number | none | The port the program inside listens on. You reach it as `db.shop.doze:5432`, or on `127.0.0.1` with `names = false` |
+| `port` | number | none | The port the program inside listens on. You reach it as `db.shop.doze:5432`, or on `127.0.0.1` without names. For a program with several, this is the main one |
 | `host_port` | number | none | Also reach it on `127.0.0.1`, at this port. Needs `port`. With `names = false` it takes the place of `port` there, for when that one is taken |
 | `protocol` | `"tcp"`, `"udp"`, `"both"` | `"tcp"` | What the port carries |
 | `env` | map | none | Its variables |
@@ -196,10 +196,53 @@ An image, run by doze's own container engine.
 | `url` | [string](#url) | `http://` and its address | How a client reaches it |
 | `shared` | true or false | `false` | One container for every project that asks for the same one. See [Sharing between projects](/docs/idea/sharing/) |
 | `shared_name` | string | from the image: `postgres-18` | The name projects share it by. Small letters, digits and `-`, up to 63 |
+| `port "name"` | block | none | [Another port](#more-ports) that you want to reach |
 | `volume "name"` | block | none | Data that stays |
 | `mount` | block | none | A folder of your computer |
 
 It takes [`after`, `enabled`, `count` and `for_each`](#in-every-block) too, unless it's shared. It doesn't take `restart`, `watch`, `setup`, `on_ready`, `stop`, `console`, `domains` or a build.
+
+### More ports
+
+Some programs listen on more than one port: one for your code, and one for a web page, for instance. Give each further one a block with a name you choose:
+
+```hcl
+container "rabbitmq" {
+  image = "rabbitmq:4-management"
+  port  = 5672
+  ready = tcp()
+  url   = "amqp://app:app@$HOST:$PORT"
+
+  port "web" {
+    port = 15672
+  }
+
+  env = {
+    RABBITMQ_NODENAME     = "rabbit@localhost"
+    RABBITMQ_DEFAULT_USER = "app"
+    RABBITMQ_DEFAULT_PASS = "app"
+  }
+
+  volume "data" {
+    path = "/var/lib/rabbitmq"
+  }
+}
+```
+
+| In `port "name"` | Type | Default | What it does |
+|---|---|---|---|
+| `port` | number | required | The port the program inside listens on |
+| `host_port` | number | none | As for the container: also at `127.0.0.1`, at this port |
+| `protocol` | `"tcp"`, `"udp"`, `"both"` | `"tcp"` | What it carries |
+| `url` | [string](#url) | `http://` and its address | How a client reaches it. A UDP port has none unless you write one |
+
+- They share the container's name, each at its own number: `rabbitmq.shop.doze:5672` and `rabbitmq.shop.doze:15672`.
+- A connection to any of them wakes the container and keeps it awake.
+- **One of them can be the web page**, which opens at the plain name, `http://rabbitmq.shop.doze`. That's the port called `web`, if there is one. Otherwise it's the main port if that speaks http, and then the first of the others that does.
+- In the file, write `container.rabbitmq.ports.web.url`. [`address`, `host` and `port`](/docs/reference/expressions/#reading-another-block) work too.
+- The container is ready when its main port is. If nothing listens on one of the others, `doze status` says so.
+
+The container needs a `port` of its own first. A name has small letters, digits and `-`, and can't be `main`. For the same number as both TCP and UDP, use one block with `protocol = "both"`. An app or a service has no such blocks: it opens further ports by itself.
 
 ### volume and mount
 

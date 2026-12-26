@@ -119,7 +119,36 @@ Filters, batch windows, reporting only the failed messages, splitting a failing 
 
 ## In a doze project
 
-Functions are made by the tool you use for AWS. In a project, a [task](/docs/reference/doze-hcl/#task) can run it before your code starts:
+Write the function in the module's block. You need no tool and no zip file, only its folder:
+
+```hcl
+stack = "market"
+
+module aws "aws" {
+  queue "pick-lists" {
+    visibility = 60
+  }
+
+  function "ship" {
+    runtime = "python3.13"
+    handler = "app.main"
+    code    = "functions/ship"
+    timeout = 30
+
+    trigger {
+      queue = "pick-lists"
+    }
+  }
+}
+```
+
+It's there after `doze up`, and each message in `pick-lists` starts it. After a change in the folder, `doze sync` puts the new code in place. What it prints is in `doze logs aws`. It gets the address, region and keys of doze-cloud by itself, and the permission to be started by its queue comes with the block too.
+
+A queue's `visibility` has to be at least the function's `timeout`, as on AWS. [The block's page](/registry/doze/aws/function/) has its other arguments and triggers.
+
+### With the tool you use for AWS
+
+If your functions are in a SAM template or a CDK app already, keep them there. A [task](/docs/reference/doze-hcl/#task) can deploy them before your code starts:
 
 ```hcl
 stack = "market"
@@ -128,24 +157,16 @@ module aws "aws" {
   queue "pick-lists" {}
 }
 
-locals {
-  aws = {
-    AWS_REGION            = "us-east-1"
-    AWS_ACCESS_KEY_ID     = "test"
-    AWS_SECRET_ACCESS_KEY = "test"
-  }
-}
-
 task "functions" {
   run    = "./deploy-functions.sh"
   inputs = ["template.yaml", "functions/**"]
-  env    = merge(env_of(module.aws), local.aws)
+  env    = env_of(module.aws)
 }
 
 app "orders" {
   run   = "bun src/index.ts"
   port  = 8003
-  env   = merge(env_of(module.aws), local.aws)
+  env   = env_of(module.aws)
   after = [task.functions]
 }
 ```
@@ -159,8 +180,6 @@ sam deploy -t template.yaml --stack-name shop --resolve-s3 \
 ```
 
 It runs the first time, and again when the template or a function changes. After `doze reset aws` it runs again too, since everything it made is gone.
-
-> The module's block has a `function` block, meant to do this without a tool. In the current release it fails at start with `NoSuchBucket`, and nothing else in the block is made either. Leave it out for now.
 
 ## APIs
 
@@ -204,7 +223,9 @@ An API has two addresses:
 | | |
 |---|---|
 | By path | `http://127.0.0.1:4566/_aws/execute-api/<api>/<path>` |
-| By name | `http://<api>.execute-api.localhost:4566/<path>`, when a page must be at the root |
+| By name | `http://<api>.execute-api.us-east-1.localhost:4566/<path>`, when a page must be at the root |
+
+In a project, put its address in place of `127.0.0.1` or `localhost`: `http://<api>.execute-api.us-east-1.aws.market.doze:4566/<path>`. What the commands print is right already, if you called them at that address.
 
 A REST API, the older kind, has its stage in front of the path: `…/<api>/Prod/products/oat-milk`. HTTP APIs have a stage called `$default` that doesn't show.
 
@@ -222,7 +243,7 @@ $ aws lambda create-function-url-config --function-name product \
 http://<id>.lambda-url.us-east-1.localhost:4566/
 ```
 
-`http://127.0.0.1:4566/_aws/lambda-url/us-east-1/<id>/` is the same place. On AWS, everybody may call it only after you add a permission for that. Here it works without, and the log tells you which permission is missing.
+In a project it ends in the project's address, `…us-east-1.aws.market.doze:4566/`. `http://127.0.0.1:4566/_aws/lambda-url/us-east-1/<id>/` is the same place. On AWS, everybody may call it only after you add a permission for that. Here it works without, and the log tells you which permission is missing.
 
 ## Workflows
 

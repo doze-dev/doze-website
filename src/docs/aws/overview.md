@@ -44,12 +44,7 @@ module aws "aws" {
 app "fulfilment" {
   run = "node worker.js"
 
-  env = {
-    AWS_ENDPOINT_URL      = module.aws.url
-    AWS_REGION            = module.aws.region
-    AWS_ACCESS_KEY_ID     = "test"
-    AWS_SECRET_ACCESS_KEY = "test"
-  }
+  env = env_of(module.aws)
 }
 ```
 

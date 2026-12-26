@@ -55,19 +55,13 @@ $ doze version
 $ doze doctor
 ```
 
-It's `doze version`, with no dashes. `doze doctor` looks at each part of the set-up and says what each missing one needs. `doze doctor --fix` does everything that's outstanding, with one password.
+`doze doctor` looks at each part of the set-up and says what each missing one needs. `doze doctor --fix` does everything that's outstanding, with one password.
 
 ## Without the names
 
-You can say no to the password. Everything still runs, at `127.0.0.1` and a port, as you may be used to. Put this in a project's `doze.hcl`:
+You can say no to the password. Everything still runs, at `127.0.0.1` and a port, as you may be used to. You don't have to write anything for it: doze sees that the names aren't set up, and says so when a project starts.
 
-```hcl
-defaults {
-  names = false
-}
-```
-
-What you give up: two running projects can't use the same port, and there's no https. [Names and addresses](/docs/idea/names/#going-without-names) has the details, and you can change your mind whenever you like.
+What you give up: two running projects can't use the same port, and there's no https. [Names and addresses](/docs/idea/names/#before-its-done) has the details, and you can change your mind whenever you like.
 
 ## Only one of the tools
 

@@ -3,7 +3,7 @@ title: Commands
 lead: Every command, every flag and every exit code. Everything the app does is also a command, for a terminal, a script or a CI run.
 ---
 
-`doze` on its own opens the app. Over SSH, or when its output goes to another program, it prints the project's status instead. `doze help up` or `doze up --help` shows one command's own help, and `doze version` says which doze this is.
+`doze` on its own opens the app. Over SSH, or when its output goes to another program, it prints the project's status instead. `doze help up` or `doze up --help` shows one command's own help, and `doze version` or `doze --version` says which doze this is.
 
 Commands act on the project of the folder you're in: the nearest `doze.hcl`, here or in a folder above.
 
@@ -14,6 +14,7 @@ Commands act on the project of the folder you're in: the nearest `doze.hcl`, her
 | Start and stop the project | [`up`](#doze-up) · [`down`](#doze-down) · [`sync`](#doze-sync) |
 | See what's going on | [`status`](#doze-status) · [`logs`](#doze-logs) · [`why`](#doze-why) |
 | Act on one part | [`wake`](#doze-wake) · [`sleep`](#doze-sleep) · [`restart`](#doze-restart) · [`pin`](#doze-pin) · [`off` and `on`](#doze-off-and-doze-on) · [`reset`](#doze-reset) · [`task`](#doze-task) |
+| Keep a copy of the data | [`backup`](#doze-backup) · [`restore`](#doze-restore) |
 | Use what's running | [`url`](#doze-url) · [`connect`](#doze-connect) · [`env`](#doze-env) · [`run`](#doze-run) · [`output`](#doze-output) · [`open`](#doze-open) |
 | Write and check the file | [`init`](#doze-init) · [`add`](#doze-add) · [`lint`](#doze-lint) · [`fmt`](#doze-fmt) |
 | Set up this computer | [`doctor`](#doze-doctor) · [`dns-setup`](#doze-dns-setup) · [`trust`](#doze-trust) |
@@ -31,10 +32,11 @@ A few have a second name: `status` is also `tree`, `ls` and `ps`; `wake` is `boo
 | `--var <name=value>` | | Sets a [`variable`](/docs/reference/doze-hcl/#variable). Repeat it for more |
 | `--json` | off | Prints one JSON document instead of text. See [JSON](#json) |
 | `-q`, `--quiet` | off | Prints nothing on standard output. The exit code is the answer |
-| `-y`, `--yes` | off | Answers yes to questions. It doesn't answer one: taking over a container that another project's folder made |
+| `-y`, `--yes` | off | Answers yes to questions. Two it leaves: taking over a container that another project's folder made, and replacing the data of a container that projects share |
 | `--timeout <duration>` | `5m` | How long to wait for one service to be ready. Units from `ns` to `h`, as in `90s` |
 | `--no-color` | off | No colours |
 | `-h`, `--help` | | Help |
+| `-V`, `--version` | | The same as `doze version` |
 
 Many commands also have `--dry-run`: it shows what would happen and changes nothing.
 
@@ -133,7 +135,7 @@ Give one or more names. Except for `logs`, `url`, `connect` and `why`, each has 
 
 ### doze wake
 
-Wakes services now, with what they need. With no name, everything.
+Wakes services now, with what they need. With no name, everything but the tasks that are run by hand.
 
 ### doze sleep
 
@@ -160,7 +162,37 @@ Keeps services awake however long they're unused, until you unpin them or doze s
 
 Deletes the data of the services you name. Each starts fresh the next time it wakes, and the tasks that filled it run again. It lists what goes and what stays, and asks. Away from a terminal it needs `-y`.
 
-> There's no undo. A container's own volumes are deleted. Folders of your computer that it mounts are not.
+> There's no undo, so [`doze backup`](#doze-backup) first if you may want it again. A container's own volumes are deleted. Folders of your computer that it mounts are not.
+
+### doze backup
+
+```sh
+doze backup [name]...
+```
+
+Copies the data of the services you name into one file, or of every service that has some. They sleep while it's copied, with what uses them, and wake again afterwards. The files are in `~/.doze/backups`, and stay until you delete them. [Your data](/docs/idea/data/#keep-a-copy) says what's in one.
+
+| Flag | What it does |
+|---|---|
+| `--to <path>` | Writes it somewhere else: into a folder, or to a name that ends in `.tar`. It never writes over a file |
+| `--list` | Lists this project's backups |
+| `--dry-run` | Shows what would be copied and what would sleep |
+
+### doze restore
+
+```sh
+doze restore [name]...
+```
+
+Puts a backup's data back: the newest one, for all that's in it or only for the services you name. It asks first, and away from a terminal it needs `-y`. What was there is kept, so that `--undo` can bring it back.
+
+| Flag | What it does |
+|---|---|
+| `--from <file>` | Which backup to take |
+| `--undo` | Brings back what the last restore replaced |
+| `--shared` | With `-y`: also replaces data that other projects share |
+| `--any-version` | Goes ahead when the backup was made with another major version. The program may not be able to read it |
+| `--dry-run` | Shows what would be replaced |
 
 ### doze task
 
@@ -187,7 +219,7 @@ What services printed. It works while they're asleep, after a crash and when the
 
 ### doze url
 
-Prints how to reach a service, ready to paste or to send to your clipboard.
+Prints how to reach a service, ready to paste or to send to your clipboard. For a container's [further port](/docs/reference/doze-hcl/#more-ports), add its name: `doze url rabbitmq.web`.
 
 ### doze connect
 
@@ -237,12 +269,12 @@ These names come with a login, a volume, a check and a `url` where that makes se
 | `redis` | `redis:8` | 6379 |
 | `kvrocks` | `apache/kvrocks:2.17.0` | 6666 |
 | `memcached` | `memcached:1.6` | 11211 |
-| `rabbitmq` | `rabbitmq:4` | 5672 |
+| `rabbitmq` | `rabbitmq:4-management` | 5672, and its page on 15672 |
 | `nats` | `nats:2` | 4222 |
-| `temporal` | `temporalio/temporal:1.11.0` | 7233 |
+| `temporal` | `temporalio/temporal:1.11.0` | 7233, and its page on 8233 |
 | `opensearch` | `opensearchproject/opensearch:3` | 9200 |
 | `meilisearch` | `getmeili/meilisearch:v1.60` | 7700 |
-| `mailpit` | `axllent/mailpit:v1.35` | 1025 |
+| `mailpit` | `axllent/mailpit:v1.35` | 1025, and its page on 8025 |
 | `minio` | none is published; use `--as installed` | 9000 |
 
 `--as installed` knows how to start `mongo`, `mailpit`, `meilisearch`, `memcached`, `minio` and `nats`. For any other image, say the port it listens on:
@@ -260,7 +292,7 @@ $ doze lint
 ✓ doze.hcl is valid: 2 modules, 2 apps, 1 service, 1 task, 1 container
 ```
 
-A mistake is exit code 5. A warning, such as a variable that nothing reads, still exits 0.
+A mistake is exit code 5. A warning, such as a variable that nothing reads or a mounted folder that isn't there, still exits 0.
 
 | Flag | What it does |
 |---|---|
@@ -323,7 +355,7 @@ Opens the app at this project, at another folder, or at a link such as `doze://s
 | Flag | What it does |
 |---|---|
 | `--show <service>` | Opens it at this service |
-| `--console <name>` | Opens the service's own web page in your browser instead of the app |
+| `--console <name>` | Opens the service's own web page in your browser instead of the app. With `--json` too, which adds the address. Over SSH it only prints it |
 
 ### doze modules
 

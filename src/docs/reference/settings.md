@@ -80,7 +80,7 @@ Set these in the shell where you run doze.
 | `DOZE_JSON=1` | As `--json` |
 | `DOZE_YES=1` | As `-y` |
 | `NO_COLOR=1` | As `--no-color` |
-| `DOZE_ZONE=off` | No `.doze` names on this computer, whatever `doze.hcl` says. Blocks answer on `127.0.0.1` |
+| `DOZE_ZONE` | `off`: no `.doze` names, whatever `doze.hcl` says. Blocks answer on `127.0.0.1`. `on`: use names, even if doze can't see that this computer is set up for them. Without it, doze looks for itself |
 | `DOZE_NO_UPDATE_NOTIFIER=1` | Doesn't look for a newer doze |
 | `DOZE_NO_INPUT=1` | `doze containers` commands ask nothing |
 | `CI` | Set by most CI services. Turns off the look for a newer doze and the questions of `doze containers` |

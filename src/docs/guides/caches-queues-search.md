@@ -102,10 +102,14 @@ Kvrocks answers Redis commands and keeps its data on disk, for when there's more
 
 ```hcl
 container "rabbitmq" {
-  image = "rabbitmq:4"
+  image = "rabbitmq:4-management"
   port  = 5672
   ready = tcp()
   url   = "amqp://app:app@$HOST:$PORT"
+
+  port "web" {
+    port = 15672
+  }
 
   env = {
     RABBITMQ_NODENAME     = "rabbit@localhost"
@@ -131,7 +135,9 @@ app "worker" {
 - Messages survive a sleep if the queue is durable and the message is persistent, as in production.
 - The user and password are read [once, at the first start](/docs/guides/databases/#the-user-and-password-are-read-once).
 
-A container has one port here, and this one takes messages. So the management page on 15672 can't be opened. Ask on the command line instead:
+RabbitMQ takes messages on 5672, and has a page to manage it on 15672. The block [`port "web"`](/docs/reference/doze-hcl/#more-ports) is for the page. Open it at `http://rabbitmq.shop.doze`, or with `doze open --console rabbitmq`, and sign in as `app` with `app`. Only the images with `management` in their tag have it.
+
+For a quick look, the command line does too:
 
 ```sh
 doze containers exec shop-rabbitmq rabbitmqctl list_queues
@@ -201,16 +207,11 @@ module aws "local" {
 app "fulfilment" {
   run = "node worker.js"
 
-  env = {
-    AWS_ENDPOINT_URL      = module.local.url
-    AWS_REGION            = "us-east-1"
-    AWS_ACCESS_KEY_ID     = "local"
-    AWS_SECRET_ACCESS_KEY = "local"
-  }
+  env = env_of(module.local)
 }
 ```
 
-The SDKs insist on credentials, and any will do. Start with [doze-cloud in a project](/docs/aws/in-a-project/). This is also the answer when you need **object storage**: it's S3, with a console to look at your files.
+`env_of` gives the app all that an AWS SDK looks for: the address, a region and a pair of made-up keys. Start with [doze-cloud in a project](/docs/aws/in-a-project/). This is also the answer when you need **object storage**: it's S3, with a console to look at your files.
 
 ## Search
 
@@ -266,21 +267,31 @@ It takes a while to start and a good part of a gigabyte while it's up, so sleepi
 
 ## Temporal
 
-`doze add temporal` runs Temporal's development server, with its data on a volume. Workers and clients use `container.temporal.address`. Its web page is on another port, and a container has one, so you can't open it.
-
-To have the page, install the `temporal` command and run it as a `service`, which may open what it likes on your computer:
+`doze add temporal` runs Temporal's development server, with its data on a volume:
 
 ```hcl
-service "temporal" {
-  port    = 7233
-  console = "http://127.0.0.1:8233"
+container "temporal" {
+  image = "temporalio/temporal:1.11.0"
+  port  = 7233
+  ready = exec("temporal operator cluster health")
+  url   = "grpc://$HOST:$PORT"
 
-  run = <<-EOT
-    temporal server start-dev --port $PORT --ui-port 8233 \
-      --db-filename $DATA/temporal.db
-  EOT
+  command = [
+    "server", "start-dev", "--ip", "0.0.0.0",
+    "--db-filename", "/home/temporal/temporal.db",
+  ]
+
+  port "web" {
+    port = 8233
+  }
+
+  volume "data" {
+    path = "/home/temporal"
+  }
 }
 ```
+
+Workers and clients use `container.temporal.address`. Its web page is at `http://temporal.shop.doze`.
 
 A Temporal worker asks for work all the time, so both stay awake while it runs.
 

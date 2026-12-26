@@ -43,12 +43,7 @@ task "test" {
   run    = "bun test"
   manual = true
 
-  env = {
-    AWS_ENDPOINT_URL      = module.testaws.url
-    AWS_REGION            = module.testaws.region
-    AWS_ACCESS_KEY_ID     = "test"
-    AWS_SECRET_ACCESS_KEY = "test"
-  }
+  env = env_of(module.testaws)
 }
 ```
 

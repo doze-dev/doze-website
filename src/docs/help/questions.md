@@ -67,7 +67,7 @@ Once, to make addresses such as `api.shop.doze` open on your computer, with http
 
 ### Can I say no to that?
 
-Yes. With `defaults { names = false }` everything is on `127.0.0.1` and a port, and the set-up isn't needed.
+Yes. Then everything is on `127.0.0.1` and a port. doze sees that the names aren't set up, so there's nothing to write in your file. [Names and addresses](/docs/idea/names/#before-its-done) says what's different.
 
 ### Can other people on my network open my project?
 

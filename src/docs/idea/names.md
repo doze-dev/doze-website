@@ -42,11 +42,22 @@ Names are only for your computer. Nobody on your network can look them up, and d
 
 ### Before it's done
 
-Names are on in every project unless its file turns them off. Until the set-up is done, though, nothing on your computer can find them: the browser says there's no such site.
+Names are on in every project, and you never have to ask for them. But a computer without the set-up can't find them. doze notices, and runs the project at `127.0.0.1` instead, each block at its own port. Every address it hands out is then one that works, so there's nothing to change in `doze.hcl`. `doze up` and `doze status` say so at the end:
 
-Your programs still run, and each block can be reached at `127.0.0.1` and its own port. Two blocks can't have the same port there, and https has to wait.
+```text
+› .doze names aren't set up on this machine, so everything is at
+127.0.0.1 and its port. To use names: doze dns-setup (one password),
+then doze up
+```
 
-If you don't mean to do the set-up, turn names off, as below. Then every address doze hands out is one that works.
+On `127.0.0.1` a port can belong to one block only. If two of yours want the same, or a container wants one below 1024, doze picks another and tells you:
+
+```text
+! b is at port 47833 here, not 47832, which is a's: without .doze
+names both would be at 127.0.0.1:47832
+```
+
+It moves only containers and modules, and never a `host_port`. After the set-up, the next `doze up` starts the project again with its names. If you have a tool that connects to `127.0.0.1:5432` by then, give it the name, or give the container a [`host_port`](#which-port-is-which).
 
 ## Going without names
 
@@ -56,7 +67,7 @@ defaults {
 }
 ```
 
-Everything is now at `127.0.0.1`, told apart by port. `container.db.url` changes with it, so your programs need no edit.
+You only need this if you want a project to do without names on a computer that has them. Everything is then at `127.0.0.1`, told apart by port. `container.db.url` changes with it, so your programs need no edit.
 
 | | With names | Without |
 |---|---|---|
@@ -67,9 +78,9 @@ Everything is now at `127.0.0.1`, told apart by port. `container.db.url` changes
 | **Your own domains** | Yes | No |
 | **Set-up** | Once, with a password | None |
 
-If two blocks in the file have the same port, `doze lint` says so. Between two projects, the one that starts second can't have the port, and doze tells you who does.
+Here doze moves nothing: if two blocks in the file have the same port, `doze lint` says so. Between two projects, the one that starts second can't have the port, and doze tells you who does.
 
-To decide for one start only, use a variable: `names = var.names`, and then `doze up --var names=false`. The environment variable `DOZE_ZONE=off` turns names off whatever the file says, which is useful on a build server.
+To decide for one start only, use a variable: `names = var.names`, and then `doze up --var names=false`. The environment variable `DOZE_ZONE=off` turns names off whatever the file says. A build server needs neither: it isn't set up for names, so doze does without them there.
 
 ## Web pages need no port
 
