@@ -7,7 +7,7 @@ import { scenes } from "../lib/tuesday/scenes";
 import { first, second, turn, type Beat } from "../lib/tuesday/story";
 
 let stop = 0;
-const place = (b: Beat) => ({ ...b, at: (stop = Math.round((stop + b.gap) * 100) / 100), light: scenes[b.scene].light, art: scenes[b.scene].art(), to: scenes[b.scene].to, pan: scenes[b.scene].pan });
+const place = (b: Beat) => ({ ...b, at: (stop = Math.round((stop + b.gap) * 100) / 100), light: scenes[b.scene].light, art: scenes[b.scene].art(), cam: scenes[b.scene].cam });
 const title = place({ id: "start", scene: "title", gap: 0, say: [], alt: "" });
 const days = [
   { name: "How the day can go", beats: first.map(place) },
@@ -15,7 +15,7 @@ const days = [
 ];
 const end = Math.round((stop + 1.45) * 100) / 100;
 const tone = Object.keys(lights).map((l) => `.film [data-light="${l}"]{${differs(l)}}`).join("");
-const look = ({ to, pan }: ReturnType<typeof place>) => [to && `--x:${to[0]}%;--y:${to[1]}%;--near:${to[2]}`, pan && `--pan:${pan}%`].filter(Boolean).join(";") || undefined;
+const look = ({ cam: [x, y, w] }: ReturnType<typeof place>) => `--cx:${x};--cy:${y};--cw:${w}`;
 const facts = [
   ["Every part has a name and an address of its own", "/docs/idea/names/"],
   ["Parts wake when you connect to them, and sleep when you stop", "/docs/idea/sleep/"],
@@ -27,8 +27,9 @@ const facts = [
 <Page title="One Tuesday, twice" ground="dawn" description="Asha has one small thing to do today, and dal to make with her mother at seven. The same Tuesday, told twice: once as it can go, and once with doze.">
   <style is:inline set:html={`.film{${daylight}}${tone}`}></style>
   <div class="film" data-film style={`--end:${end}`}>
+    <div class="ground" data-light={title.light} aria-hidden="true"></div>
     <span class="mark" id="start" style="--at:0"></span>
-    <article class="beat title" data-at="0" data-light={title.light} style={look(title)}>
+    <article class="beat title" data-at="0" data-scene="title" data-light={title.light} style={look(title)}>
       <figure aria-hidden="true"><svg viewBox="0 0 1000 860" preserveAspectRatio="xMidYMid slice" set:html={title.art} /></figure>
       <div class="say">
         <h1>One Tuesday, twice</h1>
@@ -42,7 +43,7 @@ const facts = [
         {day.beats.map((b) => (
           <>
             <span class="mark" id={b.id} style={`--at:${b.at}`}></span>
-            <article class="beat" data-at={b.at} data-light={b.light} data-scene={b.scene} style={look(b)}>
+            <article class:list={["beat", { few: b.say.join("").length < 74 && b.say.every((s) => s.length < 50) }]} data-at={b.at} data-light={b.light} data-scene={b.scene} style={look(b)}>
               <figure>
                 <svg viewBox="0 0 1000 860" preserveAspectRatio="xMidYMid slice" aria-hidden="true" set:html={b.art} />
                 <figcaption class="unseen">{b.alt}</figcaption>
@@ -62,7 +63,8 @@ const facts = [
       <h2>doze looks after your project, so your evening is yours.</h2>
       <div class="row"><a class="btn" href="/download/">Get doze</a><a class="btn soft" href="/platform/">See what it does</a></div>
       <div class="true">
-        <p>Asha is made up. What doze does here is real:</p>
+        <p>Asha is made up. What doze does here is real.</p>
+        <p>The names need <a href="/docs/idea/names/">setting up once</a> on each computer, with your password.</p>
         <ul>{facts.map(([say, href]) => <li><a href={href}>{say}</a></li>)}</ul>
       </div>
     </div>
@@ -76,8 +78,10 @@ const facts = [
   .film .mark { display: block; height: 0; }
   .beat { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: var(--wall); color: var(--ink); }
   .beat:is([data-light="dusk"], [data-light="night"]) { color: #fff; }
-  .beat figure { position: absolute; inset: 0; transform-origin: calc(34% + var(--x, 50%) * .66) var(--y, 50%); }
-  .beat svg { position: absolute; right: 0; top: 0; width: 66%; height: 100%; overflow: visible; font-family: var(--sans); }
+  .ground { display: none; }
+  /* --k is how many pixels one unit of the drawing takes. A wide page gives it the right two thirds. */
+  .beat figure { position: absolute; inset: 0; container-type: size; overflow: clip; }
+  .beat svg { --k: max(66cqw / 1000, 100cqh / 860); --x0: calc(67cqw - 500 * var(--k)); --y0: calc(50cqh - 430 * var(--k)); position: absolute; left: var(--x0); top: var(--y0); width: calc(1000 * var(--k)); height: calc(860 * var(--k)); overflow: visible; transform-origin: 0 0; font-family: var(--sans); }
   .beat svg .m { font-family: var(--mono); letter-spacing: -.02em; }
   .beat .say { position: absolute; left: max(var(--edge), min((100vw - 1360px) / 2 + 3vw, 8.5vw)); top: 15%; width: min(26.5vw, 450px); display: grid; gap: .7em; font-size: clamp(20px, min(1.95vw, 3.4vh), 33px); line-height: 1.32; font-weight: 500; letter-spacing: -.012em; text-wrap: pretty; }
   .beat h3 { font-size: clamp(60px, min(7.4vw, 13vh), 128px); line-height: .9; letter-spacing: -.055em; font-weight: 800; margin-bottom: .12em; }
@@ -95,12 +99,19 @@ const facts = [
   .staged .film { display: grid; height: calc(var(--end) * 100vh); height: calc(var(--end) * 100lvh); }
   .staged .day { display: contents; }
   .staged .mark { position: absolute; top: calc(var(--at) * 100vh); top: calc(var(--at) * 100lvh); }
-  .staged .beat { grid-area: 1 / 1; position: sticky; top: 0; opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s .7s; }
-  .staged .beat:is(.on, .past) { opacity: 1; } .staged .beat.on { visibility: visible; transition: opacity .4s ease, visibility 0s; }
-  .staged .beat figure { transition: transform .9s cubic-bezier(.4, .1, .3, 1); } .staged .beat:not(.on, .past) figure { transform: scale(1.05); } .staged .beat.past figure { transform: scale(var(--near, 1.05)); }
-  .staged .beat .say { transition: opacity .45s ease .25s, transform .6s ease .2s; opacity: 0; transform: translateY(14px); } .staged .beat.on .say { opacity: 1; transform: none; }
+  .staged .ground { display: block; grid-area: 1 / 1; position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; background: var(--wall); transition: background-color .7s; } .ground::before { content: ""; display: block; background: var(--wall); transition: background-color .7s; }
+  .staged .beat { grid-area: 1 / 1; position: sticky; top: 0; background: none; visibility: hidden; transition: visibility 0s .9s; } .staged .beat.on { visibility: visible; transition: visibility 0s; }
+  /* From one picture to the next the camera slides along the desk: only the two you go between are ever seen. */
+  .staged .beat figure { transform: translateX(100%); transition: transform .85s cubic-bezier(.5, .05, .15, 1), opacity .3s .25s; } .staged .beat.past figure { transform: translateX(-100%); } .staged .beat.on figure { transform: none; transition: transform .85s cubic-bezier(.5, .05, .15, 1), opacity .35s; }
+  /* The same room twice: she comes in. And into the window at seven, and back out of it: the camera goes to it, and nothing slides. */
+  .staged .beat:is([data-scene="title"].past, [data-scene="8-40"]:not(.on, .past), [data-scene="19-00"].past, [data-scene="turn"]:not(.on), [data-scene="a8-40"]:not(.on, .past)) figure { transform: none; opacity: 0; }
+  .staged .beat:is([data-scene="19-00"], [data-scene="turn"], [data-scene="a8-40"]) svg { --dx: calc((var(--off, 0) - 500.36) * var(--k)); transition: transform .9s cubic-bezier(.45, .05, .2, 1); }
+  .staged .beat:is([data-scene="19-00"].past, [data-scene="a8-40"]:not(.on, .past)) svg { transform: translate(var(--dx), calc(12.73 * var(--k))) scale(1.27273); }
+  .staged [data-scene="turn"]:not(.on) svg { transform: translate(calc(var(--dx) / -1.27273), calc(-10 * var(--k))) scale(.785714); }
+  .staged .beat .say { transition: opacity .4s ease .45s, transform .55s ease .42s; opacity: 0; transform: translateY(14px); } .staged .beat.on .say { opacity: 1; transform: none; }
   .staged .beat.past .say { transition-delay: 0s; transition-duration: .2s; transform: none; }
-  .staged [data-scene="turn"], .staged [data-scene="turn"] svg * { transition: opacity .5s, fill .5s, stroke .5s, background-color .5s, color .5s, visibility 0s; } .staged [data-scene="turn"]:not(.on) { transition: opacity .55s, visibility 0s .7s; }
+  .staged .film.quick :is(.beat, .beat figure, .beat figure > svg) { transition: none; } .staged .film.quick .beat .say { transition: opacity .2s; }
+  .staged [data-scene="turn"] svg * { transition: opacity .5s, fill .5s, stroke .5s, color .5s; }
   .staged [data-scene="turn"] .say p { transition: opacity .5s; opacity: 0; } .staged [data-scene="turn"].late .say p { opacity: 1; }
   /* Small life, only in the picture you are looking at */
   .staged .on .steam path { animation: rise 4.5s ease-in-out infinite; } .staged .on .steam path:nth-child(2) { animation-delay: -1.6s; } .staged .on .steam path:nth-child(3) { animation-delay: -3s; }
@@ -121,11 +132,14 @@ const facts = [
 
   /* A phone, or a page taller than wide: the picture above, the words on the front of the desk */
   @media (max-width: 860px), (max-aspect-ratio: 1/1) {
-    .beat { background: var(--desk-2); color: #fff; } .beat:is([data-scene="13-00"], [data-scene="turn"]) { background: var(--wall); } .beat:is([data-scene="13-00"], [data-scene="turn"]) { color: var(--ink); }
-    .beat figure { inset: 0 0 auto; height: 58%; overflow: hidden; background: var(--wall); transform-origin: 50% 50%; } .beat svg { width: 100%; right: var(--pan, 0); }
-    .beat .say { top: 58%; left: 0; right: 0; width: auto; max-width: 620px; padding: clamp(18px, 3vh, 36px) var(--edge) 0; gap: .4em; font-size: clamp(19px, 2.7vh, 30px); line-height: 1.32; }
-    .beat h3 { font-size: clamp(42px, 7vh, 88px); } .beat h1, .beat h3.same { font-size: clamp(42px, 6.4vh, 84px); }
-    .staged .beat figure, .staged .beat.past figure, .staged .beat:not(.on, .past) figure { transform: none; } .staged .beat figure > svg { transition: transform .9s cubic-bezier(.4, .1, .3, 1); } .staged .beat:not(.on, .past) figure > svg, .staged .beat.past figure > svg { transform: scale(1.06); }
+    .beat, .staged .ground { background: var(--desk-2); } .beat { color: #fff; } .ground::before { height: 62%; }
+    .beat:is([data-scene="13-00"], [data-scene="turn"]), .staged .ground:is([data-scene="13-00"], [data-scene="turn"]) { background: var(--wall); } .beat:is([data-scene="13-00"], [data-scene="turn"]):not([data-light="dusk"], [data-light="night"]) { color: var(--ink); } .staged .beat { background: none; }
+    .beat figure { bottom: 38%; } html:not(.staged) .beat figure { background: var(--wall); } .beat svg { --k: min(100cqw / var(--cw), 92cqh / var(--cw)); --x0: calc(50cqw - var(--cx) * var(--k)); --y0: calc(50cqh - var(--cy) * var(--k)); }
+    .beat .say { top: 62%; left: 0; right: 0; width: auto; max-width: 640px; padding: clamp(14px, 2.2vh, 32px) var(--edge) 0; gap: .4em; font-size: clamp(19px, 2.85vh, 33px); line-height: 1.28; }
+    .beat.few .say { font-size: clamp(22px, 3.6vh, 40px); gap: .5em; }
+    .beat h3 { font-size: clamp(46px, 7.6vh, 96px); } .beat h1, .beat h3.same { font-size: clamp(40px, 5.9vh, 84px); }
+    /* How far the middle of these two framings is from the window's own */
+    .beat:is([data-scene="19-00"], [data-scene="turn"]) { --off: 5; } .beat:is([data-scene="a8-40"], [data-scene="turn"].past) { --off: 72; }
   }
 </style>
 

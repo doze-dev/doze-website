@@ -41,8 +41,8 @@ export const bold = `font-weight="800"`;
 /** A phone, 150 by 280, its middle at (0, 0). Ma is on it, ringing or talking. */
 export function phone(kind: "ringing" | "talking" | "off", id: string, f: Face = {}) {
   const lit = kind !== "off";
-  return `<rect x="-80" y="-146" width="160" height="292" rx="26" fill="#1a1016"/><clipPath id="${id}"><rect x="-71" y="-137" width="142" height="274" rx="18"/></clipPath><g clip-path="url(#${id})"><rect x="-71" y="-137" width="142" height="274" fill="${lit ? "#cdb6ff" : "#2c1f28"}"/>`
-    + (kind === "ringing" ? at(0, -22, ma(f), .46) + `<rect x="-71" y="52" width="142" height="90" fill="#1a1016"/>` + words(0, -98, "Ma", 34, "#1a1016", `font-weight="800" text-anchor="middle"`) + `<circle cx="-32" cy="94" r="22" fill="#e5484d"/><circle cx="32" cy="94" r="22" fill="#3fb96c"/>` + line("M-42 98q10 -10 20 0", 6, "#fff") + at(32, 94, line("M-10 4q10 -10 20 0", 6, "#fff"), 1, -90)
+  return `<rect x="-80" y="-146" width="160" height="292" rx="26" fill="#1a1016"/><clipPath id="${id}">${kind === "ringing" ? `<path d="M-71 52V-119q0 -18 18 -18h106q18 0 18 18V52z"/>` : `<rect x="-71" y="-137" width="142" height="274" rx="18"/>`}</clipPath><g clip-path="url(#${id})"><rect x="-71" y="-137" width="142" height="274" fill="${lit ? "#cdb6ff" : "#2c1f28"}"/>`
+    + (kind === "ringing" ? at(0, -22, ma(f), .46) + words(0, -98, "Ma", 34, "#1a1016", `font-weight="800" text-anchor="middle"`) + `</g><g><circle cx="-32" cy="94" r="22" fill="#e5484d"/><circle cx="32" cy="94" r="22" fill="#3fb96c"/>` + line("M-42 98q10 -10 20 0", 6, "#fff") + at(32, 94, line("M-10 4q10 -10 20 0", 6, "#fff"), 1, -90)
       : kind === "talking" ? at(0, -4, ma(f), .62) + `<rect x="24" y="-126" width="38" height="52" rx="7" fill="#f7b85f"/>` + at(43, -98, ashaHead({ eyes: "happy", mouth: "laugh" }), 0.13) : "") + `</g>`;
 }
 export const jar = (x: number, y: number, c: string, h = 66) => at(x, y, fill(`M-24 ${-h}h48v${h - 8}q0 8 -8 8h-32q-8 0 -8 -8z`, "var(--glass)") + fill(`M-20 ${-h * .62}h40v${h * .62 - 9}q0 5 -5 5h-30q-5 0 -5 -5z`, c) + fill(`M-26 ${-h - 12}h52v15h-52z`, "var(--wood)"));

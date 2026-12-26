@@ -17,7 +17,7 @@ export const lights: Record<string, Light> = {
   dusk: { ...base, wall: "#a5506a", patch: "#ffb06b40", skin: "#b06a4c", top: "#4d9fce", "top-2": "#3680ad", frame: "#e8c3bd", curtain: "#d68f86", "curtain-2": "#bd736f", mug: "#f3dcd8", "mug-2": "#d3b2b4", desk: "#8d4c40", "desk-2": "#5f2f33", "desk-3": "#783e39" },
   night: { ...base, ...dim, wall: "#2f2140" },
   a1: { ...base, wall: "#f7b85f", patch: "#fff3d066" }, a2: { ...base, wall: "#ffc772", patch: "#fff3d080" }, a3: { ...base, wall: "#fbb55a", patch: "#ffe9a866" }, a4: { ...base, wall: "#f0a24b", patch: "#ffd9a866", curtain: "#ffe3bd", "curtain-2": "#eec48c" },
-  a5: { ...base, wall: "#eb9440", patch: "#ffd9a840", frame: "#fbe6cf", curtain: "#ffd9a8", "curtain-2": "#e9b571" },
+  a5: { ...base, wall: "#eb9440", patch: "#fff0", frame: "#fbe6cf", curtain: "#ffd9a8", "curtain-2": "#e9b571" },
 };
 /** What a light changes from the daylight every picture starts with. */
 export const daylight = Object.entries(base).map(([k, v]) => `--${k}:${v}`).join(";");

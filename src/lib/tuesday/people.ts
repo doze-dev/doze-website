@@ -15,7 +15,13 @@ function eye(x: number, kind: Eyes, [lx, ly]: [number, number], side: number) {
   const lash = (d: string, w = 5) => line(d, w, "var(--hair)");
   if (kind === "closed") return lash(`M${x - 14} 9Q${x} 18 ${x + 14} 9`) + lash(`M${x + side * 14} 9l${side * 5} 2`, 3.5);
   if (kind === "happy") return lash(`M${x - 14} 13Q${x} -3 ${x + 14} 13`, 5.5);
-  if (kind === "down") return lash(`M${x - 15} 6Q${x} 14 ${x + 15} 5`, 5) + line(`M${x - 13} -5Q${x} -11 ${x + 12} -5`, 2.5, "var(--skin-2)") + lash(`M${x + side * 14} 6l${side * 5} 3`, 3.5);
+  if (kind === "down") {
+    // Looking at something low: the lid comes half way, and the iris rests on the lower one.
+    const id = `eye${ids++}`, i = x + lx * 6, lid = `M${x - 16} 7Q${x} 4 ${x + 16} 6`;
+    return `<g class="blink"><clipPath id="${id}"><path d="${lid}Q${x + 9} 24 ${x} 24T${x - 16} 7Z"/></clipPath>` + fill(`M${x - 16} 7Q${x} -15 ${x + 16} 6Q${x} 4 ${x - 16} 7Z`, "var(--skin-1)") + line(`M${x - 14} -1Q${x} -14 ${x + 14} -2`, 2.5, "var(--skin-2)")
+      + `<g clip-path="url(#${id})"><rect x="${x - 20}" y="0" width="40" height="30" fill="var(--eye)"/><circle cx="${i}" cy="13" r="10" fill="var(--iris)"/><circle cx="${i}" cy="14" r="5" fill="var(--hair)"/><circle cx="${i + 4}" cy="10" r="2.4" fill="#fff"/></g>`
+      + lash(lid, 5.5) + lash(`M${x + side * 16} 6.500l${side * 6} 2`, 3.5) + line(`M${x - 9} 25Q${x} 28 ${x + 9} 25`, 2, "var(--skin-2)") + "</g>";
+  }
   const h = kind === "wide" ? 15 : kind === "tired" ? 9 : 13;
   const top = kind === "tired" ? 3 : 0;
   const id = `eye${ids++}`;
@@ -97,7 +103,7 @@ export const hand = {
   round: () => finger("M-34 16L-10 12", 42) + finger("M-14 -14C2 -20 22 -20 36 -17") + finger("M-12 1C6 -3 26 -3 41 0") + finger("M-12 16C6 14 24 14 38 17") + finger("M-14 30C2 30 18 30 30 32", 15)
     + crease("M-4 -8C10 -12 24 -12 34 -9") + crease("M-2 8C12 5 26 6 38 8.500") + crease("M-4 23C10 22 22 23 32 25"),
   /** A loose fist, knuckles up, for a cheek to rest on. Wrist at (0, 40). */
-  rest: () => finger("M0 40L0 14", 40) + fill("M-28 -2C-30 -24 -14 -32 4 -30C24 -28 30 -14 28 6C26 24 14 30 -2 28C-18 27 -27 16 -28 -2Z", "var(--skin)") + crease("M-14 -22C-17 -12 -16 -4 -12 4") + crease("M0 -25C-3 -14 -2 -4 1 4") + crease("M14 -22C12 -12 12 -4 14 2"),
+  rest: () => finger("M0 26L0 14", 38) + fill("M-28 -2C-30 -24 -14 -32 4 -30C24 -28 30 -14 28 6C26 24 14 30 -2 28C-18 27 -27 16 -28 -2Z", "var(--skin)") + crease("M-14 -22C-17 -12 -16 -4 -12 4") + crease("M0 -25C-3 -14 -2 -4 1 4") + crease("M14 -22C12 -12 12 -4 14 2"),
   /** Palm out, fingers open. Wrist at (0, 46). */
   wave: () => finger("M0 46L0 20", 38) + fill("M-25 -4C-26 18 -18 32 0 32S26 18 25 -4C14 -14 -14 -14 -25 -4Z", "var(--skin)") + finger("M-17 0L-25 -38", 15) + finger("M-5 -4L-8 -50", 16) + finger("M8 -4L10 -48", 16) + finger("M19 2L27 -34", 15) + finger("M18 16C32 10 40 2 46 -10", 16) + crease("M-14 10Q2 20 14 6") + crease("M20 8Q12 14 10 24"),
   /** On the keys, seen from the front. Wrist at (0, -20). */
