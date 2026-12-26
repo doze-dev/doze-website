@@ -134,7 +134,7 @@ Anything else, such as Confluent's `/exporters`, answers 404.
 
 ## Good to know
 
-- Schemas are kept with the broker's data, not in a `_schemas` topic. `doze reset kafka`, or `doze-kafka data erase --everything`, removes them with the rest.
+- Schemas are kept with the broker's data, not in a `_schemas` topic. `doze reset kafka`, or `doze-broker data erase --everything`, removes them with the rest.
 - You can't write schemas in `doze.hcl`. Let your serializers register them, or run a [task](/docs/guides/migrations-and-seeds/) that does.
 - When the broker asks for a login, so does the registry: name and password, checked against the users given at the start. [Sign-in and TLS](/docs/kafka/sign-in-and-tls/).
 - By hand, `--schema-registry-addr` moves it and `--schema-registry=false` turns it off.

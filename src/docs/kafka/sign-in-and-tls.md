@@ -15,11 +15,11 @@ admin:orchard
 shop:basil
 $ chmod 600 users.txt
 
-$ ./doze-kafka --sasl-mechanisms PLAIN,SCRAM-SHA-256 \
+$ ./doze-broker --sasl-mechanisms PLAIN,SCRAM-SHA-256 \
     --sasl-users-file users.txt --acl-super-user User:admin
-INFO doze_kafka: SASL is on: clients must log in
+INFO doze_broker: SASL is on: clients must log in
      mechanisms=PLAIN,SCRAM-SHA-256 configured_users=2
-INFO doze_kafka::run: listening addr=127.0.0.1:9092
+INFO doze_broker::run: listening addr=127.0.0.1:9092
 ```
 
 From now on every client has to sign in. (SASL is Kafka's word for signing in.) The ways to do it are `PLAIN`, `SCRAM-SHA-256` and `SCRAM-SHA-512`. Allow the ones your production broker has.
@@ -82,7 +82,7 @@ Signing in says who you are. An ACL, a permission, says what you may do.
 As it comes, the broker allows everything that no ACL forbids. That suits a laptop. Kafka itself is the other way round: nothing is allowed until an ACL says so. To test what your service really needs in production, start it like that:
 
 ```sh
-$ ./doze-kafka --sasl-mechanisms SCRAM-SHA-256 \
+$ ./doze-broker --sasl-mechanisms SCRAM-SHA-256 \
     --sasl-users-file users.txt \
     --acl-super-user User:admin --acl-default deny
 ```
@@ -124,8 +124,8 @@ $ openssl req -x509 -newkey rsa:2048 -nodes -days 30 \
     -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1'
 $ chmod 600 key.pem
 
-$ ./doze-kafka --tls-cert cert.pem --tls-key key.pem
-INFO doze_kafka: TLS is on: clients must connect with TLS
+$ ./doze-broker --tls-cert cert.pem --tls-key key.pem
+INFO doze_broker: TLS is on: clients must connect with TLS
      (1.2 or newer) cert=cert.pem
 ```
 
