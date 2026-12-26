@@ -30,30 +30,30 @@ The broker inside is the same. The download is kept small on purpose. It accepts
 
    There's no file for Macs with an Intel processor. `checksums.txt` is next to them.
 
-2. Unpack it. For release 0.2.10 on a Mac:
+2. Unpack it. For release 0.2.11 on a Mac:
 
    ```sh
    $ AT=https://github.com/doze-dev/doze-broker/releases/download
-   $ AT=$AT/module/kafka/v0.2.10
+   $ AT=$AT/module/kafka/v0.2.11
    $ curl -LO $AT/checksums.txt
-   $ curl -LO $AT/doze-broker_0.2.10_darwin_arm64.tar.gz
+   $ curl -LO $AT/doze-broker_0.2.11_darwin_arm64.tar.gz
    $ shasum -a 256 -c checksums.txt --ignore-missing
-   $ tar -xzf doze-broker_0.2.10_darwin_arm64.tar.gz
-   $ cd doze-broker_0.2.10_darwin_arm64
+   $ tar -xzf doze-broker_0.2.11_darwin_arm64.tar.gz
+   $ cd doze-broker_0.2.11_darwin_arm64
    ```
 
 3. Run it.
 
    ```sh
-   $ ./doze-kafka
-   INFO doze_kafka::run: listening addr=127.0.0.1:9092
+   $ ./doze-broker
+   INFO doze_broker::run: listening addr=127.0.0.1:9092
    ```
 
 That's all the setup there is. It listens on `127.0.0.1:9092`, for this computer only, and keeps its data in `./data`, in the folder you started it from. Ctrl-C stops it.
 
-> On a Mac, get the file with `curl`. It isn't notarised by Apple, and macOS refuses to open a copy that a browser downloaded. If you have such a copy: `xattr -d com.apple.quarantine ./doze-kafka`.
+> On a Mac, get the file with `curl`. It isn't notarised by Apple, and macOS refuses to open a copy that a browser downloaded. If you have such a copy: `xattr -d com.apple.quarantine ./doze-broker`.
 
-On Windows, unzip it and run `.\doze-kafka.exe` in PowerShell. It isn't signed, so Windows may warn the first time: choose **More info**, then **Run anyway**. To check the file, compare `Get-FileHash <file>` with its line in `checksums.txt`.
+On Windows, unzip it and run `.\doze-broker.exe` in PowerShell. It isn't signed, so Windows may warn the first time: choose **More info**, then **Run anyway**. To check the file, compare `Get-FileHash <file>` with its line in `checksums.txt`.
 
 ## Try it
 
@@ -96,12 +96,12 @@ For the console, the Lab, the registry and TLS without doze, build it. You need 
 ```sh
 $ git clone https://github.com/doze-dev/doze-broker
 $ cd doze-broker
-$ cargo build --release -p doze-kafka
-$ ./target/release/doze-kafka
-INFO doze_kafka::run: listening addr=127.0.0.1:9092
-INFO doze_kafka::registry: the schema registry is listening
+$ cargo build --release -p doze-broker
+$ ./target/release/doze-broker
+INFO doze_broker::run: listening addr=127.0.0.1:9092
+INFO doze_broker::registry: the schema registry is listening
      url=http://127.0.0.1:8081
-INFO doze_kafka::web: the console is listening addr=127.0.0.1:9093
+INFO doze_broker::web: the console is listening addr=127.0.0.1:9093
 ```
 
 | Address | What |
@@ -117,10 +117,10 @@ If 9093 or 8081 is taken, the broker runs without that part and says so in its l
 ## Change something
 
 ```sh
-$ ./doze-kafka --data-dir ~/kafka-data --retention-ms 604800000
+$ ./doze-broker --data-dir ~/kafka-data --retention-ms 604800000
 ```
 
-`./doze-kafka --help` lists every option, and [Every setting](/docs/kafka/settings/) explains them. The ones people want first:
+`./doze-broker --help` lists every option, and [Every setting](/docs/kafka/settings/) explains them. The ones people want first:
 
 | Option | Does |
 |---|---|
@@ -139,7 +139,7 @@ A client connects to the address you gave it, once. The broker then tells it whi
 So when a client reaches the broker by another name than the one it listens on, say which:
 
 ```sh
-$ ./doze-kafka --listen 0.0.0.0:9092 \
+$ ./doze-broker --listen 0.0.0.0:9092 \
     --advertised-host host.docker.internal
 ```
 
@@ -151,10 +151,10 @@ Now containers on this computer can use `host.docker.internal:9092`. But every c
 
 Ctrl-C stops it cleanly. If it's killed, it loses nothing it said was written; the next start checks the end of its files. A power cut can cost the last half second, unless you start it with `--fsync-on-ack`. [What's safe when](/docs/kafka/topics-and-messages/#when-a-message-is-safe) has the details.
 
-`doze-kafka data` shows what takes the room, also while the broker runs:
+`doze-broker data` shows what takes the room, also while the broker runs:
 
 ```sh
-$ ./doze-kafka data
+$ ./doze-broker data
 Data directory  ./data
 On disk         56 KiB
 
@@ -174,9 +174,9 @@ With the broker stopped, you can give the room back:
 
 | Command | Removes | Keeps |
 |---|---|---|
-| `doze-kafka data empty --topic orders.placed` | the topic's messages | the topic, its settings, the groups' offsets |
-| `doze-kafka data empty --all-topics --yes` | all messages | the same |
-| `doze-kafka data erase --everything --yes` | topics, groups, transactions, schemas | users, permissions, the broker's settings |
+| `doze-broker data empty --topic orders.placed` | the topic's messages | the topic, its settings, the groups' offsets |
+| `doze-broker data empty --all-topics --yes` | all messages | the same |
+| `doze-broker data erase --everything --yes` | topics, groups, transactions, schemas | users, permissions, the broker's settings |
 
 Without `--yes`, the last two say what they would do and stop there. Add `--data-dir` if your data is somewhere else.
 
@@ -189,7 +189,7 @@ To update, stop it, unpack the newer file, and start that one with the same data
 | It says | So |
 |---|---|
 | `listening on 127.0.0.1:9092` … `Address already in use` | Another program has the port, maybe another Kafka. Use `--listen`. |
-| `another doze-kafka is using the data directory` | One is already running on that folder |
+| `another doze-broker is using the data directory` | One is already running on that folder |
 | `--tls-cert and --tls-key need a build with the tls feature` | You have the small build |
 
 It ends with code 2 when an option is wrong and with 1 for anything else.

@@ -141,7 +141,7 @@ One difference: after a restart, the broker remembers a producer's last messages
 
 Offsets go on from where they were after emptying. They don't begin at 0 again.
 
-In a project, `doze reset kafka` starts the broker over. By hand, `doze-kafka data` does the same from a terminal: [Stop, start again, clean up](/docs/kafka/alone/#stop-start-again-clean-up).
+In a project, `doze reset kafka` starts the broker over. By hand, `doze-broker data` does the same from a terminal: [Stop, start again, clean up](/docs/kafka/alone/#stop-start-again-clean-up).
 
 ## Where it's all kept
 
