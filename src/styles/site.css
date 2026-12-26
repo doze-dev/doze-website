@@ -43,7 +43,7 @@ h3 { font-size: 21px; line-height: 1.25; font-weight: 700; }
 .w { width: 100%; max-width: 1360px; margin: 0 auto; padding-inline: var(--edge); }
 section { padding-block: clamp(64px, 8vw, 120px); }
 .on-amber { background: var(--amber); } .on-violet { background: var(--violet); } .on-yellow { background: var(--yellow); }
-.on-blue { background: var(--blue); } .on-green { background: var(--green); } .on-paper { background: var(--paper); } .on-white { background: #fff; }
+.on-blue { background: var(--blue); } .on-green { background: var(--green); } .on-paper { background: var(--paper); } .on-dawn { background: #b3bdea; } .on-white { background: #fff; }
 .on-ink { background: var(--ink); color: #fff; } .on-ink .quiet, .on-ink .lead { color: var(--quiet-dark); }
 
 /* Layout */

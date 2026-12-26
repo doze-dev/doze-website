@@ -9,13 +9,13 @@ interface Props {
   title?: string;
   description?: string;
   /** The colour the header stands on: the page's first section. */
-  ground?: "amber" | "violet" | "yellow" | "blue" | "green" | "paper";
+  ground?: "amber" | "violet" | "yellow" | "blue" | "green" | "paper" | "dawn";
 }
 const { title, description = site.description, ground = "amber" } = Astro.props;
 const full = title ? `${title} · doze` : site.title;
 const here = Astro.url.pathname;
 const canonical = new URL(here, site.url);
-const colour = { amber: "#f0a24b", violet: "#b28bf7", yellow: "#ffd60a", blue: "#5bb8e8", green: "#cfeec0", paper: "#f6f1ec" }[ground];
+const colour = { amber: "#f0a24b", violet: "#b28bf7", yellow: "#ffd60a", blue: "#5bb8e8", green: "#cfeec0", paper: "#f6f1ec", dawn: "#b3bdea" }[ground];
 import Love from "../components/Love.astro";
 const year = new Date().getFullYear();
 ---
