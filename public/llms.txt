@@ -5,6 +5,7 @@
 The first public release is not out yet: https://doze-dev.com/download/ says when it is.
 
 - [Documentation](https://doze-dev.com/docs/)
+- [Recipes: a tested block for each database, queue and tool](https://doze-dev.com/recipes/)
 - [doze.hcl, every block and setting](https://doze-dev.com/docs/reference/doze-hcl/)
 - [Every command](https://doze-dev.com/docs/reference/commands/)
 - [From Docker Compose](https://doze-dev.com/docs/guides/from-docker-compose/)

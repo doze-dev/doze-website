@@ -1,0 +1,15 @@
+---
+// What people look for once a recipe's block is copied: its ports, its login, and when it was last tried.
+import type { Recipe } from "../lib/recipes";
+const { r } = Astro.props as { r: Recipe };
+const day = new Date(`${r.tried.date}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+---
+<h2>At a glance</h2>
+<dl class="glance">
+  {Object.entries(r.ports).map(([p, what]) => <div><dt>Port {p}</dt><dd>{what}</dd></div>)}
+  {r.login && <div><dt>Login</dt><dd>{r.login}</dd></div>}
+  <div><dt>Last tried</dt><dd>{day}, with {[...new Set(Object.values(r.tried.ways))].map((v) => (/^\d/.test(v) ? `version ${v}` : v)).join(" and ")}. <a href="/recipes/#tried">How we try them</a></dd></div>
+</dl>
+<style>
+  .glance { display: grid; gap: 12px; } .glance dt { font-weight: 700; } .glance dd { overflow-wrap: anywhere; }
+</style>

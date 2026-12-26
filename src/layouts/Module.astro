@@ -2,7 +2,7 @@
 // A module's page: what it is across the top, its parts down the side, the words, and the block to copy.
 import { guides } from "../data/modules";
 import { type Module, newestFirst, systems } from "../lib/modules";
-import Page from "./Page.astro";
+import Sheet from "./Sheet.astro";
 interface Props { m: Module; here: string; title: string; description: string }
 const { m, here, title, description } = Astro.props;
 const g = guides[m.name];
@@ -10,42 +10,15 @@ const root = `/registry/doze/${m.name}/`;
 const [newest] = newestFirst(m.versions);
 const rest = [["settings", "Settings"], ["outputs", "What it gives you"], ["starting", "What happens at a start"], ["limits", "Good to know"], ["releases", "Releases"]];
 ---
-<Page title={title} ground={g.ground as "blue"} description={description}>
-  <div class={`on-${g.ground} head`}>
-    <div class="w">
-      <p class="trail"><a href="/registry/">Registry</a> / doze / <a href={root}>{m.name}</a></p>
-      <a class="lockup" href={root}><img src={`/brand/${g.product}.svg`} alt="" width="56" height="56" />{m.name}</a>
-      <p class="lead">{g.does}</p>
-      <dl><div><dt>Release</dt><dd><a href={`${root}#releases`}>{newest.version}</a></dd></div><div><dt>Made and signed by</dt><dd>doze</dd></div><div><dt>Product</dt><dd><a href={g.href}>{g.product}</a></dd></div><div><dt>Source</dt><dd><a href={g.source}>{g.source.replace("https://github.com/", "")}</a></dd></div><div><dt>Runs on</dt><dd>{newest.systems.map((s) => systems[s] ?? s).join(", ")}</dd></div></dl>
-    </div>
-  </div>
-  <div class="on-white">
-    <div class="w module">
-      <details class="parts" data-parts open>
-        <summary>Everything in {m.name}</summary>
-        <nav aria-label={`The ${m.name} module`}>
-          <a href={root} aria-current={here === "" ? "page" : undefined}>Overview</a>
-          {rest.map(([id, label]) => <a href={`${root}#${id}`}>{label}</a>)}
-          {g.groups.map((x) => <><b>{x.name}</b>{x.parts.map((p) => <a href={`${root}${p.id}/`} class:list={{ mono: p.block }} aria-current={here === p.id ? "page" : undefined}>{p.label}</a>)}</>)}
-        </nav>
-      </details>
-      <article class="prose"><slot /></article>
-      <aside><h2>Use it</h2><p>In your project’s folder:</p><pre class="term">$ doze add {m.name}</pre><p>Or put this in <code>doze.hcl</code>, then run <code>doze up</code>:</p><pre class="term">{g.added}</pre><button class="btn" data-copy={g.added}>Copy the block</button></aside>
-    </div>
-  </div>
-</Page>
-<style>
-  .head { padding: 22px 0 34px; } .head .w { display: grid; gap: 14px; justify-items: start; } .trail { font-size: 16px; } .head .lockup { font-size: clamp(38px, 4.4vw, 60px); letter-spacing: -.04em; text-decoration: none; } .head .lead { max-width: 40em; }
-  dl { display: flex; flex-wrap: wrap; gap: 14px 40px; font-size: 16px; } dl dd { font-weight: 700; }
-  .module { display: grid; grid-template-columns: 220px minmax(0, 1fr) 300px; gap: clamp(28px, 4vw, 60px); padding-block: 44px 110px; align-items: start; }
-  .parts, aside { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; } .parts > summary { display: none; } nav { display: grid; gap: 1px; } nav b { padding: 18px 12px 5px; font-size: 16px; } nav a { text-decoration: none; padding: 6px 12px; border-radius: 8px; font-size: 16px; } nav a.mono { font: 15px/1.5 var(--mono); } nav a:hover { background: #f6f1ec; } nav a[aria-current] { background: var(--ink); color: #fff; }
-  aside { display: grid; gap: 14px; font-size: 16px; background: var(--paper); border-radius: 14px; padding: 22px; } aside h2 { font-size: 24px; letter-spacing: -.02em; } aside .term { font-size: 14px; padding: 14px 16px; } aside .btn { justify-self: start; min-height: 44px; font-size: 16px; }
-  .prose { max-width: none; } .prose :global(h1) { font-size: clamp(34px, 4vw, 54px); line-height: 1.02; } .prose :global(h1 code) { font-size: .86em; } .prose :global(h2) { font-size: clamp(25px, 2.4vw, 32px); scroll-margin-top: 20px; } .prose :global(:is(p, dd, li, td) code) { background: #f6f1ec; border-radius: 5px; padding: 1px 5px; overflow-wrap: anywhere; } .prose :global(td:first-child) { font-weight: 700; } .prose :global(td:first-child code) { white-space: nowrap; } .prose :global(.win) { box-shadow: 0 0 0 1px #0003; }
-  @media (max-width: 1180px) { .module { grid-template-columns: 210px minmax(0, 1fr); } aside { position: static; grid-column: 2; grid-row: 1; } .parts { grid-row: 1 / span 2; } }
-  @media (max-width: 860px) { .module { grid-template-columns: minmax(0, 1fr); } .parts, aside { position: static; max-height: none; grid-column: 1; grid-row: auto; } .parts > summary { display: block; cursor: pointer; font-weight: 700; background: #f6f1ec; border-radius: 9px; padding: 12px 14px; } }
-</style>
-<script>
-  const parts = document.querySelector<HTMLDetailsElement>("[data-parts]")!, small = matchMedia("(max-width: 860px)");
-  const fit = () => { parts.open = !small.matches; };
-  fit(); small.addEventListener("change", fit); parts.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
-</script>
+<Sheet title={title} ground={g.ground as "blue"} description={description} lead={g.does} parts={`Everything in ${m.name}`} label={`The ${m.name} module`}>
+  <Fragment slot="trail"><a href="/registry/">Registry</a> / doze / <a href={root}>{m.name}</a></Fragment>
+  <a slot="name" class="lockup" href={root}><img src={`/brand/${g.product}.svg`} alt="" width="56" height="56" />{m.name}</a>
+  <Fragment slot="facts"><div><dt>Release</dt><dd><a href={`${root}#releases`}>{newest.version}</a></dd></div><div><dt>Made and signed by</dt><dd>doze</dd></div><div><dt>Product</dt><dd><a href={g.href}>{g.product}</a></dd></div><div><dt>Source</dt><dd><a href={g.source}>{g.source.replace("https://github.com/", "")}</a></dd></div><div><dt>Runs on</dt><dd>{newest.systems.map((s) => systems[s] ?? s).join(", ")}</dd></div></Fragment>
+  <Fragment slot="parts">
+    <a href={root} aria-current={here === "" ? "page" : undefined}>Overview</a>
+    {rest.map(([id, label]) => <a href={`${root}#${id}`}>{label}</a>)}
+    {g.groups.map((x) => <><b>{x.name}</b>{x.parts.map((p) => <a href={`${root}${p.id}/`} class:list={{ mono: p.block }} aria-current={here === p.id ? "page" : undefined}>{p.label}</a>)}</>)}
+  </Fragment>
+  <slot />
+  <Fragment slot="box"><h2>Use it</h2><p>Put this in your project’s <code>doze.hcl</code>:</p><pre class="term">{g.added}</pre><button class="btn" data-copy={g.added}>Copy the block</button><p>Then start it:</p><pre class="term">$ doze up</pre></Fragment>
+</Sheet>

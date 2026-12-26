@@ -2,7 +2,7 @@
 
 The site of doze-dev.com: static Astro, built with bun. Nothing here goes online without the owner's yes.
 
-- `bun run dev` serves it. `bun run data` reads the facts again from the repositories beside this one. `bun run build && bun run links` builds it and checks every internal link.
+- `bun run dev` serves it. `bun run data` reads the facts again from the repositories beside this one, and `bun run recipes` copies the recipes from doze-examples (`src/recipes`, never edited here). `bun run build && bun run links` builds it and checks every internal link.
 - One design: `src/styles/site.css`. A page is sections, each on one flat colour (`on-amber`, `on-violet`, …). Amber is doze, violet the containers, yellow the broker, blue the AWS APIs, green what it weighs.
 - Facts come from the repositories: `scripts/sources.ts` writes `src/data/generated`. `src/data/doze-help.txt` is the output of `doze --help`.
 - Pictures are captures of the real app and consoles: `scripts/media.ts FOLDER` turns them into `public/media`.

@@ -1,0 +1,108 @@
+---
+// Every recipe, to search and to filter; how one is used, and how they are tried.
+import Shot from "../../components/Shot.astro";
+import Top from "../../components/Top.astro";
+import { guides } from "../../data/modules";
+import Page from "../../layouts/Page.astro";
+import { byKind, images, recipes, recipe } from "../../lib/recipes";
+const slug = (s: string) => s.replaceAll(" ", "-");
+const modules: Record<string, { name: string; title: string; also: string }[]> = {
+  "caches and queues": [{ name: "kafka", title: "Kafka", also: "kafka topics events streams queue schema registry" }],
+  "": [{ name: "aws", title: "S3, SQS, SNS and more of AWS", also: "aws s3 sqs sns dynamodb lambda object storage bucket minio queue files" }],
+};
+const kinds = [...byKind.map((k) => ({ ...k, modules: modules[k.id] ?? [] })), { id: "aws", label: "AWS", of: [], modules: modules[""] }];
+const shown = ["mailpit", "jaeger", "keycloak"].map(recipe).filter((r) => r?.picture !== undefined);
+const steps: [string, string, string][] = [
+  ["Copy the block", "Put it in the doze.hcl in your project’s folder. It’s all the setting up there is.", 'container "db" { … }'],
+  ["Copy the line for your app", "It hands your code the address, and starts the tool before your app.", "DATABASE_URL = container.db.url"],
+  ["Start", "The first time, the image is downloaded. After that it starts when something connects, and sleeps when nobody does.", "$ doze up"],
+];
+---
+<Page title="Recipes" ground="violet" description="Databases, queues, search, mail, dashboards and more for your project: for each tool a block to copy into doze.hcl, and the line your app needs.">
+  <Top ground="violet" title="Recipes for what your project needs." lead="A database, a queue, an inbox for test mail. Find the tool, copy its block into <code>doze.hcl</code>, and run <code>doze up</code>. New to doze? <a href='/docs/start/first-project/'>Start here</a>.">
+    <div class="find" data-find-recipe hidden>
+      <input type="search" placeholder="Search: postgres, mail, dashboards" aria-label="Search the recipes" autocomplete="off" />
+      <div class="names" role="group" aria-label="Kind"><button type="button" aria-pressed="true" data-kind="">All</button>{kinds.map((k) => <button type="button" aria-pressed="false" data-kind={slug(k.id)}>{k.label}</button>)}</div>
+    </div>
+  </Top>
+
+  <section class="on-white list">
+    <div class="w">
+      {kinds.map((k) => (
+        <div class={`kind of-${Math.min(k.of.length + k.modules.length, 4)}`} id={slug(k.id)} data-of={slug(k.id)}>
+          <h2 class="h25">{k.label}</h2>
+          <div class="cards">
+            {k.of.map((r) => <a href={`/recipes/${r.name}/`} data-words={[r.name, r.title, r.line, r.category, ...images(r), ...(r.also ?? [])].join(" ").toLowerCase()}><h3>{r.title}</h3><p>{r.line}</p></a>)}
+            {k.modules.map((m) => <a href={`/registry/doze/${m.name}/`} data-words={m.also}><h3>{m.title}</h3><p>{guides[m.name].does}</p><span class="small quiet">A module made for doze</span></a>)}
+          </div>
+        </div>
+      ))}
+      <p class="none lead" data-none hidden>No recipe by that name yet. Any image runs, though: <a href="/docs/guides/databases/#any-other-database">how to write its block</a>.</p>
+    </div>
+  </section>
+
+  {shown.length === 3 && <section class="on-paper">
+    <div class="w stack">
+      <div class="open"><h2>Some bring a page of their own.</h2><p>It opens in your browser at the tool’s own name, such as <code>http://mailpit.shop.doze</code>. If the tool is asleep, opening the page wakes it.</p></div>
+      <div class="tools">{shown.map((r) => <a href={`/recipes/${r!.name}/`} class="on-white"><h3 class="h25">{r!.title}</h3><p>{r!.line}</p><Shot src={`recipes/${r!.name}`} alt={r!.picture!} ratio="4/3" /></a>)}</div>
+    </div>
+  </section>}
+
+  <section class="on-amber">
+    <div class="w stack">
+      <h2>How to use one.</h2>
+      <ol class="three steps">{steps.map(([what, why, code], i) => <li><b>{i + 1}</b><h3>{what}</h3><p>{why}</p><code>{code}</code></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="on-paper" id="tried">
+    <div class="w stack">
+      <div class="open"><h2>Every one has been tried.</h2><p>Each page says when that was last done, and with which version. A recipe that doesn’t pass isn’t listed.</p></div>
+      <div class="three">
+        <div class="item"><h3>It starts and takes data</h3><p>We start the block as you see it, connect with the same variables your app gets, and write something.</p></div>
+        <div class="item"><h3>It sleeps and wakes</h3><p>Left alone, it has to fall asleep by itself, unless its block keeps it awake. Then we connect again and read back what we wrote.</p></div>
+        <div class="item"><h3>The data stays</h3><p>The container is made again from its image, and what we wrote has to be there still. If it has a web page, that has to open.</p></div>
+      </div>
+      <p>The recipes and the program that tries them are <a href="https://github.com/doze-dev/doze-examples/tree/main/recipes">on GitHub</a>. If something is wrong or missing, tell us there.</p>
+    </div>
+  </section>
+</Page>
+<style>
+  .find { display: grid; gap: 18px; } .find[hidden] { display: none; } input { font: 500 19px/1 var(--sans); color: var(--ink); background: #fff; border: 0; border-radius: 12px; padding: 18px 20px; width: min(100%, 560px); }
+  .find .names { flex-wrap: wrap; overflow: visible; }
+  .list { padding-top: clamp(40px, 5vw, 72px); } /* Four columns for all of it: a group takes as many as it has cards, so small groups share a row. */
+  .list > .w { display: grid; grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr)); gap: clamp(36px, 4vw, 56px) 14px; } .kind { --span: 1; grid-column: span min(var(--span), var(--columns, 4)); display: grid; grid-template-columns: subgrid; grid-template-rows: auto 1fr; gap: 18px 14px; scroll-margin-top: 20px; } .kind h2, .none { grid-column: 1 / -1; }
+  .of-2 { --span: 2; } .of-3 { --span: 3; } .of-4 { --span: 4; } .kind[hidden], .cards a[hidden] { display: none; }
+  .cards { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; gap: 14px; } .cards a { display: grid; gap: 6px; align-content: start; background: var(--paper); border-radius: 14px; padding: 22px; text-decoration: none; } .cards a:hover { background: #ece4dc; } .cards p { font-size: 17px; line-height: 1.4; }
+  .tools :global(.win) { align-self: end; }
+  .steps b { display: block; font-size: 40px; line-height: 1; font-weight: 800; margin-bottom: 14px; } .steps h3 { margin-bottom: 8px; } .steps li { display: grid; align-content: start; } .steps code { margin-top: 16px; background: var(--ink); color: #fff; border-radius: 8px; padding: 10px 12px; font-size: 14px; justify-self: start; }
+  @media (max-width: 1100px) { .list > .w { --columns: 2; } } @media (max-width: 600px) { .list > .w { --columns: 1; } }
+</style>
+<script>
+  const box = document.querySelector<HTMLElement>("[data-find-recipe]")!, input = box.querySelector("input")!, none = document.querySelector<HTMLElement>("[data-none]")!;
+  const buttons = [...box.querySelectorAll<HTMLButtonElement>("[data-kind]")], groups = [...document.querySelectorAll<HTMLElement>("[data-of]")];
+  let kind = "";
+  const show = () => {
+    const q = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let left = 0;
+    for (const g of groups) {
+      let n = 0;
+      for (const a of g.querySelectorAll<HTMLElement>("[data-words]")) {
+        a.hidden = !q.every((w) => a.dataset.words!.includes(w));
+        if (!a.hidden) n++;
+      }
+      g.hidden = !n || (kind !== "" && kind !== g.dataset.of);
+      if (!g.hidden) left += n;
+    }
+    none.hidden = left > 0;
+  };
+  for (const b of buttons) b.addEventListener("click", () => {
+    kind = b.dataset.kind!;
+    for (const x of buttons) x.setAttribute("aria-pressed", String(x === b));
+    show();
+  });
+  input.addEventListener("input", show);
+  // Enter opens the first one that is left.
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") [...document.querySelectorAll<HTMLAnchorElement>("[data-of]:not([hidden]) [data-words]:not([hidden])")][0]?.click(); });
+  box.hidden = false;
+</script>

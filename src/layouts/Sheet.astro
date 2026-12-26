@@ -1,0 +1,42 @@
+---
+// A page about one thing, a module or a tool: what it is across the top, a list down the side, the words, and a box
+// beside them. Slots: trail, name, facts (a <dl>'s rows), parts (links), the words, box.
+import Page from "./Page.astro";
+interface Props { title: string; description: string; ground: "amber" | "violet" | "yellow" | "blue" | "green" | "paper"; lead: string; parts: string; label: string }
+const { title, description, ground, lead, parts, label } = Astro.props;
+---
+<Page title={title} ground={ground} description={description}>
+  <div class={`sheet-head on-${ground}`}>
+    <div class="w">
+      <p class="trail"><slot name="trail" /></p>
+      <slot name="name" />
+      <p class="lead">{lead}</p>
+      <dl><slot name="facts" /></dl>
+    </div>
+  </div>
+  <div class="on-white">
+    <div class="w sheet">
+      <details class="parts" data-parts open>
+        <summary>{parts}</summary>
+        <nav aria-label={label}><slot name="parts" /></nav>
+      </details>
+      <article class="prose"><slot /></article>
+      <aside><slot name="box" /></aside>
+    </div>
+  </div>
+</Page>
+<style is:global>
+  .sheet-head { padding: 22px 0 34px; } .sheet-head .w { display: grid; gap: 14px; justify-items: start; } .sheet-head .trail { font-size: 16px; } .sheet-head .lockup { font-size: clamp(38px, 4.4vw, 60px); line-height: 1.1; letter-spacing: -.04em; text-decoration: none; } .sheet-head .lead { max-width: 40em; }
+  .sheet-head dl { display: flex; flex-wrap: wrap; gap: 14px 40px; font-size: 16px; } .sheet-head dl dd { font-weight: 700; }
+  .sheet { display: grid; grid-template-columns: 220px minmax(0, 1fr) 300px; gap: clamp(28px, 4vw, 60px); padding-block: 44px 110px; align-items: start; }
+  .sheet .parts, .sheet > aside { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; } .sheet .parts > summary { display: none; } .sheet .parts nav { display: grid; gap: 1px; } .sheet .parts nav b { padding: 18px 12px 5px; font-size: 16px; } .sheet .parts nav a { text-decoration: none; padding: 6px 12px; border-radius: 8px; font-size: 16px; } .sheet .parts nav a.mono { font: 15px/1.5 var(--mono); } .sheet .parts nav a:hover { background: #f6f1ec; } .sheet .parts nav a[aria-current] { background: var(--ink); color: #fff; }
+  .sheet > aside { display: grid; gap: 14px; font-size: 16px; background: var(--paper); border-radius: 14px; padding: 22px; } .sheet > aside h2 { font-size: 24px; letter-spacing: -.02em; } .sheet > aside .term { font-size: 14px; padding: 14px 16px; } .sheet > aside .btn { justify-self: start; min-height: 44px; font-size: 16px; }
+  .sheet .prose { max-width: none; } .sheet .prose h1 { font-size: clamp(34px, 4vw, 54px); line-height: 1.02; } .sheet .prose h1 code { font-size: .86em; } .sheet .prose h2 { font-size: clamp(25px, 2.4vw, 32px); scroll-margin-top: 20px; } .sheet .prose :is(p, dd, li, td) code { background: #f6f1ec; border-radius: 5px; padding: 1px 5px; overflow-wrap: anywhere; } .sheet .prose td:first-child { font-weight: 700; } .sheet .prose td:first-child code { white-space: nowrap; } .sheet .prose .win { box-shadow: 0 0 0 1px #0003; }
+  @media (max-width: 1180px) { .sheet { grid-template-columns: 210px minmax(0, 1fr); } .sheet > aside { position: static; grid-column: 2; grid-row: 1; } .sheet .parts { grid-row: 1 / span 2; } }
+  @media (max-width: 860px) { .sheet { grid-template-columns: minmax(0, 1fr); } .sheet .parts, .sheet > aside { position: static; max-height: none; grid-column: 1; grid-row: auto; } .sheet .parts > summary { display: block; cursor: pointer; font-weight: 700; background: #f6f1ec; border-radius: 9px; padding: 12px 14px; } }
+</style>
+<script>
+  const parts = document.querySelector<HTMLDetailsElement>("[data-parts]")!, small = matchMedia("(max-width: 860px)");
+  const fit = () => { parts.open = !small.matches; };
+  fit(); small.addEventListener("change", fit); parts.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
+</script>

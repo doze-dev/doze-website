@@ -5,6 +5,7 @@
   "description": "doze-dev.com: the pages about doze and its tools, and the documentation",
   "scripts": {
     "data": "bun scripts/sources.ts",
+    "recipes": "bun scripts/recipes.ts",
     "dev": "astro dev",
     "build": "astro build",
     "links": "bun scripts/links.ts",
