@@ -16,7 +16,7 @@ Commands act on the project of the folder you're in: the nearest `doze.hcl`, her
 | Act on one part | [`wake`](#doze-wake) · [`sleep`](#doze-sleep) · [`restart`](#doze-restart) · [`pin`](#doze-pin) · [`off` and `on`](#doze-off-and-doze-on) · [`reset`](#doze-reset) · [`task`](#doze-task) |
 | Keep a copy of the data | [`backup`](#doze-backup) · [`restore`](#doze-restore) |
 | Use what's running | [`url`](#doze-url) · [`connect`](#doze-connect) · [`env`](#doze-env) · [`run`](#doze-run) · [`output`](#doze-output) · [`open`](#doze-open) |
-| Write and check the file | [`init`](#doze-init) · [`add`](#doze-add) · [`lint`](#doze-lint) · [`fmt`](#doze-fmt) |
+| Write and check the file | [`init`](#doze-init) · [`lint`](#doze-lint) · [`fmt`](#doze-fmt) |
 | Set up this computer | [`doctor`](#doze-doctor) · [`dns-setup`](#doze-dns-setup) · [`trust`](#doze-trust) |
 | Look after modules | [`modules`](#doze-modules) · [`modules upgrade`](#doze-modules-upgrade) · [`modules docs`](#doze-modules-docs) · [`modules verify`](#doze-modules-verify) |
 | Work with containers | [`containers`](#doze-containers), with commands of its own |
@@ -231,6 +231,8 @@ Why a service is awake or asleep: what woke it, what keeps it awake, when it wil
 
 ## Write and check the file
 
+`doze.hcl` is a file you write yourself, or let `doze init` begin. For a database, a queue or another tool, copy a block from the [recipes](/recipes/). [doze.hcl](/docs/reference/doze-hcl/) has every kind of block, and [`doze modules docs`](#doze-modules-docs) the settings of a module.
+
 ### doze init
 
 Writes a `doze.hcl` from what it finds in the project, such as a Compose file, package files and the variables your code reads. Each block has a comment that says why it's there. [A project you have](/docs/start/your-own-project/) shows it at work.
@@ -241,48 +243,6 @@ Writes a `doze.hcl` from what it finds in the project, such as a Compose file, p
 | `--force` | Writes over the `doze.hcl` that's there |
 | `--dry-run` | Shows the file and writes nothing |
 
-### doze add
-
-```sh
-doze add <what> [name]
-```
-
-Adds one block to `doze.hcl` and shows how an app uses it. `what` is an image doze knows, a module or any image.
-
-| Flag | What it does |
-|---|---|
-| `--version <v>` | The image's tag, or the version a module behaves as |
-| `--port <n>` | The port. When the usual one is taken in the file, doze picks the next free one |
-| `--as <how>` | `container` (the usual), `installed` for a program on your computer, or `download` |
-| `--dry-run` | Shows the block and writes nothing |
-
-These names come with a login, a volume, a check and a `url` where that makes sense:
-
-| Name | Image | Port |
-|---|---|---|
-| `postgres` | `postgres:18` | 5432 |
-| `mysql` | `mysql:8.4` | 3306 |
-| `mariadb` | `mariadb:11.8` | 3306 |
-| `mongo` | `mongo:8.0` | 27017 |
-| `clickhouse` | `clickhouse/clickhouse-server:26.8` | 8123 |
-| `valkey` | `valkey/valkey:9` | 6379 |
-| `redis` | `redis:8` | 6379 |
-| `kvrocks` | `apache/kvrocks:2.17.0` | 6666 |
-| `memcached` | `memcached:1.6` | 11211 |
-| `rabbitmq` | `rabbitmq:4-management` | 5672, and its page on 15672 |
-| `nats` | `nats:2` | 4222 |
-| `temporal` | `temporalio/temporal:1.11.0` | 7233, and its page on 8233 |
-| `opensearch` | `opensearchproject/opensearch:3` | 9200 |
-| `meilisearch` | `getmeili/meilisearch:v1.60` | 7700 |
-| `mailpit` | `axllent/mailpit:v1.35` | 1025, and its page on 8025 |
-| `minio` | none is published; use `--as installed` | 9000 |
-
-`--as installed` knows how to start `mongo`, `mailpit`, `meilisearch`, `memcached`, `minio` and `nats`. For any other image, say the port it listens on:
-
-```sh
-doze add nginx:1 --port 80
-```
-
 ### doze lint
 
 Checks `doze.hcl`. It starts nothing, writes nothing and needs no network.
@@ -292,7 +252,7 @@ $ doze lint
 ✓ doze.hcl is valid: 2 modules, 2 apps, 1 service, 1 task, 1 container
 ```
 
-A mistake is exit code 5. A warning, such as a variable that nothing reads or a mounted folder that isn't there, still exits 0.
+A mistake is exit code 5. If two blocks can't have the same port, it names both and a port that's free. A warning, such as a variable that nothing reads or a mounted folder that isn't there, still exits 0.
 
 | Flag | What it does |
 |---|---|

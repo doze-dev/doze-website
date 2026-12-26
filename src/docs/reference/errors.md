@@ -30,16 +30,17 @@ The id stays the same between releases, so you can search for it and use it in s
 | DZ0104 | 2 | Two flags, or a flag and a name, that don't go together, such as `logs -f --run` | Drop one |
 | DZ0105 | 2 | A command that has another name now | Type the one it shows |
 | DZ0106 | 2 | The container engine was installed in another way, so this one can't change it | Update it the way it came, for example with `apt`, or uninstall that one first |
+| DZ0107 | 2 | A command that doze no longer has. You write the block in `doze.hcl` yourself | Copy it from the page it names, one of the [recipes](/recipes/) |
 
 ## The registry
 
-Where modules come from, and the address book of images `doze add` knows.
+Where modules come from.
 
 | Id | Exit | What it means | What to do |
 |---|---|---|---|
 | DZ0201 | 10 | The registry can't be reached | Check your network and proxy, then `doze doctor`. What you have already runs [without it](/docs/guides/offline/) |
 | DZ0202 | 1 | The answer isn't signed by doze's key. Nothing was used | Don't work around it. Another network may help; if it stays, report it |
-| DZ0203 | 4 | No module or image has that name | Look at the nearest match it shows. Any image works if you add `--port` |
+| DZ0203 | 4 | No module has that name | Look at the nearest match it shows. For anything that comes as an image, write a [`container`](/docs/reference/doze-hcl/#container) |
 | DZ0204 | 1 | A file from the registry can't be read | Report it with `doze bug` |
 | DZ0205 | 1 | A module couldn't be upgraded. The lines above say which and why | Do what those lines say, then again |
 | DZ0206 | 1 | `modules upgrade --check` found upgrades. That's the answer, not a fault | `doze modules upgrade` when you want them |
@@ -54,10 +55,9 @@ Where modules come from, and the address book of images `doze add` knows.
 | DZ0304 | 1 | `doze.hcl` can't be opened | Check its permissions |
 | DZ0305 | 1 | `fmt --check` found files that aren't tidy | `doze fmt` |
 | DZ0306 | 10 | A file can't be written | Check the folder's permissions and the free space |
-| DZ0307 | 1 | There's a block with that name | Give another: `doze add postgres orders-db` |
-| DZ0308 | 1 | With this change the file couldn't be read any more, so nothing was written | `doze lint` shows what's wrong with the file as it is |
-| DZ0309 | 1 | There's a `doze.hcl` here already | `doze add` to add to it, or `doze init --force` to replace it |
-| DZ0310 | 1 | It can't be added that way: `--as` with a module, a name that isn't one, or nothing published to run | Follow the line it shows |
+| DZ0308 | 1 | `doze init` would have written a file that doze can't read, so it wrote nothing | Read the reason it gives. You can also write the file yourself, with blocks from the [recipes](/recipes/) |
+| DZ0309 | 1 | There's a `doze.hcl` here already | Write in it what's missing: the [recipes](/recipes/) have blocks to copy. `doze init --force` replaces it |
+| DZ0310 | 1 | `doze init` writes one file, and `-c` names a folder | Name the file: `-c shop/doze.hcl` |
 
 ## This computer
 

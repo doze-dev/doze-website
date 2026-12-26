@@ -52,7 +52,7 @@ The first time, Home shows three ways to begin (open a project, make a new one, 
 
 ## A folder without doze.hcl
 
-Open one and the app shows what it found there, and three ways on: set it up from what's in the folder (`doze init`), add one thing (`doze add`), or start with an empty file. Nothing starts until you say so.
+Open one and the app shows what it found there, and three ways on: set it up from what's in the folder (`doze init`), add one thing (the [recipes](/recipes/) open in your browser, with blocks to copy), or start with an empty file. Nothing starts until you say so.
 
 ## A project
 
@@ -299,7 +299,7 @@ Letters work when you're not typing in a field. A row with no key is in a menu o
 | ←, ↑ | Way before | The one before |
 | Return | Choose it | Write doze.hcl that way |
 | 1 | Set it up from this repo | What `doze init` does |
-| 2 | Add one thing | What `doze add` does |
+| 2 | Add one thing | Opens the [recipes](/recipes/) in your browser |
 | 3 | Start with an empty file | A starter doze.hcl |
 
 ### On the grid

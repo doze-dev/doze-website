@@ -36,7 +36,7 @@ container "db" {
 }
 ```
 
-`doze add` writes the right path for the images it knows. For another image, look for "volume" or "data" on the image's own page.
+The blocks in the [recipes](/recipes/) have the right path. For another image, look for "volume" or "data" on the image's own page.
 
 Its name in the engine is made from the project, the block and the volume: `shop-db-data`. So if you rename any of the three, the container starts with a new, empty volume. The old one stays where it was. Where `doze up` can see that this would happen, it tells you which data it's starting without.
 

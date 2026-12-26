@@ -1,50 +1,31 @@
 ---
 title: Databases
-lead: A block to copy for each database, and what you need to know after that. When the password is read, where the data stays, how to have several in one, and how to take a copy.
+lead: Which database to take, how your code reaches it, and what to know after that. When the password is read, where the data stays, how to have several in one, and how to take a copy.
 ---
 
-A database is a `container`: doze runs the database's own image. You can have the block written for you:
+A database is a `container`: doze runs the database's own image. The [recipes](/recipes/#databases) have a block for each one, to copy into `doze.hcl`, and the line your app needs. This page helps you choose, and goes on where a recipe ends.
 
-```sh
-$ doze add postgres
-→ container "db"
-  container "db" {
-    image = "postgres:18"
-    port  = 5432
-    ready = exec("pg_isready -h 127.0.0.1 -U app")
-    url   = "postgres://app:app@$HOST:$PORT/app?sslmode=disable"
-    …
-  }
+## Which one
 
-  use it from an app:  DATABASE_URL = container.db.url
+If your project runs on servers already, take what they run, in the same version. If you're free to choose:
 
-✓ added to doze.hcl — doze lint · doze up
-```
+| You have | Take |
+|---|---|
+| tables that belong together, or no reason for anything else | [PostgreSQL](/recipes/postgres/) |
+| code written for MySQL | [MySQL](/recipes/mysql/) or [MariaDB](/recipes/mariadb/), whichever your servers have |
+| documents, as JSON | [MongoDB](/recipes/mongo/) |
+| very many rows to count and sum, such as visits or logs | [ClickHouse](/recipes/clickhouse/) |
+| texts or pictures to find by what they mean | [Qdrant](/recipes/qdrant/), or Postgres with [pgvector](#postgres) |
+| .NET code written for SQL Server | [SQL Server](#sql-server) |
+| one program and a small amount of data | SQLite |
 
-The last line is all your code needs. Put it in the app's `env`, and the app gets the address, and the database is ready before the app starts.
+SQLite needs no block. `$DATA` is a folder that doze keeps for each app, outside your project: `run = "DB_FILE=$DATA/shop.db npm run dev"`.
 
-`doze add` knows `postgres`, `mysql`, `mariadb`, `mongo` and `clickhouse`. For a second one give it a name, and doze finds a free port: `doze add postgres orders`. `--version 17` picks another tag, and `--dry-run` only shows the block.
+## Give it to your app
 
-## Postgres
+Put the address in the app's `env`, under the name your code reads:
 
 ```hcl
-container "db" {
-  image = "postgres:18"
-  port  = 5432
-  ready = exec("pg_isready -h 127.0.0.1 -U app")
-  url   = "postgres://app:app@$HOST:$PORT/app?sslmode=disable"
-
-  env = {
-    POSTGRES_USER     = "app"
-    POSTGRES_PASSWORD = "app"
-    POSTGRES_DB       = "app"
-  }
-
-  volume "data" {
-    path = "/var/lib/postgresql"
-  }
-}
-
 app "api" {
   run  = "npm run dev"
   port = 3000
@@ -55,18 +36,28 @@ app "api" {
 }
 ```
 
-What each line is for:
+`db` is the name of the database's block. The line does two things: your code gets the address, and the database is ready before your app starts.
 
-| Line | Why |
+Four parts of a database's block do the work:
+
+| Part | Why |
 |---|---|
-| `ready` | The image starts a small server first, to set itself up. Asking over `127.0.0.1` waits for the real one. |
-| `url` | How your code reaches it. doze fills in `$HOST` and `$PORT`. `container.db.url` is this value. |
-| `env` | The first user, password and database. They're [read once](#the-user-and-password-are-read-once). |
-| `volume` | Where the data stays when the container goes. |
+| `ready` | How doze knows that the database answers. Until then your app waits |
+| `url` | How your code reaches it. doze fills in `$HOST` and `$PORT`. `container.db.url` is this value |
+| `env` | The first user, password and database. They're [read once](#the-user-and-password-are-read-once) |
+| `volume` | Where the data stays when the container goes |
 
-> **Up to Postgres 17 the data is in another folder.** With `postgres:17` or older, the volume's path is `/var/lib/postgresql/data`. With the wrong path the database works, and your data isn't where you think it is. `doze add postgres --version 17` writes the right one.
+For a second database of the same kind, copy the block again and give it another name, such as `container "orders"`. Its port can stay the same, as each block has [an address of its own](/docs/idea/names/).
 
-For extensions, use an image that has them. The block stays the same:
+## Another version
+
+The version is the end of the `image` line. Change it before there's data in the database. Afterwards it's [a move](#to-another-major-version).
+
+> **Up to Postgres 17 the data is in another folder.** With `postgres:17` or older, the volume's path is `/var/lib/postgresql/data`. With the wrong path the database works, and your data isn't where you think it is.
+
+## Postgres
+
+The block is in [its recipe](/recipes/postgres/). For extensions, use an image that has them, and leave the rest of the block as it is:
 
 | Image | Has |
 |---|---|
@@ -74,123 +65,49 @@ For extensions, use an image that has them. The block stays the same:
 | `postgis/postgis:18-3.6` | maps and places |
 | `timescale/timescaledb:latest-pg17` | time series |
 
-Then run `CREATE EXTENSION vector;` in a [migration](/docs/guides/migrations-and-seeds/).
+Then run `CREATE EXTENSION vector;`, or the name of yours, in a [migration](/docs/guides/migrations-and-seeds/). The one for time series is a Postgres 17, so its volume has [the other path](#another-version).
 
 ## MySQL
 
-```hcl
-container "sql" {
-  image = "mysql:8.4"
-  port  = 3306
-  ready = exec("mysqladmin ping -h 127.0.0.1 -uapp -papp --silent")
-  url   = "mysql://app:app@$HOST:$PORT/app"
-
-  env = {
-    MYSQL_USER          = "app"
-    MYSQL_PASSWORD      = "app"
-    MYSQL_DATABASE      = "app"
-    MYSQL_ROOT_PASSWORD = "app"
-  }
-
-  volume "data" {
-    path = "/var/lib/mysql"
-  }
-}
-```
-
-From version 8, MySQL checks a password in a way that needs TLS the first time after each start. Some drivers don't use TLS unless told, and are refused. The `ready` line above signs in once at each start, which settles it for the user `app`. If you still see `caching_sha2_password` or “public key retrieval” in an error:
+From version 8, MySQL checks a password in a way that needs TLS the first time after each start. Some drivers don't use TLS unless told, and are refused. The `ready` line in [the recipe](/recipes/mysql/) signs in once at each start, which settles it for the user `app`. If you still see `caching_sha2_password` or “public key retrieval” in an error:
 
 - with **Bun before 1.5**, add `?sslmode=require` to the `url`
 - with **another user** and `mysql2` or `mariadb` for Node, add `?allowPublicKeyRetrieval=true`
 
-## MariaDB
-
-```hcl
-container "sql" {
-  image = "mariadb:11.8"
-  port  = 3306
-  ready = tcp()
-  url   = "mysql://app:app@$HOST:$PORT/app"
-
-  env = {
-    MARIADB_USER          = "app"
-    MARIADB_PASSWORD      = "app"
-    MARIADB_DATABASE      = "app"
-    MARIADB_ROOT_PASSWORD = "app"
-  }
-
-  volume "data" {
-    path = "/var/lib/mysql"
-  }
-}
-```
-
-It speaks MySQL's protocol, so the address starts with `mysql://`.
-
 ## MongoDB
 
-```hcl
-container "mongo" {
-  image = "mongo:8.0"
-  port  = 27017
-  ready = tcp()
-  url   = "mongodb://$HOST:$PORT"
+[The recipe](/recipes/mongo/) has no login, which is fine for a database only your computer can reach. To have one, change the block's `url` and add an `env`:
 
-  volume "data" {
-    path = "/data/db"
-  }
+```hcl
+url = "mongodb://app:app@$HOST:$PORT/shop?authSource=admin"
+
+env = {
+  MONGO_INITDB_ROOT_USERNAME = "app"
+  MONGO_INITDB_ROOT_PASSWORD = "app"
 }
 ```
 
-This has no login, which is fine for a database only your computer can reach. With one:
+**Transactions and change streams need a replica set**, and so do tools built on them, such as Prisma. One server can be a set of its own. In the recipe's block, add this `command` and change `url` and `ready`. The check makes the set the first time it runs:
 
 ```hcl
-container "mongo" {
-  image = "mongo:8.0"
-  port  = 27017
-  ready = tcp()
-  url   = "mongodb://app:app@$HOST:$PORT/shop?authSource=admin"
+command = ["--replSet", "rs0", "--bind_ip_all"]
+url     = "mongodb://$HOST:$PORT/shop?directConnection=true"
 
-  env = {
-    MONGO_INITDB_ROOT_USERNAME = "app"
-    MONGO_INITDB_ROOT_PASSWORD = "app"
-  }
-
-  volume "data" {
-    path = "/data/db"
-  }
-}
-```
-
-**Transactions and change streams need a replica set**, and so do tools built on them, such as Prisma. One server can be a set of its own. The `ready` check makes the set the first time it runs:
-
-```hcl
-container "mongo" {
-  image   = "mongo:8.0"
-  port    = 27017
-  command = ["--replSet", "rs0", "--bind_ip_all"]
-  url     = "mongodb://$HOST:$PORT/shop?directConnection=true"
-
-  ready = exec(<<-EOT
-    mongosh --quiet --eval '
-      try { rs.status() } catch (e) { rs.initiate({
-        _id: "rs0", members: [{ _id: 0, host: "localhost:27017" }]
-      }) }
-      if (!db.hello().isWritablePrimary) quit(1)'
-  EOT
-  )
-
-  volume "data" {
-    path = "/data/db"
-  }
-}
+ready = exec(<<-EOT
+  mongosh --quiet --eval '
+    try { rs.status() } catch (e) { rs.initiate({
+      _id: "rs0", members: [{ _id: 0, host: "localhost:27017" }]
+    }) }
+    if (!db.hello().isWritablePrimary) quit(1)'
+EOT
+)
 ```
 
 `directConnection=true` keeps the driver on the address you gave it. Without it the driver asks the set for its members, hears `localhost:27017`, and goes there.
 
 ## SQL Server
 
-`doze add` has no block for SQL Server, so copy this one:
+This one has no recipe yet, so its block is here:
 
 ```hcl
 container "mssql" {
@@ -223,43 +140,32 @@ container "mssql" {
 - It wants 2 GB of memory. If it's stopped for lack of it, [raise the containers' memory](/docs/containers/settings/).
 - For .NET, build the connection string from the parts: `"Server=${container.mssql.host},${container.mssql.port};User Id=sa;Password=Shop-dev-1;TrustServerCertificate=True"`.
 
-## ClickHouse
-
-```hcl
-container "clickhouse" {
-  image = "clickhouse/clickhouse-server:26.8"
-  port  = 8123
-  ready = http("/ping")
-  url   = "http://app:app@$HOST:$PORT/app"
-
-  env = {
-    CLICKHOUSE_USER     = "app"
-    CLICKHOUSE_PASSWORD = "app"
-    CLICKHOUSE_DB       = "app"
-  }
-
-  port "native" {
-    port = 9000
-    url  = "clickhouse://app:app@$HOST:$PORT/app"
-  }
-
-  volume "data" {
-    path = "/var/lib/clickhouse"
-  }
-}
-```
-
-8123 is its http port, and `container.clickhouse.url` leads there. Some drivers speak ClickHouse's own protocol, on 9000. Give those `container.clickhouse.ports.native.url`. If you only need one of the two, leave the other out.
-
 ## Any other database
 
-`doze add <image> <name> --port <n>` writes a start: `doze add couchdb:3 couch --port 5984`. Then look at the image's page for three things:
+Any image runs. Take the database's image, the port it listens on, and three things from the image's own page:
 
-1. **The folder it keeps data in.** Add a `volume` there. Without one the data goes when the container is made again.
+1. **The folder it keeps data in.** Give it a `volume` there. Without one the data goes when the container is made again.
 2. **The variables for its first user.** Put them in `env`.
 3. **A command that says it's up.** Put it in `ready = exec("…")`; it runs inside the container. Without `ready`, doze waits for the port.
 
-**SQLite** needs no block. It's a file. `$DATA` is a folder that doze keeps for each app, outside your project: `run = "DB_FILE=$DATA/shop.db npm run dev"`.
+For CouchDB, that comes to this:
+
+```hcl
+container "couch" {
+  image = "couchdb:3"
+  port  = 5984
+  url   = "http://app:app@$HOST:$PORT"
+
+  env = {
+    COUCHDB_USER     = "app"
+    COUCHDB_PASSWORD = "app"
+  }
+
+  volume "data" {
+    path = "/opt/couchdb/data"
+  }
+}
+```
 
 ## Connect to it
 
@@ -270,9 +176,13 @@ $ doze connect db
 
 `doze connect` opens the database's own client, signed in. It uses yours if you have one, and otherwise the one inside the container. It works for Postgres, MySQL, MariaDB, MongoDB, and Redis or Valkey.
 
-For a desktop program, `doze url db` prints the whole address. The host is `db.shop.doze` and the port is the usual one. The first connection wakes the database, and **an open window keeps it awake**.
+For a desktop program, `doze url db` prints the whole address. The host is `db.shop.doze` and the port is the usual one. The first connection wakes the database, and **an open window keeps it awake**. To look at a Postgres in your browser, there's [pgAdmin](/recipes/pgadmin/).
 
 A database isn't on `localhost`, so that two projects can both use 5432. If a program insists on `localhost:5432`, add `host_port = 5432` to the block.
+
+## When it sleeps
+
+A database sleeps two minutes after the last connection has closed, and the next connection wakes it. Most database libraries keep a few connections open for as long as your app runs, so the app goes to sleep first and the database after it. Its data is on the volume, and sleep doesn't touch that. [Sleeping and waking](/docs/idea/sleep/) has the rest, and how to change the time.
 
 ## The user and password are read once
 
@@ -293,7 +203,7 @@ Those are the three ways out:
 - **Make the change inside too**: `doze connect db`, then `ALTER USER app PASSWORD 'new';`
 - **Start again** with `doze reset db`, when the data is only test data.
 
-If the password has characters such as `@` or `/` in it, wrap it where the `url` is made:
+If the password has characters such as `@` or `/` in it, wrap it where the `url` is made. Keep it in a variable:
 
 ```hcl
 variable "db_password" {
@@ -301,21 +211,16 @@ variable "db_password" {
   default   = "p@ss/word"
   sensitive = true
 }
+```
 
-container "db" {
-  image = "postgres:18"
-  port  = 5432
-  ready = exec("pg_isready -h 127.0.0.1 -U app")
-  url   = "postgres://app:${urlencode(var.db_password)}@$HOST:$PORT/app"
+And use that in the two places of the database's block that need it:
 
-  env = {
-    POSTGRES_USER     = "app"
-    POSTGRES_PASSWORD = var.db_password
-  }
+```hcl
+url = "postgres://app:${urlencode(var.db_password)}@$HOST:$PORT/app"
 
-  volume "data" {
-    path = "/var/lib/postgresql"
-  }
+env = {
+  POSTGRES_USER     = "app"
+  POSTGRES_PASSWORD = var.db_password
 }
 ```
 
@@ -332,31 +237,27 @@ Where the data is and how it's named: [Your data](/docs/idea/data/).
 
 You can have a container for each. Two Postgres containers don't fight over a port, because each has its own name, and each sleeps by itself. That's the simplest, and it keeps them apart.
 
-For several databases in one server, give Postgres, MySQL or MariaDB a folder of scripts to run at its first start:
+For several databases in one server, give Postgres, MySQL or MariaDB a folder of scripts to run at its first start. Add this to the database's block:
 
 ```hcl
-container "db" {
-  image = "postgres:18"
-  port  = 5432
-  ready = exec("pg_isready -h 127.0.0.1 -U app")
-  url   = "postgres://app:app@$HOST:$PORT/app?sslmode=disable"
-
-  env = {
-    POSTGRES_USER     = "app"
-    POSTGRES_PASSWORD = "app"
-  }
-
-  volume "data" {
-    path = "/var/lib/postgresql"
-  }
-
-  mount {
-    source    = "./db/first-start"
-    path      = "/docker-entrypoint-initdb.d"
-    read_only = true
-  }
+mount {
+  source    = "./db/first-start"
+  path      = "/docker-entrypoint-initdb.d"
+  read_only = true
 }
+```
 
+A script makes a database and a user for it:
+
+```sql
+-- db/first-start/10-orders.sql
+CREATE ROLE orders LOGIN PASSWORD 'pw';
+CREATE DATABASE orders OWNER orders;
+```
+
+And the app signs in as that user. `container.db.address` is the host and port alone:
+
+```hcl
 app "orders" {
   run  = "npm run dev"
   port = 3001
@@ -367,39 +268,11 @@ app "orders" {
 }
 ```
 
-```sql
--- db/first-start/10-orders.sql
-CREATE ROLE orders LOGIN PASSWORD 'pw';
-CREATE DATABASE orders OWNER orders;
-```
-
-`container.db.address` is the host and port alone, so each app can sign in as its own user.
-
 These scripts run once, like the password. If you add one later, run it yourself: `doze connect db < db/first-start/20-stock.sql`. When the list will keep growing, use a [task](/docs/guides/migrations-and-seeds/#more-than-one-database-in-a-server) instead, which runs again when its file changes.
 
 ## One server for several projects
 
-If you work on several projects that all want Postgres, they can share one container:
-
-```hcl
-container "db" {
-  image  = "postgres:18"
-  shared = true
-  port   = 5432
-  ready  = exec("pg_isready -h 127.0.0.1 -U postgres")
-  url    = "postgres://shop:shop@$HOST:$PORT/shop?sslmode=disable"
-
-  env = {
-    POSTGRES_PASSWORD = "postgres"
-  }
-
-  volume "data" {
-    path = "/var/lib/postgresql"
-  }
-}
-```
-
-Every project writes the same block, all but the `url`. Each one makes its own database and user inside, with a task. How that works, and what one project can't do to a shared container, is in [Sharing between projects](/docs/idea/sharing/).
+If you work on several projects that all want Postgres, they can share one container. Each project has the block, with one line more: `shared = true`. Inside, each has a database of its own, which a task makes. The block, the task, and what one project can't do to a shared container are in [Sharing between projects](/docs/idea/sharing/).
 
 ## Take a copy of the data
 

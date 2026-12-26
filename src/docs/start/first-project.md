@@ -47,24 +47,34 @@ There's nothing about doze in it. It reads the database's address from `DATABASE
 
 ## 2. Add a database
 
-```sh
-$ doze add postgres
-→ container "db"
+In the same folder, make a file called `doze.hcl` and put this in it:
 
+```hcl
 container "db" {
   image = "postgres:18"
-  …
-}
+  port  = 5432
+  ready = exec("pg_isready -h 127.0.0.1 -U app")
+  url   = "postgres://app:app@$HOST:$PORT/app?sslmode=disable"
 
-  use it from an app:  DATABASE_URL = container.db.url
-✓ added to doze.hcl — doze lint · doze up
+  env = {
+    POSTGRES_USER     = "app"
+    POSTGRES_PASSWORD = "app"
+    POSTGRES_DB       = "app"
+  }
+
+  volume "data" {
+    path = "/var/lib/postgresql"
+  }
+}
 ```
 
-You now have a file called `doze.hcl`. It has a name for the project, taken from the folder, and one block that runs Postgres. Nothing has been downloaded or started.
+That's a Postgres called `db`. The block says which version to run, how to tell that it's ready, the user and password it starts with, and where its data is kept. It comes from the [recipe for PostgreSQL](/recipes/postgres/); other databases, caches and queues [have one too](/recipes/).
+
+Nothing has been downloaded or started yet. The project's name is the folder's, `visits`.
 
 ## 3. Add your page
 
-Open `doze.hcl` and put this at the end:
+Put this at the end of `doze.hcl`:
 
 ```hcl
 app "web" {
@@ -207,7 +217,7 @@ $ doze reset db
 |---|---|
 | `web` didn't become ready | `doze logs web`. Most often it's an error of the program's own, such as `pg` not being installed |
 | The browser can't find `web.visits.doze` | The [one-time set-up](/docs/idea/names/#the-one-time-set-up) hasn't been done. Run `doze doctor --fix`, or go without names |
-| `port conflict` from `doze lint` | Two blocks have the same port and names are off. Give one of them another `port` |
+| `port conflict` from `doze lint` | Two blocks have the same port and names are off. The message has a free one to give to one of them |
 | The container engine isn't there | On a Mac, open the app once. Without the app, or on Linux: `doze containers install` |
 
 More under [When something's wrong](/docs/help/problems/).
@@ -215,5 +225,6 @@ More under [When something's wrong](/docs/help/problems/).
 ## Next
 
 - Try it on [a project you have](/docs/start/your-own-project/).
+- See what else you can put beside your code: [the recipes](/recipes/).
 - Open the same project [in the app](/docs/start/the-app/).
 - Read [why it sleeps and what wakes it](/docs/idea/sleep/).
