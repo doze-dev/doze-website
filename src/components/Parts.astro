@@ -1,0 +1,17 @@
+---
+// A program's size, drawn as what is in it: one bar, each part as wide as it is big, and its name and size below.
+interface Props { parts: { name: string; mb: number; what: string; tone: string }[]; label: string }
+const { parts, label } = Astro.props;
+const size = (mb: number) => (mb < 1 ? `${Math.round(mb * 1000)} KB` : `${mb.toFixed(1)} MB`);
+---
+<div class="parts">
+  <div class="track" role="img" aria-label={label}>{parts.map((p) => <i style={`flex-grow:${p.mb};background:var(--${p.tone})`} />)}</div>
+  <dl>{parts.map((p) => <div><dt><i style={`background:var(--${p.tone})`} />{p.name}</dt><dd><b>{size(p.mb)}</b> {p.what}</dd></div>)}</dl>
+</div>
+<style>
+  .parts { display: grid; gap: 26px; }
+  .track { display: flex; gap: 4px; height: clamp(64px, 8vw, 116px); border-radius: 14px; overflow: hidden; } .track i { flex-basis: 0; min-width: 6px; }
+  dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 22px 32px; }
+  dt { display: flex; align-items: center; gap: 10px; font-weight: 700; } dt i { flex: none; width: 13px; height: 13px; border-radius: 4px; }
+  dd { font-size: 17px; line-height: 1.4; margin-top: 6px; } dd b { display: block; font-size: 25px; letter-spacing: -.02em; }
+</style>

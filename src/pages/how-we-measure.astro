@@ -14,7 +14,17 @@ const engine = [
   ["Engine up, no containers, five minutes", "110 to 114 MB", "0.03 to 0.04%"],
   ["Postgres, Redis and nginx awake, nobody using them", "244 to 293 MB", "0.3 to 0.6%"],
   ["The same three asleep, engine kept warm", "145 MB", "0.03%"],
-  ["The same three asleep, and the engine too", "14 MB", "none measured"],
+  ["The same three asleep, and the engine too", "14 MB", "none measured, and no wakeups"],
+];
+const sizes = [
+  ["The doze app: window, command and background service in one file", "21.2 MB", "21,216,352"],
+  ["The container engine for the Mac, as you download it", "10.2 MB", "10,152,207"],
+  ["The same, unpacked", "21.4 MB", ""],
+  ["of which the Linux kernel, 6.18.58", "9.8 MB", "9,832,456"],
+  ["the engine", "6.7 MB", "6,710,224"],
+  ["dzc, the terminal command", "3.0 MB", "2,987,728"],
+  ["the helper inside Linux", "1.6 MB", "1,614,336"],
+  ["the starter of the virtual machine", "257 KB", "257,472"],
 ];
 const wake = [
   ["From a stopped engine to a container’s first output", "0.31 to 0.35 s"],
@@ -38,6 +48,13 @@ const wake = [
       <div class="scroll"><table><thead><tr><th>What was running</th><th class="n">Memory</th><th class="n">Processor</th></tr></thead><tbody>{engine.map(([k, m, c]) => <tr><td>{k}</td><td class="n">{m}</td><td class="n">{c}</td></tr>)}</tbody></table></div>
       <div class="scroll"><table><thead><tr><th>Waking up</th><th class="n">Time</th></tr></thead><tbody>{wake.map(([k, v]) => <tr><td>{k}</td><td class="n">{v}</td></tr>)}</tbody></table></div>
       <p class="small">9 December 2026, engine 0.1.2, on a Mac with an M5 Max and macOS 27. A database takes longer to wake than a web server, because it has its own starting up to do. <a href="https://github.com/doze-dev/doze-containers/blob/main/docs/compare/colima.md">The method and the raw readings</a></p>
+    </div>
+  </section>
+  <section class="on-green">
+    <div class="w stack">
+      <div class="open"><h2>The files</h2><p>Sizes of the files themselves, counted in millions of bytes as the Finder does. The doze app also carries the container engine beside it. The Mac and Linux builds differ a little.</p></div>
+      <div class="scroll"><table><thead><tr><th>What</th><th class="n">Size</th><th class="n">Bytes</th></tr></thead><tbody>{sizes.map(([k, m, b]) => <tr><td>{k}</td><td class="n">{m}</td><td class="n">{b}</td></tr>)}</tbody></table></div>
+      <p class="small">27 December 2026, for Macs with Apple silicon: engine 0.1.11, and the doze app as it is before its first release. The helper that starts the virtual machine is Swift, because macOS asks for it. The pages of the broker and of the AWS APIs, which open in your browser, are TypeScript. The programs themselves are Rust.</p>
     </div>
   </section>
   <section class="on-white">
