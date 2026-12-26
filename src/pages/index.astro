@@ -5,6 +5,7 @@ import Open from "../components/Open.astro";
 import Look from "../components/Look.astro";
 import Shot from "../components/Shot.astro";
 import Story from "../components/Story.astro";
+import Train from "../components/Train.astro";
 import Page from "../layouts/Page.astro";
 
 const week = [
@@ -117,12 +118,7 @@ const weight: [number, string, string][] = [
     </div>
   </section>
 
-  <section class="on-ink belief">
-    <div class="w text">
-      <h2 class="huge">It shouldn’t take a cloud account to run your own code.</h2>
-      <p class="lead measure">Your project should run on the machine in front of you: on a train, with no signal, on your first morning. That’s what we’re building.</p>
-    </div>
-  </section>
+  <Train />
 
   <section class="on-green">
     <div class="w stack">
@@ -221,7 +217,6 @@ const weight: [number, string, string][] = [
   .week.ready.seen svg { clip-path: inset(-20% -2% -20% -2%); transition: clip-path 3.6s linear .2s; }
   .gap { gap: 16px 36px; } .cmd { background: var(--ink); color: #fff; border-radius: 10px; padding: 14px 22px; font-size: 17px; } .cmd span { color: var(--amber); }
   .measure { max-width: 44em; } .narrow { max-width: 14em; } .wide { justify-items: stretch; }
-  .belief { padding-block: clamp(88px, 12vw, 190px); } .belief .text { gap: clamp(24px, 3vw, 44px); }
   .weight { display: flex; min-height: clamp(120px, 12vw, 170px); border-radius: 14px; overflow: hidden; } .weight div { flex-basis: 0; padding: clamp(12px, 1.6vw, 22px); display: flex; flex-direction: column; justify-content: space-between; gap: 18px; } .weight span { font-size: clamp(14px, 1.3vw, 18px); line-height: 1.25; } .weight b { font-size: clamp(20px, 2.6vw, 38px); letter-spacing: -.03em; line-height: 1; white-space: nowrap; }
   .native { align-items: start; }
   .part { padding-block: clamp(56px, 7vw, 100px); }
