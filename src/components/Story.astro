@@ -1,0 +1,103 @@
+---
+// The home page's story: a shop that wakes as you use it and sleeps when you stop. Drawn after the app, see scripts/story.ts.
+const parts = [
+  { id: "storefront", what: "the shop’s page", tone: "mine" },
+  { id: "gateway", what: "the front door", tone: "mine" },
+  { id: "catalog", what: "products", tone: "mine" },
+  { id: "identity", what: "sign-in", tone: "mine" },
+  { id: "orders", what: "the till", tone: "mine" },
+  { id: "aws", name: "S3", what: "pictures", tone: "blue" },
+  { id: "postgres", name: "Postgres", what: "database", tone: "violet" },
+  { id: "kafka", name: "Kafka", what: "messages", tone: "yellow" },
+];
+const lines = ["storefront-gateway", "gateway-catalog", "gateway-identity", "gateway-orders", "catalog-aws", "catalog-postgres", "identity-postgres", "orders-postgres", "orders-kafka"];
+const steps = [
+  ["You start it", "Every part gets its address. Nothing is running yet."],
+  ["You open the shop", "The visit wakes the page, and the page wakes only what it needs."],
+  ["You buy a croissant", "Now sign-in, orders and Kafka are needed too. Up they come."],
+  ["You stop", "Two quiet minutes later it’s all asleep, and your laptop has its memory back."],
+];
+---
+<div class="story" data-story>
+  <div class="scene" role="img" aria-label="A drawing of an example shop in doze. Everything is asleep. Opening the shop wakes its page, its products, S3 and Postgres. Buying a croissant wakes sign-in, orders and Kafka. After two quiet minutes everything is asleep again.">
+    <div class="screen" data-screen data-show="up" data-order="no" aria-hidden="true">
+      <div class="bar"><i></i><i></i><i></i><span class="url"><span data-typed></span></span><b class="load"></b></div>
+      <div class="view">
+        <div class="pane up"><p class="mono"><span>~/market</span> <b data-cmd></b><i class="caret"></i></p><p class="ready">Ready when you are.</p></div>
+        <div class="pane opening"><p>Opening…</p></div>
+        <div class="pane shop">
+          <img src="/media/shop.webp" alt="" />
+          <div class="basket"><span><b>Butter croissant</b><small class="ask">Fresh this morning</small><small class="done">Order placed</small></span><em><span class="ask">Buy</span><span class="done">✓</span></em></div>
+        </div>
+        <div class="pane closed"><p class="time" data-clock>2:00</p><p class="ready">You’ve closed the shop.</p></div>
+      </div>
+      <svg class="pointer" data-pointer viewBox="0 0 24 28"><path d="M3 2v20l5.500-5 3.700 8.200 4-1.800-3.700-8H20z" /></svg>
+    </div>
+    <div class="app" aria-hidden="true">
+      <div class="head"><span class="who">market</span><span class="mem"><b><span data-mb>0</span> MB</b> in use</span><div class="meter"><i data-bar></i></div></div>
+      <div class="graph" data-graph>
+        <svg data-lines>{lines.map((l) => <path class="line" data-line={l} />)}{lines.map((l) => <path class="run" data-run={l} pathLength="1" />)}</svg>
+        {parts.map((p) => (
+          <div class={`part ${p.tone}`} style={`--at:${p.id}`} data-part={p.id} data-state="asleep">
+            <svg class="face" viewBox="0 0 28 14"><g class="shut"><path d="M3 5.500c1.500 3 6.500 3 8 0" /><path d="M17 5.500c1.500 3 6.500 3 8 0" /></g><g class="open"><circle cx="7" cy="6.500" r="3" /><circle cx="21" cy="6.500" r="3" /></g></svg>
+            <b>{p.name ?? p.id}</b><small class="what">{p.what}</small><small class="say" data-say>asleep</small>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+  <div class="steps">
+    {steps.map(([name, say], i) => <button type="button" data-step={i} aria-pressed={i === 0 ? "true" : "false"}><i></i><span><b>{name}</b>{say}</span></button>)}
+  </div>
+  <p class="note"><button type="button" data-hold>Pause</button> Drawn, and slowed down so you can follow it. Waking the real shop takes under a second. <a href="/how-we-measure/">How we measure</a></p>
+</div>
+<style>
+  .story { display: grid; gap: clamp(20px, 2.2vw, 32px); }
+  .scene { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 8fr); gap: clamp(14px, 1.6vw, 24px); }
+  .screen, .app { border-radius: 16px; box-shadow: 0 30px 60px -22px #1a101699; }
+  /* What you are doing */
+  .screen { position: relative; background: #fff; display: grid; grid-template-rows: auto 1fr; overflow: hidden; min-height: 330px; }
+  .bar { position: relative; display: flex; align-items: center; gap: 6px; height: 46px; padding: 0 14px; background: #ece7e3; } .bar i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #1a101633; }
+  .url { flex: 1; margin-left: 8px; height: 28px; border-radius: 7px; background: #fff; font-size: 14px; line-height: 28px; padding: 0 12px; white-space: nowrap; overflow: hidden; transition: opacity .3s; } .screen:is([data-show="up"], [data-show="closed"]) .url { opacity: 0; }
+  .load { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--amber); transform-origin: 0 0; transform: scaleX(var(--load, 0)); opacity: 0; } [data-show="opening"] .load { opacity: 1; }
+  .view { position: relative; } .pane { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; display: grid; align-content: center; justify-items: center; gap: 10px; text-align: center; padding: 20px; }
+  [data-show="up"] .up, [data-show="opening"] .opening, [data-show="shop"] .shop, [data-show="closed"] .closed { opacity: 1; }
+  .pane.up { background: var(--ink); color: #fff; } .mono { font: 500 clamp(16px, 1.5vw, 20px)/1.4 var(--mono); white-space: nowrap; } .mono span { color: var(--amber); }
+  .caret { display: inline-block; width: .55em; height: 1.05em; background: #fff; vertical-align: -.18em; margin-left: 2px; } .up .ready { opacity: 0; transition: opacity .4s; color: var(--quiet-dark); } [data-ready="true"] .up .ready { opacity: 1; }
+  .opening { color: var(--quiet); }
+  .pane.shop { padding: 0; align-content: start; } .shop img { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; position: absolute; inset: 0; }
+  .basket { position: absolute; left: 12px; right: 12px; bottom: 12px; background: #fff; border-radius: 12px; box-shadow: 0 8px 26px #1a101647; padding: 12px 12px 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; line-height: 1.25; }
+  .basket b { font-size: 16px; display: block; } .basket small { font-size: 14px; color: var(--quiet); } .basket em { font: 700 15px/40px var(--sans); height: 40px; min-width: 58px; text-align: center; border-radius: 9px; background: #14532d; color: #fff; transition: background .2s; } 
+  .done { display: none; } [data-order="placed"] .done { display: inline; } [data-order="placed"] .ask { display: none; } [data-order="sending"] em { background: #14532d99; }
+  .pointer { position: absolute; right: 22px; bottom: 6px; width: 26px; fill: var(--ink); stroke: #fff; stroke-width: 1.800; opacity: 0; transition: opacity .25s; z-index: 2; }
+  .pane.closed { background: var(--ink); color: #fff; } .time { font-size: clamp(36px, 4vw, 56px); font-weight: 800; letter-spacing: -.04em; line-height: 1; } .closed .ready { color: var(--quiet-dark); }
+  /* What doze does */
+  .app { background: var(--ink); color: #fff; padding: clamp(16px, 1.8vw, 28px); display: grid; gap: clamp(18px, 2vw, 30px); }
+  .head { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 12px 20px; } .who { font-weight: 800; font-size: clamp(20px, 1.900vw, 26px); letter-spacing: -.02em; } .mem { font-size: 16px; color: var(--quiet-dark); } .mem b { color: #fff; font-size: clamp(24px, 2.4vw, 34px); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .meter { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: #3a2b34; overflow: hidden; } .meter i { display: block; height: 100%; border-radius: 4px; background: var(--amber); transform: scaleX(0); transform-origin: 0 0; }
+  .graph { position: relative; display: grid; grid-template-areas: ". . catalog aws" "storefront gateway identity postgres" ". . orders kafka"; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: clamp(16px, 1.900vw, 28px) clamp(26px, 3.6vw, 56px); }
+  .graph > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } path { fill: none; } .line { stroke: #55424d; stroke-width: 2; stroke-dasharray: 4 6; transition: stroke .3s; } .line[data-on="true"] { stroke: #a08d98; stroke-dasharray: none; }
+  .run { stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-dasharray: .3 2; opacity: 0; }
+  .part { grid-area: var(--at); position: relative; border-radius: 14px; padding: 14px 16px; display: grid; gap: 1px; align-content: center; min-height: 112px; background: #261a21; color: #cdbec7; box-shadow: inset 0 0 0 1.500px #4a3943; transition: background .35s, color .35s, box-shadow .35s, transform .35s; }
+  .part b { font-size: clamp(16px, 1.35vw, 19px); line-height: 1.2; letter-spacing: -.01em; } .part small { font-size: 14px; line-height: 1.35; } .say { font-variant-numeric: tabular-nums; }
+  .face { width: 28px; margin-bottom: 7px; } .face path { stroke: currentColor; stroke-width: 2.200; stroke-linecap: round; } .face circle { fill: currentColor; } .open { opacity: 0; }
+  .part:not([data-state="asleep"]) { background: var(--tone); color: var(--ink); box-shadow: none; } .mine { --tone: var(--amber); } .blue { --tone: var(--blue); } .violet { --tone: var(--violet); } .yellow { --tone: var(--yellow); }
+  [data-state="waking"] { transform: scale(1.050); } [data-state="awake"] .open { opacity: 1; } [data-state="awake"] .shut { opacity: 0; } .part[data-state="dozing"] { background: color-mix(in srgb, var(--tone) 72%, var(--ink)); }
+  [data-state="asleep"] .face { animation: breathe 4s ease-in-out infinite; } @keyframes breathe { 50% { transform: translateY(2px); opacity: .6; } } .story[data-held="true"] .face { animation-play-state: paused; }
+  /* The four moments */
+  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 1.800vw, 28px); }
+  .steps button { font: 400 17px/1.4 var(--sans); color: inherit; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; display: grid; gap: 14px; align-content: start; } .steps b { display: block; margin-bottom: 4px; font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+  .steps i { position: relative; height: 4px; border-radius: 2px; background: #1a101633; overflow: hidden; } .steps i::after { content: ""; position: absolute; inset: 0; background: var(--ink); transform-origin: 0 0; transform: scaleX(var(--done, 0)); }
+  .note { font-size: 16px; } .note button { font: 700 16px/1 var(--sans); color: inherit; background: none; border: 0; padding: 8px 8px 8px 0; cursor: pointer; text-decoration: underline; text-underline-offset: .18em; }
+  @media (max-width: 860px) {
+    .scene { grid-template-columns: minmax(0, 1fr); } .screen { min-height: 216px; } .app { padding: 16px 14px 18px; gap: 16px; }
+    .graph { grid-template-areas: "storefront storefront storefront gateway gateway gateway" "catalog catalog identity identity orders orders" "aws aws postgres postgres kafka kafka"; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 34px 8px; }
+    .part { padding: 10px; min-height: 0; border-radius: 11px; } .part b { font-size: 15px; } .part small { font-size: 13px; } .face { width: 24px; margin-bottom: 5px; }
+    /* One moment at a time: its words sit right under the drawing. */
+    .steps { position: relative; gap: 0 8px; padding-bottom: 104px; } .steps button { padding: 14px 0; } .steps span { position: absolute; left: 0; right: 0; top: 34px; visibility: hidden; } .steps button[aria-pressed="true"] span { visibility: visible; }
+  }
+</style>
+<script>
+  import { story } from "../scripts/story";
+  for (const s of document.querySelectorAll<HTMLElement>("[data-story]")) story(s);
+</script>

@@ -1,9 +1,9 @@
 // The words and links every page shares.
 export const site = {
   url: "https://doze-dev.com",
-  title: "doze: run your whole project on your laptop",
+  title: "doze: build locally, live lightly",
   description:
-    "A Docker-compatible container engine, a Kafka broker and the AWS APIs in one light app. It runs them with your own code, and lets whatever you aren’t using sleep.",
+    "A fast, light home for local development. doze runs your code with a Docker-compatible container engine, a Kafka broker and the AWS APIs, and lets whatever you aren’t using sleep.",
   github: "https://github.com/doze-dev",
   install: "brew install --cask doze-dev/tap/doze",
   /** Whether a release is there to download. Until it is, no page offers a command that would fail. */

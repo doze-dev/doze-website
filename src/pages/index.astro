@@ -3,6 +3,7 @@ import Dzc from "../components/Dzc.astro";
 import Get from "../components/Get.astro";
 import Look from "../components/Look.astro";
 import Shot from "../components/Shot.astro";
+import Story from "../components/Story.astro";
 import Page from "../layouts/Page.astro";
 
 const week = [
@@ -42,25 +43,13 @@ const weight: [number, string, string][] = [
   <section class="on-amber hero">
     <div class="w">
       <div class="open">
-        <h1>Run your whole project on your laptop.</h1>
+        <h1>Build locally. Live lightly.</h1>
         <div class="text">
-          <p class="lead">A <b>Docker-compatible container engine</b>, a <b>Kafka broker</b> and the <b>AWS APIs</b> in one light app. It runs them with your own code, and lets whatever you aren’t using sleep.</p>
-          <div class="row"><a class="btn" href="/download/">Get doze</a><button class="btn soft" type="button" data-wake>Open the shop again</button></div>
+          <p class="lead">doze is a fast, light home for local development. It runs your code with a <b>Docker-compatible container engine</b>, a <b>Kafka broker</b> and the <b>AWS APIs</b>, wakes each part when you need it, and lets it rest when you don’t.</p>
+          <div class="row"><a class="btn" href="/download/">Get doze</a><a class="btn soft" href="/platform/">How it works</a></div>
         </div>
       </div>
-      <div class="stage" data-stage>
-        <div class="win app">
-          <img src="/media/map-awake.webp" alt="The doze app: each service of the shop as a card, with lines showing which calls which" />
-          <img class="asleep" src="/media/map-asleep.webp" alt="" data-asleep hidden />
-          <div class="call" data-shop></div>
-          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-        </div>
-        <div class="win shop">
-          <div class="bar"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><span>storefront.market.doze</span></div>
-          <div class="page"><img src="/media/shop.webp" alt="An online grocery shop with croissants, cinnamon buns and bagels" data-shop /></div>
-        </div>
-      </div>
-      <div class="caption"><b data-clock>Under a second</b><p>From click to croissants. The shop’s page, gateway and sign-in were asleep; the visit woke them. A real recording, played four times slower.</p></div>
+      <Story />
     </div>
   </section>
 
@@ -118,14 +107,6 @@ const weight: [number, string, string][] = [
     <div class="w text">
       <h2 class="huge">It shouldn’t take a cloud account to run your own code.</h2>
       <p class="lead measure">Your project should run on the machine in front of you: on a train, with no signal, on your first morning. That’s what we’re building.</p>
-    </div>
-  </section>
-
-  <section class="on-ink film">
-    <div class="w stack">
-      <div class="open"><h2>So here’s one order, on one laptop.</h2><p class="quiet">Real windows, filmed together at real speed. Only the two quiet minutes near the end are cut.</p></div>
-      <video src="/media/order.mp4" poster="/media/order.webp" muted loop playsinline preload="none" data-film aria-label="One order in the example shop: the shop wakes, croissants are bought, Kafka and AWS show the order passing through, an email arrives, and the shop goes back to sleep"></video>
-      <div><button class="btn soft" type="button" data-play>Play the film</button></div>
     </div>
   </section>
 
@@ -200,18 +181,6 @@ const weight: [number, string, string][] = [
 <style>
   .hero { padding-top: clamp(20px, 2.6vw, 40px); padding-bottom: clamp(48px, 5vw, 80px); }
   .hero .open { margin-bottom: clamp(32px, 3.4vw, 52px); }
-  .stage { position: relative; aspect-ratio: 1300/640; }
-  .app { position: absolute; right: 0; top: 0; width: 82.5%; aspect-ratio: 2420/1292; }
-  .app img { position: absolute; inset: 0 auto auto 0; width: 100%; }
-  .call { position: absolute; left: 17%; width: 5.6%; top: 61.6%; height: 3px; background: var(--amber); }
-  .shop { position: absolute; left: 0; top: 15%; width: 33%; background: #fff; }
-  .shop .bar { height: 44px; background: #ece7e3; display: flex; align-items: center; padding: 0 14px 0 72px; position: relative; }
-  .shop .bar span { flex: 1; background: #fff; border-radius: 7px; font-size: 14px; line-height: 28px; padding: 0 12px; white-space: nowrap; overflow: hidden; }
-  .shop .dots { top: 16px; }
-  .shop .page { aspect-ratio: 820/900; overflow: hidden; background: #fff; } .shop img { width: 100%; }
-  [data-stage].waiting [data-shop] { visibility: hidden; }
-  .caption { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: baseline; margin-top: clamp(28px, 3vw, 44px); }
-  .caption b { font-size: clamp(34px, 3.6vw, 52px); line-height: 1; letter-spacing: -.03em; min-width: 7em; } .caption p { flex: 1 1 420px; max-width: 48em; }
   .programs { padding-bottom: 0; } .programs h2 { max-width: 15em; } .programs :global(.win) { border-radius: 12px 12px 0 0; }
   .week { display: grid; gap: clamp(18px, 2vw, 28px); }
   .days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 clamp(12px, 2vw, 28px); } .days b { font-size: clamp(15px, 1.5vw, 20px); } .days p { font-size: clamp(14px, 1.35vw, 18px); line-height: 1.35; margin-top: 6px; text-wrap: balance; }
@@ -223,56 +192,13 @@ const weight: [number, string, string][] = [
   .gap { gap: 16px 36px; } .cmd { background: var(--ink); color: #fff; border-radius: 10px; padding: 14px 22px; font-size: 17px; } .cmd span { color: var(--amber); }
   .measure { max-width: 44em; } .narrow { max-width: 14em; } .wide { justify-items: stretch; }
   .belief { padding-block: clamp(88px, 12vw, 190px); } .belief .text { gap: clamp(24px, 3vw, 44px); }
-  .film { padding-top: 0; } video { width: 100%; aspect-ratio: 16/9; border-radius: 14px; background: var(--amber); }
   .weight { display: flex; min-height: clamp(120px, 12vw, 170px); border-radius: 14px; overflow: hidden; } .weight div { flex-basis: 0; padding: clamp(12px, 1.6vw, 22px); display: flex; flex-direction: column; justify-content: space-between; gap: 18px; } .weight span { font-size: clamp(14px, 1.3vw, 18px); line-height: 1.25; } .weight b { font-size: clamp(20px, 2.6vw, 38px); letter-spacing: -.03em; line-height: 1; white-space: nowrap; }
   .part { padding-block: clamp(56px, 7vw, 100px); }
-  @media (max-width: 860px) {
-    .stage { aspect-ratio: auto; display: grid; gap: 18px; } .app, .shop { position: relative; width: 100%; top: 0; } .app { aspect-ratio: 1520/1100; } .call { display: none; } .shop .page { aspect-ratio: 1/.72; }
-  }
   @media (max-width: 560px) { .days { grid-template-columns: minmax(0, 1fr); gap: 10px; } .days div { display: grid; grid-template-columns: 6.4em 1fr; align-items: baseline; } .days p { margin: 0; font-size: 16px; } }
 </style>
 
 <script>
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-
-  // The wake, as it was recorded on 25 December 2026: milliseconds after the visit, and the part of the 2420 by 1292
-  // picture that changed then [left, top, right, bottom]. The sleeping picture lies over the waking one and is cut away.
-  const END = 594;
-  const WOKE: [number, number[]][] = [[255, [900, 500, 1440, 780]], [295, [540, 725, 900, 872]], [517, [60, 725, 552, 872]], [517, [0, 170, 2420, 320]]];
-  const stage = document.querySelector<HTMLElement>("[data-stage]")!;
-  const asleep = document.querySelector<HTMLImageElement>("[data-asleep]")!;
-  const clock = document.querySelector<HTMLElement>("[data-clock]")!;
-  const rect = ([l, t, r, b]: number[]) => `M${l} ${t}H${r}V${b}H${l}Z`;
-  let run = 0;
-  function wake() {
-    if (still.matches) return;
-    cancelAnimationFrame(run);
-    const w = asleep.parentElement!.clientWidth / 2420;
-    const cut = (t: number) => {
-      const holes = WOKE.filter(([at]) => at <= t).map(([, box]) => rect(box.map((n) => n * w)));
-      asleep.style.clipPath = `path(evenodd, "${rect([0, 0, 2420 * w, 1512 * w])}${holes.join("")}")`;
-    };
-    asleep.hidden = false;
-    cut(0);
-    stage.classList.add("waiting");
-    clock.textContent = "Waking up…";
-    let from = 0;
-    const step = (now: number) => {
-      from ||= now;
-      const t = (now - from) / 4;
-      cut(t);
-      if (t < END) { run = requestAnimationFrame(step); return; }
-      asleep.hidden = true;
-      stage.classList.remove("waiting");
-      clock.textContent = "Under a second";
-    };
-    run = requestAnimationFrame(step);
-  }
-  document.querySelector("[data-wake]")!.addEventListener("click", () => {
-    stage.scrollIntoView({ block: "nearest" });
-    wake();
-  });
-  if (document.visibilityState === "visible") asleep.decode().then(() => setTimeout(wake, 900), () => {});
 
   // The week draws itself once, when it is reached.
   const week = document.querySelector<HTMLElement>("[data-week]")!;
@@ -281,14 +207,4 @@ const weight: [number, string, string][] = [
     const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { week.classList.add("seen"); seen.disconnect(); } }, { threshold: 0.6 });
     seen.observe(week);
   }
-
-  // The film plays while it is in view, until somebody pauses it.
-  const film = document.querySelector<HTMLVideoElement>("[data-film]")!;
-  const play = document.querySelector<HTMLButtonElement>("[data-play]")!;
-  let held = still.matches;
-  const say = () => { play.textContent = film.paused ? "Play the film" : "Pause the film"; };
-  film.addEventListener("play", say);
-  film.addEventListener("pause", say);
-  play.addEventListener("click", () => { held = !film.paused; if (held) film.pause(); else film.play(); });
-  new IntersectionObserver(([e]) => { if (!e.isIntersecting) film.pause(); else if (!held) film.play().catch(() => {}); }, { threshold: 0.35 }).observe(film);
 </script>
