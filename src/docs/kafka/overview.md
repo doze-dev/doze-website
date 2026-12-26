@@ -12,7 +12,7 @@ doze-broker is such a broker, made for one developer's laptop. It isn't a copy o
 | You have | What you write | What you get |
 |---|---|---|
 | **doze** | a `module kafka` block in `doze.hcl` | The broker, the console, the Lab and a schema registry. It sleeps when nobody is connected. |
-| **Only the broker** | `./doze-kafka` | The broker, from one downloaded file. Built from source, all the rest too. |
+| **Only the broker** | `./doze-broker` | The broker, from one downloaded file. Built from source, all the rest too. |
 
 [In a project](/docs/kafka/in-a-project/) covers the first, [Use it without doze](/docs/kafka/alone/) the second. The pages after those are for both.
 

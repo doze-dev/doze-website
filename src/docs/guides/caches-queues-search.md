@@ -106,7 +106,7 @@ app "payments" {
 }
 ```
 
-Declaring topics is optional. It means they're there, with the right number of partitions, before anybody writes. [doze-kafka in a project](/docs/kafka/in-a-project/) goes on from here, and the block's settings are [in the registry](/registry/doze/kafka/).
+Declaring topics is optional. It means they're there, with the right number of partitions, before anybody writes. [doze-broker in a project](/docs/kafka/in-a-project/) goes on from here, and the block's settings are [in the registry](/registry/doze/kafka/).
 
 If you need Apache Kafka itself, run its image as a container. A Kafka broker tells its clients where to connect, so it has to know its own address: set `KAFKA_ADVERTISED_LISTENERS` to `PLAINTEXT://kafka.shop.doze:9092`, for a block called `kafka` in `shop`.
 

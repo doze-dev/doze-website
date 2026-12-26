@@ -17,11 +17,11 @@ const steps: [string, string, string][] = [
 ];
 const list = `module   pinned   newest that fits
 aws      0.3.15   0.3.15
-kafka    0.2.9    0.2.10
+kafka    0.2.10   0.2.11
   1 upgrade waiting · doze modules upgrade kafka`;
 const verify = `$ doze modules verify
 ✓ aws   0.3.15  sha256 31d1…a533 matches the signed index and this machine's copy
-✓ kafka 0.2.10  sha256 e320…db1f matches the signed index and this machine's copy`;
+✓ kafka 0.2.11  sha256 2c4d…d98f matches the signed index and this machine's copy`;
 ---
 <Page title="Registry" ground="paper" description="Where doze gets its modules: how to add one, keep the whole team on the same release, move to a newer one, and check that it's genuine.">
   <Top title="Where doze gets its modules." lead="A <b>module</b> is a program we make that runs beside your code and is set up from your <code>doze.hcl</code>. The registry is the signed list of them. You never have to visit it: name a module, and doze fetches it, checks it and keeps it." />

@@ -86,7 +86,7 @@ Programs that a `service` downloads are in the same file, under `downloads`. The
 ```sh
 $ doze modules
 module   pinned   newest that fits
-kafka    0.2.8    0.2.10
+kafka    0.2.8    0.2.11
 aws      0.3.15   0.3.15
   1 upgrade waiting · doze modules upgrade kafka
 ```
