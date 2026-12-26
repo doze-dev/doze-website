@@ -1,0 +1,15 @@
+# doze
+
+> doze runs a whole project on a laptop: its containers, a Kafka-compatible broker, the AWS APIs and your own code, described in one file, doze.hcl. What isn't used sleeps, and wakes when something connects to it. It is for development, not for production.
+
+The first public release is not out yet: https://doze-dev.com/download/ says when it is.
+
+- [Documentation](https://doze-dev.com/docs/)
+- [doze.hcl, every block and setting](https://doze-dev.com/docs/reference/doze-hcl/)
+- [Every command](https://doze-dev.com/docs/reference/commands/)
+- [From Docker Compose](https://doze-dev.com/docs/guides/from-docker-compose/)
+- [doze-containers, the Docker-compatible container engine](https://doze-dev.com/containers/)
+- [doze-broker, a Kafka-compatible broker](https://doze-dev.com/broker/)
+- [doze-cloud, the AWS APIs on your computer](https://doze-dev.com/cloud/)
+- [Problems and what to do](https://doze-dev.com/docs/help/problems/)
+- Source: https://github.com/doze-dev

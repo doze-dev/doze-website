@@ -1,0 +1,111 @@
+---
+// doze points people here, and to a module's own page: `doze modules docs <module> --web` opens /registry/doze/<name>/.
+import Top from "../../components/Top.astro";
+import Page from "../../layouts/Page.astro";
+import { guides } from "../../data/modules";
+import { modules, newestFirst } from "../../lib/modules";
+const next: [string, string, string][] = [
+  ["doze-search", "Search", "An OpenSearch-compatible search service for one laptop: a single node, and light."],
+  ["doze-gcp", "Google Cloud", "The Google Cloud APIs, the way doze-cloud answers the AWS ones."],
+  ["doze-azure", "Azure", "The Azure APIs, in the same way."],
+];
+const steps: [string, string, string][] = [
+  ["Add it", "It writes the block into your doze.hcl, with sensible settings.", "$ doze add kafka"],
+  ["Start", "The first start downloads the newest release that fits and notes it in doze.lock.", "$ doze up"],
+  ["Commit both files", "Everyone who starts the project now runs exactly the same release.", "$ git add doze.hcl doze.lock"],
+  ["Move up when you’re ready", "Nothing changes under you. You ask for a newer release, and commit the lock again.", "$ doze modules upgrade"],
+];
+const list = `module   pinned   newest that fits
+aws      0.3.15   0.3.15
+kafka    0.2.9    0.2.10
+  1 upgrade waiting · doze modules upgrade kafka`;
+const verify = `$ doze modules verify
+✓ aws   0.3.15  sha256 31d1…a533 matches the signed index and this machine's copy
+✓ kafka 0.2.10  sha256 e320…db1f matches the signed index and this machine's copy`;
+---
+<Page title="Registry" ground="paper" description="Where doze gets its modules: how to add one, keep the whole team on the same release, move to a newer one, and check that it's genuine.">
+  <Top title="Where doze gets its modules." lead="A <b>module</b> is a program we make that runs beside your code and is set up from your <code>doze.hcl</code>. The registry is the signed list of them. You never have to visit it: name a module, and doze fetches it, checks it and keeps it." />
+
+  <section class="on-white">
+    <div class="w stack">
+      <h2>The modules</h2>
+      <div class="half cards">
+        {modules.map((m) => {
+          const p = guides[m.name];
+          return (
+            <a href={`/registry/doze/${m.name}/`} class={`on-${p.ground}`}>
+              <span class="lockup"><img src={`/brand/${p.product}.svg`} alt="" width="56" height="56" />{m.name}</span>
+              <p>{p.does}</p>
+              <span class="small">{p.product} · newest {newestFirst(m.versions)[0].version}</span>
+            </a>
+          );
+        })}
+      </div>
+      <p class="quiet">Looking for a database? Postgres, MySQL, Redis and anything else with an image <a href="/containers/">run as containers</a>, straight from the people who make them.</p>
+    </div>
+  </section>
+
+  <section class="on-paper" id="roadmap">
+    <div class="w stack">
+      <div class="open"><h2>What we’re building next.</h2><p>Three more modules are planned. They aren’t here yet, and we’ll say so on this page when they are.</p></div>
+      <div class="three">{next.map(([name, what, say]) => <div class="item plan"><span class="small quiet">{what}</span><h3 class="h25">{name}</h3><p>{say}</p></div>)}</div>
+    </div>
+  </section>
+
+  <section class="on-amber">
+    <div class="w stack">
+      <h2>How to use one.</h2>
+      <ol class="four steps">{steps.map(([what, why, cmd], i) => <li><b>{i + 1}</b><h3>{what}</h3><p>{why}</p><code>{cmd}</code></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="on-paper">
+    <div class="w half">
+      <div class="text">
+        <h2>Two files, two jobs.</h2>
+        <p><code>doze.hcl</code> is yours. It says which modules the project uses and how they’re set up.</p>
+        <p><code>doze.lock</code> is written by doze. It says which release of each one, down to the exact file, for every kind of computer your team has. Commit it, and don’t edit it by hand.</p>
+        <p>To see where you stand, and what’s waiting:</p>
+      </div>
+      <pre class="term">{`$ doze modules\n${list}`}</pre>
+    </div>
+  </section>
+
+  <section class="on-white">
+    <div class="w stack">
+      <div class="open"><h2>Moving to a newer release.</h2><p>It’s always your decision. A project that ran yesterday runs the same thing today, however many releases came out in between.</p></div>
+      <div class="three">
+        <div class="item"><h3>Look first</h3><p><code>doze modules upgrade --dry-run</code> shows each move, from and to, and changes nothing.</p></div>
+        <div class="item"><h3>One, or all</h3><p>Name a module to move only that one. Your data stays; what’s running changes at the next <code>doze up</code>.</p></div>
+        <div class="item"><h3>In your checks</h3><p><code>doze modules upgrade --check</code> fails when something newer is waiting, so your build can tell you.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="on-ink">
+    <div class="w stack">
+      <div class="open">
+        <h2>Is it really ours?</h2>
+        <div class="text"><p>Every release is signed. The key to check it with is built into doze, so neither the registry nor the place a file is stored can swap in something else. A file that doesn’t match isn’t run.</p>
+        <p class="quiet">Ask for the same check at any time. More on our <a href="/security/">security page</a>.</p></div>
+      </div>
+      <pre class="term">{verify}</pre>
+    </div>
+  </section>
+
+  <section class="on-paper">
+    <div class="w stack">
+      <h2>Good to know</h2>
+      <div class="three">
+        <div class="item"><h3>Offline is fine</h3><p>Once a module is on your laptop, starting it needs no network.</p></div>
+        <div class="item"><h3>Shared between projects</h3><p>Two projects on the same release use one copy on disk.</p></div>
+        <div class="item"><h3>Read it in the terminal</h3><p><code>doze modules docs kafka</code> prints a module’s settings. Add <code>--web</code> to open its page here.</p></div>
+      </div>
+    </div>
+  </section>
+</Page>
+<style>
+  .plan { border: 2px dashed #1a101640; border-radius: 14px; padding: 26px; }
+  .cards { gap: 24px; } .cards a { display: grid; gap: 14px; padding: 32px; border-radius: 14px; text-decoration: none; align-content: start; } .cards p { font-size: 20px; }
+  .steps b { display: block; font-size: 40px; line-height: 1; font-weight: 800; margin-bottom: 14px; } .steps h3 { margin-bottom: 8px; } .steps li { display: grid; align-content: start; } .steps code { margin-top: 16px; background: var(--ink); color: #fff; border-radius: 8px; padding: 10px 12px; font-size: 14px; justify-self: start; }
+</style>

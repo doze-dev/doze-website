@@ -1,0 +1,27 @@
+---
+// A block's settings: the ones it must have, then the rest, then the blocks that go inside it.
+import { about, type Arg, type Block } from "../lib/modules";
+import { inline } from "../lib/md";
+interface Props { module: string; path?: string; args: Arg[]; blocks?: Block[] }
+const { module, path = "", args, blocks = [] } = Astro.props;
+const at = (n: string) => (path ? `${path}.${n}` : n);
+const sets = [["Required", args.filter((a) => a.required)], ["Optional", args.filter((a) => !a.required)]] as const;
+---
+{sets.map(([name, list]) => list.length > 0 && (
+  <h3>{name}</h3>
+  <dl class="args">{list.map((a) => (
+    <div id={at(a.name).replaceAll(".", "-")}><dt><a href={`#${at(a.name).replaceAll(".", "-")}`}><code>{a.name}</code></a><span>{a.type}</span>{a.default !== null && a.default !== "" && <span>default <code>{a.default}</code></span>}</dt><dd set:html={inline(about(module, at(a.name), a.desc))} /></div>
+  ))}</dl>
+))}
+{blocks.map((b) => (
+  <section class="inner" id={at(b.name).replaceAll(".", "-")}>
+    <h3><code>{b.name}</code>{b.labelled && <code> "name"</code>}</h3>
+    <p>{b.desc}{b.repeated && !/ses|containers/.test(b.name) && " You can have several."}</p>
+    <Astro.self module={module} path={at(b.name)} args={b.args} blocks={b.blocks} />
+  </section>
+))}
+<style>
+  .args { display: grid; border-top: 1px solid #1a101626; } .args > div { padding: 14px 0; border-bottom: 1px solid #1a101626; scroll-margin-top: 20px; } .args > div:target { background: #fdf0df; }
+  dt { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; font-size: 16px; } dt a { text-decoration: none; font-weight: 700; } dt a:hover { text-decoration: underline; } dt span { color: var(--quiet); } dd { margin-top: 4px; }
+  .inner { padding: 6px 0 6px 22px; border-left: 3px solid #1a101626; display: grid; gap: 14px; }
+</style>

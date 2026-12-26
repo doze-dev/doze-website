@@ -1,0 +1,14 @@
+---
+// The two ways to run a tool: by itself, and as a part of doze. `alone` and `inside` hold what each gives.
+interface Props { tool: string; ground: string; title?: string }
+const { tool, ground, title = "By itself, or inside doze." } = Astro.props;
+---
+<section class="on-white" id="alone">
+  <div class="w stack">
+    <h2>{title}</h2>
+    <div class="ways">
+      <div class={`on-${ground}`}><h3 class="h25">{tool}, by itself</h3><slot name="alone" /></div>
+      <div class="on-amber"><h3 class="h25">Inside doze</h3><slot name="inside" /></div>
+    </div>
+  </div>
+</section>

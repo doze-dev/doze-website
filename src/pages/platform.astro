@@ -1,0 +1,123 @@
+---
+import Get from "../components/Get.astro";
+import Shot from "../components/Shot.astro";
+import Top from "../components/Top.astro";
+import Page from "../layouts/Page.astro";
+const file = `module kafka "kafka" {
+  version = 4
+  port    = 9092
+
+  topic "orders.placed" {}
+}
+
+container "db" {
+  image = "postgres:18"
+  port  = 5432
+}
+
+app "orders" {
+  run  = "go run ."
+  port = 8080
+  env  = {
+    DATABASE_URL  = container.db.url
+    KAFKA_BROKERS = module.kafka.address
+  }
+}`;
+---
+<Page title="The platform" description="One file says what your project needs. doze runs it, gives everything an address, and lets what you aren't using sleep.">
+  <Top ground="amber" class="under" title="Your whole project, in one window." lead="<b>doze</b> brings our <a href='/containers/'>container engine</a>, <a href='/broker/'>Kafka broker</a> and <a href='/cloud/'>AWS APIs</a> together with your own code. One file says what your project needs. doze starts it all in the right order, gives everything an address, and lets what you aren’t using sleep.">
+    <a class="btn" slot="do" href="/docs/">Read the docs</a>
+    <Shot src="map-lines" app eager ratio="2420/1330" alt="The Map: the shop’s services as cards, with the gateway picked out and lines to everything it needs" />
+  </Top>
+
+  <section class="on-white">
+    <div class="w half">
+      <div class="text">
+        <h2>It starts with one file.</h2>
+        <p>Drop your project’s folder on doze, and it writes a first <code>doze.hcl</code> from what it finds: your services, the databases they ask for, the commands that start them. It says why it wrote each part.</p>
+        <p>Here the orders service needs Postgres and Kafka. doze starts those first and hands over their addresses, so nobody keeps a list of them.</p>
+      </div>
+      <pre class="term">{file}</pre>
+    </div>
+  </section>
+
+  <section class="on-amber">
+    <div class="w stack">
+      <div class="open"><h2>What you get by putting them together.</h2><p>Each tool works on its own. Together they know about each other, and about your code.</p></div>
+      <div class="three">
+        <div class="item"><h3>One start</h3><p><code>doze up</code>, and databases, topics, buckets and services come up in the order they need each other.</p></div>
+        <div class="item"><h3>One rest</h3><p>When you stop, all of it can sleep. Open the page again and only what’s needed gets up.</p></div>
+        <div class="item"><h3>One set of names</h3><p>Every part has an address you can guess, and your services are handed the ones they need.</p></div>
+        <div class="item"><h3>One place to look</h3><p>State, memory, logs and who calls whom, for everything you wrote and everything you didn’t.</p></div>
+        <div class="item"><h3>One file to share</h3><p>Commit it. The next person types one command and has what you have.</p></div>
+        <div class="item"><h3>One of each, if you like</h3><p>Several projects can share a database, a cache, or any other container.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="on-paper">
+    <div class="w stack">
+      <h2 class="cap">Nothing you wrote has to change.</h2>
+      <div class="three">
+        <div class="item"><h3>Your code runs as it is</h3><p>Go, Python, Node, Java, whatever starts with a command. It isn’t put in a container unless you want it to be.</p></div>
+        <div class="item"><h3>Databases come from their makers</h3><p>Postgres, MySQL, MongoDB and anything else with an image run on doze’s own <a href="/containers/">container engine</a>.</p></div>
+        <div class="item"><h3>Kafka and AWS are built in</h3><p>We wrote a small <a href="/broker/">broker</a> and the <a href="/cloud/">AWS APIs</a> to run beside them.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="on-ink">
+    <div class="w stack">
+      <div class="open"><h2>It sleeps when you stop. It wakes when you ask.</h2><p class="quiet">Everything starts out listening, even when nothing is running yet. That’s the whole trick.</p></div>
+      <ol class="four steps">
+        <li><b>1</b><h3>You open the page</h3><p>doze is holding its address, so the connection has somewhere to go.</p></li>
+        <li><b>2</b><h3>It wakes what’s needed</h3><p>The service, and whatever that service needs. The rest sleeps on.</p></li>
+        <li><b>3</b><h3>You get your answer</h3><p>The connection waited a moment, then went through. Your code saw nothing odd.</p></li>
+        <li><b>4</b><h3>You move on</h3><p>Two quiet minutes later it sleeps, and its memory goes back to your laptop.</p></li>
+      </ol>
+      <p class="quiet measure">A service that waits for messages, with nobody connecting to it, can be told to stay awake. You can pin anything else too, for as long as you like.</p>
+    </div>
+  </section>
+
+  <section class="on-violet">
+    <div class="w stack">
+      <div class="open"><h2>Everything has a name.</h2><p>No more list of ports. A service is found by its own name and its project’s, with https your browser trusts. Two projects can both have a Postgres on 5432.</p></div>
+      <div class="names"><code>storefront.market.doze</code><code>postgres.market.doze:5432</code><code>kafka.market.doze:9092</code></div>
+      <p class="small">Setting names up takes one password, once. Without it, everything is at localhost.</p>
+    </div>
+  </section>
+
+  <section class="on-white">
+    <div class="w side">
+      <div class="text"><h2>One place to read what happened.</h2><p>Every service’s logs in one list, in the order things happened. Filter to the two you care about, or to the errors. They’re kept while a service sleeps, and after it crashes.</p></div>
+      <Shot src="logs" app bleed ratio="2420/1330" alt="The logs of every service in one list, with a switch beside each service and a filter for errors" />
+    </div>
+  </section>
+
+  <section class="on-paper">
+    <div class="w side">
+      <div class="text"><h2>Or never touch the mouse.</h2><p>Press ⌘K and type what you want. Everything the app does is also a command, so it fits in your scripts and your terminal.</p>
+<pre class="term">$ doze up
+$ doze logs orders
+$ doze why orders</pre></div>
+      <Shot src="palette" app bleed ratio="2420/1330" alt="The search box over the app, offering to put everything to sleep, show logs or restart" />
+    </div>
+  </section>
+
+  <section class="on-green">
+    <div class="w stack">
+      <h2 class="cap">When your laptop is the problem.</h2>
+      <div class="three">
+        <div class="item"><h3>It looks for you</h3><p>doze checks for what would stop a project from running: a name that doesn’t lead anywhere, a setup step that went missing, a background part that isn’t running.</p></div>
+        <div class="item"><h3>It repairs what it safely can</h3><p>Then it checks again, and only says fixed when it is.</p></div>
+        <div class="item"><h3>It shows you the rest</h3><p>With the command that puts it right. Anything that needs your password shows you exactly what it will do first.</p></div>
+      </div>
+    </div>
+  </section>
+  <Get />
+</Page>
+<style>
+  .cap { max-width: 14em; } .measure { max-width: 44em; }
+  .steps b { display: block; font-size: 40px; line-height: 1; font-weight: 800; color: var(--amber); margin-bottom: 14px; } .steps h3 { margin-bottom: 8px; }
+  .names { display: grid; gap: 6px; font-size: clamp(19px, 4.6vw, 64px); letter-spacing: -.05em; line-height: 1.25; } .names code { font-size: 1em; }
+</style>

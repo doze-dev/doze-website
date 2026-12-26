@@ -1,0 +1,37 @@
+name: market
+services:
+  web:
+    image: market-web
+    build: ./web
+    ports: ["8088:80"]
+    depends_on: [api]
+    labels: { dev.doze.sleep: "${WEB_SLEEP:-120}" }
+  api:
+    image: market-api
+    build: ./api
+    ports: ["3300:3000"]
+    environment:
+      DATABASE_URL: postgres://market@db:5432/market
+      REDIS_URL: redis://cache:6379
+      MAIL_URL: http://mail:8025
+    depends_on:
+      db: { condition: service_healthy }
+      cache: { condition: service_started }
+    labels: { dev.doze.sleep: "${API_SLEEP:-120}" }
+  db:
+    image: postgres:18-alpine
+    environment: { POSTGRES_USER: market, POSTGRES_HOST_AUTH_METHOD: trust }
+    ports: ["5532:5432"]
+    volumes: ["orders:/var/lib/postgresql", ]
+    healthcheck: { test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "market"], interval: 1s, retries: 30 }
+    labels: { dev.doze.sleep: "${DB_SLEEP:-120}" }
+  cache:
+    image: valkey/valkey:9-alpine
+    ports: ["6479:6379"]
+    labels: { dev.doze.sleep: "${CACHE_SLEEP:-120}" }
+  mail:
+    image: axllent/mailpit
+    ports: ["8125:8025"]
+    labels: { dev.doze.sleep: "${MAIL_SLEEP:-20}" }
+volumes:
+  orders:

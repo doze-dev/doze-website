@@ -1,0 +1,9 @@
+---
+// A real window: a capture from public/media, cropped to its top `ratio`, with the Mac's three buttons when it is the app.
+interface Props { src: string; alt: string; ratio?: string; app?: boolean; bleed?: boolean; eager?: boolean }
+const { src, alt, ratio = "2420/1130", app = false, bleed = false, eager = false } = Astro.props;
+---
+<div class:list={["win", { bleed }]} style={`aspect-ratio:${ratio}`}>
+  <img src={`/media/${src}.webp`} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" />
+  {app && <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>}
+</div>

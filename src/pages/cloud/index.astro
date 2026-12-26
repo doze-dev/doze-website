@@ -1,0 +1,111 @@
+---
+import Film from "../../components/Film.astro";
+import Get from "../../components/Get.astro";
+import Look from "../../components/Look.astro";
+import Shot from "../../components/Shot.astro";
+import Top from "../../components/Top.astro";
+import Ways from "../../components/Ways.astro";
+import { groups, services } from "../../data/aws-services";
+import { shots } from "../../data/aws-shots";
+import aws from "../../data/generated/aws.json";
+import Page from "../../layouts/Page.astro";
+const sum = (k: "checks" | "matches") => aws.apis.reduce((n, a) => n + (a[k] ?? 0), 0);
+const checks = sum("checks");
+const share = Math.floor((sum("matches") / checks) * 100);
+const block = `module aws "aws" {
+  port = 4566
+
+  bucket "product-images" {}
+
+  queue "pick-lists" {
+    dlq          = "auto"
+    max_receives = 5
+  }
+}`;
+const build = `$ git clone https://github.com/doze-dev/doze-cloud
+$ cd doze-cloud && cargo build --release -p doze-aws
+$ ./target/release/doze-aws`;
+const point = `$ export AWS_ENDPOINT_URL=http://localhost:4566
+$ aws s3 mb s3://receipts`;
+// Each group is a band of its own: its services' pictures, one at a time, and every service of it by name.
+const grounds = ["on-ink", "on-paper", "on-blue", "on-white", "on-ink", "on-paper"];
+const about: Record<(typeof groups)[number], [string, string]> = {
+  "Queues and events": ["Follow a message all the way.", "An order is placed, and five other things hear about it. See each one arrive, wait, get picked up, or end up in the pile that needs a person."],
+  "Files and data": ["Your data, where you can see it.", "Browse the bucket, open the item, read the setting. It’s all on your own disk, and it stays there."],
+  "Running code": ["Functions, workflows and APIs that really run.", "Change a line and call it again. There’s no upload to wait for."],
+  "Email": ["Read the email before your customers do.", "Everything your app sends is kept and shown as it will look. It never reaches a real inbox unless you ask it to."],
+  "Keys and access": ["Find the missing permission early.", "Your code’s calls are checked against the same policies you’ll use on AWS, and you’re told what would have been refused."],
+  "Watching": ["Know what it did.", "Logs, numbers and alarms, from your functions and from your own code."],
+};
+// The best known of each kind first, as src/data/aws-services.ts lists them.
+const order = Object.keys(services);
+const apis = [...aws.apis].sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug));
+const bands = groups.map((g, i) => {
+  const own = apis.filter((a) => services[a.slug]?.group === g);
+  return { g, ground: grounds[i], own, items: own.filter((a) => shots[a.slug]).map((a) => ({ label: services[a.slug].short, src: shots[a.slug][0].src, alt: shots[a.slug][0].alt, say: services[a.slug].say, href: `/cloud/aws/${a.slug}/`, more: `More of ${services[a.slug].short}` })) };
+});
+---
+<Page title="AWS" ground="blue" description={`doze-cloud answers ${aws.apis.length} AWS APIs on your laptop: S3, SQS, DynamoDB, Lambda and more. No account, no bill, no network.`}>
+  <Top ground="blue" class="under" title="AWS, with no account." lead={`<b>doze-cloud</b> answers ${aws.apis.length} AWS APIs on your own laptop. Your code keeps the AWS library it already uses and changes one address. There’s no account to wait for and no bill at the end of the month.`}>
+    <div class="row" slot="do"><a class="btn" href="#alone">Get it</a><a class="btn soft" href="/cloud/aws/">What it supports</a></div>
+    <Film src="aws-live-map" ratio="2880/1690" alt="The Live page, moving: a shop’s programs on one side, the queues, tables and buckets they call on the other, and each call running along the line between them" />
+  </Top>
+
+  <section class="on-white">
+    <div class="w stack">
+      <h2>{aws.apis.length} of them, behind one address.</h2>
+      <div class="wall">{apis.map((a) => <a href={`/cloud/aws/${a.slug}/`}>{services[a.slug].short}</a>)}</div>
+    </div>
+  </section>
+
+  {bands.map(({ g, ground, own, items }) => (
+    <section class={ground}>
+      <div class="w stack">
+        <div class="open"><h2>{about[g][0]}</h2><p>{about[g][1]}</p></div>
+        {items.length > 1 ? <Look name={g} items={items} /> : items[0] && <Shot src={items[0].src} alt={items[0].alt} ratio="2880/1620" />}
+        {own.length > items.length && <p class="small">Also here: {own.filter((a) => !shots[a.slug]).map((a, i) => <>{i > 0 && " · "}<a href={`/cloud/aws/${a.slug}/`}>{services[a.slug].short}</a></>)}</p>}
+      </div>
+    </section>
+  ))}
+
+  <section class="on-blue part">
+    <div class="w side">
+      <div class="text"><h2>Watch your code use it.</h2><p class="lead">Every call your services make shows up as it happens: who made it, what it asked for, and what came back. Open one and copy it as a command.</p></div>
+      <Shot src="aws-live-calls" bleed ratio="2420/1300" alt="The list of calls as they arrive, each with who made it, what it touched and which policy allowed it" />
+    </div>
+  </section>
+
+  <section class="on-ink part">
+    <div class="w side flip">
+      <div class="text"><h2>Give your code a bad day.</h2><p class="lead">In the Lab you can make a table refuse one call in three, or have the photos load slowly, and see whether your code copes.</p><p class="quiet">Each rule ends by itself, and none of it touches your data.</p></div>
+      <Shot src="aws-lab" bleed ratio="2420/1300" alt="The Lab with three rules in force: a throttled table, slow photos and a stream that fails now and then" />
+    </div>
+  </section>
+
+  <section class="on-paper">
+    <div class="w stack">
+      <div class="open"><h2>We asked the real AWS first.</h2><p>We make the call to an AWS account, write down the answer, and check ours against it. The mistakes count too: a wrong request fails here the way it fails there.</p></div>
+      <div class="three">
+        <div><b class="big">{checks.toLocaleString("en-GB")}</b><p>recorded answers we check against.</p></div>
+        <div><b class="big">{share}%</b><p>match AWS exactly. The rest are listed, service by service.</p></div>
+        <div><b class="big">9 MB</b><p>of memory for all of it, with a real shop using S3 and SQS.</p></div>
+      </div>
+      <p class="small"><a href="/cloud/aws/">Coverage, service by service</a> · <a href="/how-we-measure/">How we measure</a></p>
+    </div>
+  </section>
+
+  <Ways tool="doze-cloud" ground="blue">
+    <Fragment slot="alone">
+      <p>One program that answers all {aws.apis.length} APIs and serves its own pages. There’s no ready-made download of it yet, so for now you build it.</p>
+      <pre class="term">{build}</pre>
+      <p>Then tell your code, or the aws command, where it is:</p>
+      <pre class="term">{point}</pre>
+    </Fragment>
+    <Fragment slot="inside">
+      <p>Nothing to build and nothing to point. Name the buckets, queues and tables your project needs in its <code>doze.hcl</code>, and they’re made before your code runs, on everybody’s laptop.</p>
+      <pre class="term">{block}</pre>
+      <div class="row"><a class="btn" href="/platform/">See the platform</a></div>
+    </Fragment>
+  </Ways>
+  <Get />
+</Page>

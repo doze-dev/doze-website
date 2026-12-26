@@ -1,11 +1,5 @@
-node_modules/
 dist/
+node_modules/
 .astro/
-.cache/
 .wrangler/
-# pulled from the product repos at build time (scripts/docs-pull.ts)
-src/content/docs/docs/
-public/schema/
 .DS_Store
-brand/gallery.html
-public/llms.txt

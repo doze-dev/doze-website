@@ -1,0 +1,1287 @@
+{
+  "source": "doze-dev/doze-registry registry/doze/*/meta.yaml (main)",
+  "modules": [
+    {
+      "name": "aws",
+      "schema": {
+        "args": [
+          {
+            "name": "region",
+            "type": "text",
+            "required": false,
+            "default": "us-east-1",
+            "desc": "The AWS Region this stack lives in: its resources are made there, the server answers as that Region, and a client must use the same one (an SDK's region, AWS_REGION). Other modules read it as module.<name>.region. One of AWS's Region names, such as eu-west-2."
+          }
+        ],
+        "blocks": [
+          {
+            "name": "bucket",
+            "labelled": true,
+            "repeated": true,
+            "desc": "One S3 bucket (the label is the bucket name).",
+            "args": [
+              {
+                "name": "versioning",
+                "type": "true or false",
+                "required": false,
+                "default": "false",
+                "desc": "Enable object versioning."
+              },
+              {
+                "name": "object_lock",
+                "type": "true or false",
+                "required": false,
+                "default": "false",
+                "desc": "Enable object lock (implies versioning)."
+              },
+              {
+                "name": "tags",
+                "type": "map",
+                "required": false,
+                "default": null,
+                "desc": "Tags."
+              }
+            ],
+            "blocks": [
+              {
+                "name": "notify",
+                "labelled": false,
+                "repeated": true,
+                "desc": "Send the bucket's events to a queue, topic or function.",
+                "args": [
+                  {
+                    "name": "events",
+                    "type": "list of text",
+                    "required": false,
+                    "default": null,
+                    "desc": "S3 event names; all object-created events when left out."
+                  },
+                  {
+                    "name": "prefix",
+                    "type": "text",
+                    "required": false,
+                    "default": null,
+                    "desc": "Only keys with this prefix."
+                  },
+                  {
+                    "name": "suffix",
+                    "type": "text",
+                    "required": false,
+                    "default": null,
+                    "desc": "Only keys with this suffix."
+                  },
+                  {
+                    "name": "queue",
+                    "type": "text",
+                    "required": false,
+                    "default": null,
+                    "desc": "A queue of this block to send to."
+                  },
+                  {
+                    "name": "topic",
+                    "type": "text",
+                    "required": false,
+                    "default": null,
+                    "desc": "A topic of this block to send to."
+                  },
+                  {
+                    "name": "lambda",
+                    "type": "text",
+                    "required": false,
+                    "default": null,
+                    "desc": "A function of this block to invoke."
+                  }
+                ],
+                "blocks": []
+              }
+            ]
+          },
+          {
+            "name": "queue",
+            "labelled": true,
+            "repeated": true,
+            "desc": "One SQS queue; dlq = \"auto\" creates and wires a dead-letter companion.",
+            "args": [
+              {
+                "name": "fifo",
+                "type": "true or false",
+                "required": false,
+                "default": "false",
+                "desc": "FIFO queue (its name gets .fifo)."
+              },
+              {
+                "name": "content_dedup",
+                "type": "true or false",
+                "required": false,
+                "default": "false",
+                "desc": "Content-based deduplication (FIFO only)."
+              },
+              {
+                "name": "dlq",
+                "type": "text",
+                "required": false,
+                "default": null,
+                "desc": "\"auto\" or the name of another queue of this block."
+              },
+              {
+                "name": "max_receives",
+                "type": "number",
+                "required": false,
+                "default": null,
+                "desc": "Receives before a message is dead-lettered (needs dlq)."
+              },
+              {
+                "name": "visibility",
+                "type": "number",
+                "required": false,
+                "default": null,
+                "desc": "Visibility timeout, seconds."
+              },
+              {
+                "name": "delay",
+                "type": "number",
+                "required": false,
+                "default": null,
+                "desc": "Delivery delay, seconds."
+              },
+              {
+                "name": "retention",
+                "type": "number",
+                "required": false,
+                "default": null,
+                "desc": "Message retention, seconds."
+              },
+              {
+                "name": "receive_wait",
+                "type": "number",
+                "required": false,
+                "default": null,
+                "desc": "Long-poll wait, seconds."
+              },
+              {
+                "name": "max_size",
+                "type": "number",
+                "required": false,
+                "default": null,
+                "desc": "Largest message, bytes."
+              },
+              {
+                "name": "tags",
+                "type": "map",
+                "required": false,
+                "default": null,
+                "desc": "Tags."
+              }
+            ],
+            "blocks": []
+          },
+          {
+            "name": "topic",
+            "labelled": true,
+            "repeated": true,
+            "desc": "One SNS topic with subscribe blocks (queue, lambda or http; filter, raw).",
+            "args": [
+              {
+                "name": "tags",
+                "type": "map",
+                "required": false,
+                "default": null,
+                "desc": "Tags."
+              }
+            ],
+            "blocks": [
+              {
+                "name": "subscribe",
+                "labelled": false,
+                "repeated": true,
+                "desc": "A subscription: exactly one of queue, lambda or http.",
+                "args": [
+                  {
+                    "name": "queue",
+                    "type": "text",
+                    "required": false,
+                    "default": null,
+                    "desc": "A queue of this block."
+                  },
+                  {
+                    "name": "lambda",
+                    "type": "text",
+                    "required": false,
+                    "default": null,
+                    "desc": "A function of this block."
+                  },
+                  {
+                    "name": "http",
+                    "type": "text",
+                    "required": false,
+                    "default": null,
+                    "desc": "An http(s) endpoint."
+                  },
+                  {
+                    "name": "filter",
+                    "type": "text",
+                    "required": false,
+                    "default": null,
+                    "desc": "An SNS filter policy, JSON."
+                  },
+                  {
+                    "name": "raw",
+                    "type": "true or false",
+                    "required": false,
+                    "default": "false",
+                    "desc": "Raw message delivery."
+                  }
+                ],
+                "blocks": []
+              }
+            ]
+          },
+          {
+            "name": "table",
+            "labelled": true,
+            "repeated": true,
+            "desc": "One DynamoDB table; key uses the \"pk:S sk:N\" shorthand, plus gsi and lsi blocks.",
+            "args": [
+              {
+                "name": "key",
+                "type": "text",
+                "required": true,
+                "default": null,
+                "desc": "The key: \"pk:S\" or \"pk:S sk:N\" (types S, N or B)."
+              },
+              {
+                "name": "ttl",
+                "type": "text",
+                "required": false,
+                "default": null,
+                "desc": "The attribute holding each item's expiry time."
+              },
+              {
+                "name": "deletion_protection",
+                "type": "true or false",
+                "required": false,
+                "default": null,
+                "desc": "Refuse to delete the table."
+              },
+              {
+                "name": "tags",
+                "type": "map",
+                "required": false,
+                "default": null,
+                "desc": "Tags."
+              }
+            ],
+            "blocks": [
+              {
+                "name": "gsi",
+                "labelled": true,
+                "repeated": true,
+                "desc": "A global secondary index.",
+                "args": [
+                  {
+                    "name": "key",
+                    "type": "text",
+                    "required": true,
+                    "default": null,
+                    "desc": "The index's key, in the table's shorthand."
+                  },
+                  {
+                    "name": "projection",
+                    "type": "text",
+                    "required": false,
+                    "default": null,
+                    "desc": "ALL (the default), KEYS_ONLY or INCLUDE."
+                  },
+                  {
+                    "name": "include",
+                    "type": "list of text",
+                    "required": false,
+                    "default": null,
+                    "desc": "The attributes an INCLUDE projection carries."
+                  }
+                ],
+                "blocks": []
+              },
+              {
+                "name": "lsi",
+                "labelled": true,
+                "repeated": true,
+                "desc": "A local secondary index (its partition key is the table's).",
+                "args": [
+                  {
+                    "name": "key",
+                    "type": "text",
+                    "required": true,
+                    "default": null,
+                    "desc": "The index's key, in the table's shorthand."
+                  },
+                  {
+                    "name": "projection",
+                    "type": "text",
+                    "required": false,
+                    "default": null,
+                    "desc": "ALL (the default), KEYS_ONLY or INCLUDE."
+                  },
+                  {
+                    "name": "include",
+                    "type": "list of text",
+                    "required": false,
+                    "default": null,
+                    "desc": "The attributes an INCLUDE projection carries."
+                  }
+                ],
+                "blocks": []
+              }
+            ]
+          },
+          {
+            "name": "function",
+            "labelled": true,
+            "repeated": true,
+            "desc": "One Lambda function running as a real local process (code = a local directory).",
+            "args": [
+              {
+                "name": "runtime",
+                "type": "text",
+                "required": false,
+                "default": null,
+                "desc": "The runtime; provided.al2023 (a bootstrap in code) when left out."
+              },
+              {
+                "name": "handler",
+                "type": "text",
+                "required": false,
+                "default": null,
+                "desc": "The handler, for runtimes that take one."
+              },
+              {
+                "name": "code",
+                "type": "text",
+                "required": true,
+                "default": null,
+                "desc": "A local directory with the function's code, relative to doze.hcl."
+              },
+              {
+                "name": "env",
+                "type": "map",
+                "required": false,
+                "default": null,
+                "desc": "Environment variables."
+              },
+              {
+                "name": "timeout",
+                "type": "number",
+                "required": false,
+                "default": null,
+                "desc": "Timeout, seconds."
+              },
+              {
+                "name": "memory",
+                "type": "number",
+                "required": false,
+                "default": null,
+                "desc": "Memory, MB."
+              },
+              {
+                "name": "retries",
+                "type": "number",
+                "required": false,
+                "default": null,
+                "desc": "Retries of an asynchronous invocation (0 to 2)."
+              },
+              {
+                "name": "tags",
+                "type": "map",
+                "required": false,
+                "default": null,
+                "desc": "Tags."
+              }
+            ],
+            "blocks": [
+              {
+                "name": "dlq",
+                "labelled": false,
+                "repeated": true,
+                "desc": "Where a failed asynchronous invocation goes.",
+                "args": [
+                  {
+                    "name": "queue",
+                    "type": "text",
+                    "required": false,
+                    "default": null,
+                    "desc": "A queue of this block."
+                  },
+                  {
+                    "name": "topic",
+                    "type": "text",
+                    "required": false,
+                    "default": null,
+                    "desc": "A topic of this block."
+                  },
+                  {
+                    "name": "lambda",
+                    "type": "text",
+                    "required": false,
+                    "default": null,
+                    "desc": "A function of this block."
+                  }
+                ],
+                "blocks": []
+              },
+              {
+                "name": "on_success",
+                "labelled": false,
+                "repeated": true,
+                "desc": "Where a successful asynchronous invocation's result goes.",
+                "args": [
+                  {
+                    "name": "queue",
+                    "type": "text",
+                    "required": false,
+                    "default": null,
+                    "desc": "A queue of this block."
+                  },
+                  {
+                    "name": "topic",
+                    "type": "text",
+                    "required": false,
+                    "default": null,
+                    "desc": "A topic of this block."
+                  },
+                  {
+                    "name": "lambda",
+                    "type": "text",
+                    "required": false,
+                    "default": null,
+                    "desc": "A function of this block."
+                  }
+                ],
+                "blocks": []
+              },
+              {
+                "name": "on_failure",
+                "labelled": false,
+                "repeated": true,
+                "desc": "Where a failed asynchronous invocation's result goes.",
+                "args": [
+                  {
+                    "name": "queue",
+                    "type": "text",
+                    "required": false,
+                    "default": null,
+                    "desc": "A queue of this block."
+                  },
+                  {
+                    "name": "topic",
+                    "type": "text",
+                    "required": false,
+                    "default": null,
+                    "desc": "A topic of this block."
+                  },
+                  {
+                    "name": "lambda",
+                    "type": "text",
+                    "required": false,
+                    "default": null,
+                    "desc": "A function of this block."
+                  }
+                ],
+                "blocks": []
+              },
+              {
+                "name": "trigger",
+                "labelled": false,
+                "repeated": true,
+                "desc": "A queue of this block that invokes the function.",
+                "args": [
+                  {
+                    "name": "queue",
+                    "type": "text",
+                    "required": true,
+                    "default": null,
+                    "desc": "A queue of this block."
+                  },
+                  {
+                    "name": "batch",
+                    "type": "number",
+                    "required": false,
+                    "default": null,
+                    "desc": "Messages per invocation."
+                  },
+                  {
+                    "name": "enabled",
+                    "type": "true or false",
+                    "required": false,
+                    "default": null,
+                    "desc": "Whether the trigger runs."
+                  }
+                ],
+                "blocks": []
+              }
+            ]
+          },
+          {
+            "name": "rule",
+            "labelled": true,
+            "repeated": true,
+            "desc": "One EventBridge rule; targets are \"queue:name\", \"topic:name\" or \"lambda:name\".",
+            "args": [
+              {
+                "name": "bus",
+                "type": "text",
+                "required": false,
+                "default": null,
+                "desc": "The event bus; the default bus when left out."
+              },
+              {
+                "name": "pattern",
+                "type": "text",
+                "required": false,
+                "default": null,
+                "desc": "An event pattern, JSON."
+              },
+              {
+                "name": "schedule",
+                "type": "text",
+                "required": false,
+                "default": null,
+                "desc": "A schedule: rate(...) or cron(...)."
+              },
+              {
+                "name": "enabled",
+                "type": "true or false",
+                "required": false,
+                "default": null,
+                "desc": "Whether the rule runs."
+              },
+              {
+                "name": "targets",
+                "type": "list of text",
+                "required": false,
+                "default": null,
+                "desc": "\"queue:name\", \"topic:name\" or \"lambda:name\", each of this block."
+              }
+            ],
+            "blocks": []
+          },
+          {
+            "name": "key",
+            "labelled": true,
+            "repeated": true,
+            "desc": "One KMS key with real local crypto.",
+            "args": [
+              {
+                "name": "spec",
+                "type": "text",
+                "required": false,
+                "default": null,
+                "desc": "The key spec; SYMMETRIC_DEFAULT when left out."
+              },
+              {
+                "name": "usage",
+                "type": "text",
+                "required": false,
+                "default": null,
+                "desc": "The key usage; ENCRYPT_DECRYPT when left out."
+              },
+              {
+                "name": "description",
+                "type": "text",
+                "required": false,
+                "default": null,
+                "desc": "A description."
+              },
+              {
+                "name": "rotation",
+                "type": "true or false",
+                "required": false,
+                "default": "false",
+                "desc": "Rotate the key yearly."
+              },
+              {
+                "name": "tags",
+                "type": "map",
+                "required": false,
+                "default": null,
+                "desc": "Tags."
+              }
+            ],
+            "blocks": []
+          },
+          {
+            "name": "secret",
+            "labelled": true,
+            "repeated": true,
+            "desc": "One Secrets Manager secret.",
+            "args": [
+              {
+                "name": "value",
+                "type": "text",
+                "required": false,
+                "default": null,
+                "desc": "The secret's value, as text."
+              },
+              {
+                "name": "binary",
+                "type": "text",
+                "required": false,
+                "default": null,
+                "desc": "The secret's value as base64, for binary secrets."
+              },
+              {
+                "name": "description",
+                "type": "text",
+                "required": false,
+                "default": null,
+                "desc": "A description."
+              },
+              {
+                "name": "force",
+                "type": "true or false",
+                "required": false,
+                "default": "false",
+                "desc": "Accepted and has no effect: the declared value is written whenever the declaration changes."
+              },
+              {
+                "name": "tags",
+                "type": "map",
+                "required": false,
+                "default": null,
+                "desc": "Tags."
+              }
+            ],
+            "blocks": []
+          },
+          {
+            "name": "parameter",
+            "labelled": true,
+            "repeated": true,
+            "desc": "One SSM parameter (the label is the full /path).",
+            "args": [
+              {
+                "name": "value",
+                "type": "text",
+                "required": true,
+                "default": null,
+                "desc": "The parameter's value."
+              },
+              {
+                "name": "type",
+                "type": "text",
+                "required": false,
+                "default": null,
+                "desc": "String (the default) or StringList."
+              },
+              {
+                "name": "description",
+                "type": "text",
+                "required": false,
+                "default": null,
+                "desc": "A description."
+              },
+              {
+                "name": "force",
+                "type": "true or false",
+                "required": false,
+                "default": "false",
+                "desc": "Accepted and has no effect: the declared value is written whenever the declaration changes."
+              },
+              {
+                "name": "tags",
+                "type": "map",
+                "required": false,
+                "default": null,
+                "desc": "Tags."
+              }
+            ],
+            "blocks": []
+          },
+          {
+            "name": "state_machine",
+            "labelled": true,
+            "repeated": true,
+            "desc": "One Step Functions state machine, run locally against the stack's functions, queues and topics.",
+            "args": [
+              {
+                "name": "definition",
+                "type": "text",
+                "required": true,
+                "default": null,
+                "desc": "The States Language document: a heredoc, or file(\"./flow.asl.json\")."
+              },
+              {
+                "name": "role",
+                "type": "text",
+                "required": false,
+                "default": null,
+                "desc": "Role ARN; the API requires one and nothing local evaluates it, so it defaults."
+              },
+              {
+                "name": "type",
+                "type": "text",
+                "required": false,
+                "default": null,
+                "desc": "STANDARD (the default) or EXPRESS."
+              },
+              {
+                "name": "tags",
+                "type": "map",
+                "required": false,
+                "default": null,
+                "desc": "Tags."
+              }
+            ],
+            "blocks": []
+          },
+          {
+            "name": "ses",
+            "labelled": false,
+            "repeated": true,
+            "desc": "How SES runs: the sandbox switch and the opt-in relay (a real copy through an SMTP server, to allowlisted recipients only).",
+            "args": [
+              {
+                "name": "sandbox",
+                "type": "true or false",
+                "required": false,
+                "default": "false",
+                "desc": "Act as an account in the SES sandbox: recipients must be verified (or the mailbox simulator), 200 messages a day."
+              }
+            ],
+            "blocks": [
+              {
+                "name": "relay",
+                "labelled": false,
+                "repeated": true,
+                "desc": "Also send a real copy of each message through this SMTP server, to the allowlisted recipients only.",
+                "args": [
+                  {
+                    "name": "host",
+                    "type": "text",
+                    "required": true,
+                    "default": null,
+                    "desc": "The SMTP server's host name."
+                  },
+                  {
+                    "name": "port",
+                    "type": "number",
+                    "required": false,
+                    "default": "587",
+                    "desc": "The SMTP server's port."
+                  },
+                  {
+                    "name": "tls",
+                    "type": "text",
+                    "required": false,
+                    "default": "starttls",
+                    "desc": "starttls (required), tls (from the first byte, port 465) or none (a local catcher)."
+                  },
+                  {
+                    "name": "username",
+                    "type": "text",
+                    "required": false,
+                    "default": null,
+                    "desc": "The login, when the server asks for one."
+                  },
+                  {
+                    "name": "password_file",
+                    "type": "text",
+                    "required": false,
+                    "default": null,
+                    "desc": "A file whose first line is the password, relative to doze.hcl. The password itself is never written here."
+                  },
+                  {
+                    "name": "allow",
+                    "type": "list of text",
+                    "required": false,
+                    "default": null,
+                    "desc": "The recipients a copy may go to, as globs (\"me+*@gmail.com\", \"*@my-team.example\"); no one when empty."
+                  }
+                ],
+                "blocks": []
+              }
+            ]
+          },
+          {
+            "name": "containers",
+            "labelled": false,
+            "repeated": true,
+            "desc": "Which container engine container-image functions run on (its socket); doze-aws finds one itself when left out.",
+            "args": [
+              {
+                "name": "socket",
+                "type": "text",
+                "required": false,
+                "default": null,
+                "desc": "The engine's socket (unix:///path or /path; ~ is your home). When left out, doze's built-in engine; from an older doze, or with none, DOCKER_HOST, then doze-containers' socket, then Docker Desktop's, OrbStack's, Colima's and Podman's."
+              }
+            ],
+            "blocks": []
+          }
+        ]
+      },
+      "title": "AWS",
+      "tagline": "The whole local AWS as one service.",
+      "category": "cloud",
+      "description": "Every doze-cloud service (S3, SQS, SNS, DynamoDB, Lambda, EventBridge, Step Functions, Kinesis, API Gateway, CloudFormation, IAM, KMS, SSM, Secrets Manager, STS) behind one endpoint, as one doze instance. Declare buckets, queues, topics, tables, functions, rules, keys, secrets, parameters and state machines as nested blocks; doze keeps them as a CloudFormation stack on the instance. A stock SDK or the aws CLI points AWS_ENDPOINT_URL at the one endpoint. One process, no Docker, no JVM.",
+      "port": 4566,
+      "example": "module aws \"local\" {\n  port = 4566\n\n  bucket \"uploads\" { versioning = true }\n  queue  \"emails\"  {\n    dlq          = \"auto\"\n    max_receives = 5\n  }\n  queue  \"orders\"  {\n    fifo          = true\n    content_dedup = true\n  }\n\n  topic \"signups\" {\n    subscribe {\n      queue = \"emails\"\n      raw   = true\n    }\n  }\n\n  table \"sessions\" {\n    key = \"session_id:S\"\n    ttl = \"expires_at\"\n  }\n\n  rule \"order_placed\" {\n    pattern = \"{\\\"source\\\":[\\\"shop.checkout\\\"]}\"\n    targets = [\"queue:emails\"]\n  }\n\n  key \"app_key\" {}\n  secret \"db_password\" { value = \"s3cr3t\" }\n  parameter \"/app/feature/banner\" { value = \"hello\" }\n}\n",
+      "homepage": "https://github.com/doze-dev/doze-cloud",
+      "clientProgram": "aws",
+      "detect": {
+        "packages": {
+          "cargo": [
+            "aws-config",
+            "aws-sdk-s3"
+          ],
+          "go": [
+            "github.com/aws/aws-sdk-go-v2",
+            "github.com/aws/aws-sdk-go"
+          ],
+          "npm": [
+            "aws-sdk",
+            "@aws-sdk/client-s3",
+            "@aws-sdk/client-sqs",
+            "@aws-sdk/client-dynamodb"
+          ],
+          "pypi": [
+            "boto3",
+            "botocore"
+          ]
+        },
+        "images": [
+          "localstack/localstack",
+          "amazon/dynamodb-local",
+          "softwaremill/elasticmq"
+        ],
+        "env": {
+          "AWS_ENDPOINT": "url",
+          "AWS_ENDPOINT_URL": "url",
+          "LOCALSTACK_HOST": "address"
+        }
+      },
+      "versions": [
+        {
+          "version": "0.3.10",
+          "engines": [],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.3.11",
+          "engines": [],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.3.12",
+          "engines": [],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.3.13",
+          "engines": [],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.3.14",
+          "engines": [],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.3.15",
+          "engines": [],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.3.8",
+          "engines": [],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.3.9",
+          "engines": [],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.3.0",
+          "engines": [],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.3.1",
+          "engines": [],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.3.2",
+          "engines": [],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.3.3",
+          "engines": [],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.3.4",
+          "engines": [],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.3.5",
+          "engines": [],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.3.6",
+          "engines": [],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.3.7",
+          "engines": [],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "kafka",
+      "schema": {
+        "args": [
+          {
+            "name": "auto_create_topics",
+            "type": "true or false",
+            "required": false,
+            "default": "true",
+            "desc": "Create unknown topics on first reference."
+          },
+          {
+            "name": "default_partitions",
+            "type": "number",
+            "required": false,
+            "default": "1",
+            "desc": "Partition count for auto-created topics (1 to 1000)."
+          },
+          {
+            "name": "retention",
+            "type": "text",
+            "required": false,
+            "default": null,
+            "desc": "Delete segments older than this: a duration such as \"168h\", \"90m\" or \"7d\"; unset keeps them for ever."
+          },
+          {
+            "name": "retention_bytes",
+            "type": "number",
+            "required": false,
+            "default": "0",
+            "desc": "Delete old segments once a partition exceeds this many bytes (0 = unbounded)."
+          }
+        ],
+        "blocks": [
+          {
+            "name": "topic",
+            "labelled": true,
+            "repeated": true,
+            "desc": "A topic to create on boot and keep as declared.",
+            "args": [
+              {
+                "name": "partitions",
+                "type": "number",
+                "required": false,
+                "default": "1",
+                "desc": "Partition count (1 to 1000). Raised on a topic that has fewer; Kafka cannot remove partitions."
+              },
+              {
+                "name": "config",
+                "type": "map",
+                "required": false,
+                "default": null,
+                "desc": "Per-topic config, as Kafka names it (e.g. cleanup.policy = compact)."
+              }
+            ],
+            "blocks": []
+          }
+        ]
+      },
+      "title": "Kafka",
+      "tagline": "Single-node Kafka-protocol broker, no JVM.",
+      "category": "queue",
+      "description": "A local, disk-backed broker that speaks the Kafka wire protocol well enough that unmodified clients (franz-go, librdkafka, kcat, Sarama, the Java client) connect and work. No JVM, no ZooKeeper, no KRaft: the engine is doze-kafka, the module binary itself, and `version` selects the Kafka major it stands for (1-4). Declared topics are created on boot and kept as declared; auto-create handles the rest.",
+      "port": 9092,
+      "example": "module kafka \"events\" {\n  version = 4\n  port    = 9092\n\n  auto_create_topics = true\n  default_partitions = 1\n  retention          = \"168h\"\n\n  topic \"orders\" {\n    partitions = 3\n  }\n  topic \"payments\" {\n    partitions = 1\n    config = { \"cleanup.policy\" = \"compact\" }\n  }\n}\n",
+      "homepage": "https://github.com/doze-dev/doze-broker",
+      "clientProgram": "kcat",
+      "detect": {
+        "packages": {
+          "go": [
+            "github.com/twmb/franz-go",
+            "github.com/segmentio/kafka-go",
+            "github.com/IBM/sarama",
+            "github.com/Shopify/sarama",
+            "github.com/confluentinc/confluent-kafka-go"
+          ],
+          "npm": [
+            "kafkajs",
+            "node-rdkafka"
+          ]
+        },
+        "images": [
+          "confluentinc/cp-kafka",
+          "bitnami/kafka",
+          "apache/kafka",
+          "redpandadata/redpanda"
+        ],
+        "env": {
+          "KAFKA_BOOTSTRAP_SERVERS": "address",
+          "KAFKA_BROKERS": "address",
+          "KAFKA_URL": "address"
+        }
+      },
+      "versions": [
+        {
+          "version": "0.2.0",
+          "engines": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.2.1",
+          "engines": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.2.10",
+          "engines": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.2.2",
+          "engines": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.2.3",
+          "engines": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.2.4",
+          "engines": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.2.5",
+          "engines": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.2.6",
+          "engines": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.2.7",
+          "engines": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.2.8",
+          "engines": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        },
+        {
+          "version": "0.2.9",
+          "engines": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "doze": "0.3.0",
+          "systems": [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu"
+          ]
+        }
+      ]
+    }
+  ]
+}

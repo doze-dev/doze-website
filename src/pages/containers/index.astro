@@ -1,0 +1,154 @@
+---
+import Dzc from "../../components/Dzc.astro";
+import Get from "../../components/Get.astro";
+import Look from "../../components/Look.astro";
+import Shot from "../../components/Shot.astro";
+import Top from "../../components/Top.astro";
+import Ways from "../../components/Ways.astro";
+import docker from "../../data/generated/containers.json";
+import Page from "../../layouts/Page.astro";
+const install = `$ brew install doze-dev/tap/doze-containers
+$ dzc install`;
+const compose = `$ dzc context
+$ docker context use doze
+$ docker compose up -d`;
+const share = `container "postgres" {
+  image  = "postgres:18"
+  shared = true
+  port   = 5432
+  env    = { POSTGRES_PASSWORD = "postgres" }
+
+  volume "data" { path = "/var/lib/postgresql" }
+}`;
+const views = [
+  { label: "Logs", dzc: "logs", say: "What it says, as it says it.", alt: "The terminal view following a container’s logs" },
+  { label: "Disk", dzc: "disk", say: "What’s taking the room, and what you could have back.", alt: "The terminal view showing what images, volumes and the build cache take on disk" },
+  { label: "Images", dzc: "images", say: "Every image, how big it is, and which container uses it. Two here are used by nothing.", alt: "The terminal view listing images with their size and what uses them" },
+];
+const run = `$ dzc run -d -p 8088:80 --name web nginx:alpine
+  ✓ create  web
+  ✓ start   awake
+  ╭─ web ──────────────────────────╮
+  │ open     http://localhost:8088 │
+  │ sleeps   not by itself         │
+  │ logs     dzc logs -f web       │
+  │ stop     dzc stop web          │
+  ╰────────────────────────────────╯
+$ dzc sleep web
+  · web went to sleep
+  asleep is not off: a connection wakes it
+$ curl -s localhost:8088 | grep title
+&lt;title>Welcome to nginx!&lt;/title>`;
+const project = `$ docker compose up -d
+[+] up 6/6
+ ✓ Network market_default    Created
+ ✓ Volume market_orders      Created
+ ✓ Container market-cache-1  Started
+ ✓ Container market-db-1     Healthy
+ ✓ Container market-api-1    Started
+ ✓ Container market-web-1    Started
+$ docker compose ps --services
+api
+cache
+db
+web`;
+---
+<Page title="Containers" ground="violet" description="doze-containers is a Docker-compatible container engine, written to be small. Run it on its own from the terminal, or as part of doze. Containers can sleep while nobody needs them, and then so does the engine.">
+  <Top ground="violet" class="under" title="Containers that rest when you do." lead="<b>doze-containers</b> is a Docker-compatible container engine, written to be small. Bring your images, your compose files and the docker command you know. What you aren’t using can go to sleep, and the next connection wakes it.">
+    <div class="row" slot="do"><a class="btn" href="#alone">Get the engine</a><a class="btn soft" href="/containers/compatibility/">What works</a></div>
+    <Dzc label="dzc top, the engine’s terminal view: containers awake and asleep, each with its image, memory and address" />
+  </Top>
+
+  <section class="on-ink">
+    <div class="w stack">
+      <div class="open"><h2>It lives in your terminal.</h2><p class="quiet">Type <code>dzc top</code>. Everything you run is on one screen: look inside a container, follow its logs, put it to sleep, or clear out what you don’t need. No window to keep open, and nothing in the dock.</p></div>
+      <Look name="The terminal view" items={views} />
+    </div>
+  </section>
+
+  <section class="on-violet">
+    <div class="w stack">
+      <div class="open"><h2>Asleep is not stopped.</h2><p>Tell a container how long to wait, and after that much quiet it goes to sleep. Talk to it and it’s back, at the same address, with all of its data. Minutes are seconds here.</p></div>
+      <Dzc play label="The terminal view: the four containers of a shop go to sleep together and the memory falls, then a request to the web server wakes all four" />
+      <div class="three">
+        <div class="item"><h3>It keeps its place</h3><p>A sleeping database keeps its address, its port and all its data. Only its memory is given back.</p></div>
+        <div class="item"><h3>Connecting wakes it</h3><p>Your code connects as it always does. The engine holds that first connection until the container is ready, then lets it through.</p></div>
+        <div class="item"><h3>You decide when</h3><p>Press <b>z</b>, type <code>dzc sleep</code>, or add the label <code>dev.doze.sleep=300</code> for five quiet minutes. Without one it stays up. In doze, sleep is already set for you.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="on-paper">
+    <div class="w half">
+      <div class="text">
+        <h2>Keep the docker you know.</h2>
+        <p>Point your docker command at the engine once, and <code>docker run</code>, <code>docker build</code> and <code>docker compose</code> carry on as before. No docker command installed? <code>dzc run</code> does without it.</p>
+        <p>It answers Docker’s own API: {docker.all.built} of its {docker.all.operations} operations are built, and most of the rest belong to Swarm. <a href="/containers/compatibility/">The whole list</a></p>
+      </div>
+      <div class="text"><pre class="term session" set:html={run} /></div>
+    </div>
+  </section>
+
+  <section class="on-white">
+    <div class="w half">
+      <div class="text"><pre class="term session" set:html={project} /></div>
+      <div class="text">
+        <h2>Your compose file, as it is.</h2>
+        <p>Several containers that belong together come up together, and find each other by name. They sleep and wake together too, so nobody looks for a neighbour that isn’t there.</p>
+        <p>Builds, volumes, networks, health checks and your own registry all work the way they do today.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="on-ink">
+    <div class="w stack">
+      <div class="open"><h2>An engine you can forget is there.</h2><p class="quiet">Most of the day your containers are waiting for you. So the engine spends most of the day doing nothing, and takes almost nothing to do it.</p></div>
+      <div class="four">
+        <div><b class="big">114 MB</b><p>with the engine up, before your containers.</p></div>
+        <div><b class="big">14 MB</b><p>once Postgres, Redis, nginx and the engine have all gone to sleep.</p></div>
+        <div><b class="big">Near 0%</b><p>of your processor while it waits.</p></div>
+        <div><b class="big">Under 1 s</b><p>from a stopped engine to a running container.</p></div>
+      </div>
+      <p class="small"><a href="/how-we-measure/">How we measure</a></p>
+    </div>
+  </section>
+
+  <Ways tool="doze-containers" ground="violet">
+    <Fragment slot="alone">
+      <p>The engine, <code>dzc</code> and the terminal view. That’s all of it, and it’s ready today.</p>
+      <pre class="term">{install}</pre>
+      <p>Then hand your compose files to it:</p>
+      <pre class="term">{compose}</pre>
+      <p class="small">For Macs with Apple silicon on macOS 26, and Linux. <a href="https://github.com/doze-dev/doze-containers/releases">Every download</a></p>
+    </Fragment>
+    <Fragment slot="inside">
+      <p>The same engine comes with doze, with nothing more to install. There your containers sit beside your own code, Kafka and AWS, and you get:</p>
+      <ul>
+        <li>a window for them, with the same things in it</li>
+        <li>a name for each one, such as <code>postgres.market.doze</code></li>
+        <li>one database that several projects share</li>
+        <li>your whole project started in the right order</li>
+      </ul>
+      <div class="row"><a class="btn" href="/platform/">See the platform</a></div>
+    </Fragment>
+  </Ways>
+
+  <section class="on-paper part">
+    <div class="w stack">
+      <div class="open"><h2>In doze, it has a window too.</h2><p>Every container on your laptop, whichever project it belongs to, with its image, its address and a switch.</p></div>
+      <Shot src="containers" app alt="The Containers page of the doze app: Postgres awake and four others asleep, each with its image, address and a switch" />
+    </div>
+  </section>
+
+  <section class="on-white">
+    <div class="w half">
+      <div class="text">
+        <h2>One Postgres for all your projects.</h2>
+        <p>Five projects that each need Postgres don’t need five of them. In a doze project, write <code>shared = true</code>, and every project that asks for that image uses the same container, at its own address and with its own database inside.</p>
+        <p>Works with any image. When two projects need different ones, give the share a name.</p>
+      </div>
+      <pre class="term">{share}</pre>
+    </div>
+  </section>
+  <Get />
+</Page>

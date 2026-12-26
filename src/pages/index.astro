@@ -1,572 +1,294 @@
 ---
-// Home (direction B, "Rest is a feature": design/BRAND.md). It sells the
-// evening and shows the product: the headline, then the doze app, big and
-// alive; the pains, one at a time; the app's screens; numbers with their method; the values; the moon.
-// The sky goes from dusk to night as the page scrolls (scroll-driven CSS where
-// the browser has it, a still dusk over the hero where it doesn't).
-import DomainsTeaser from "../components/domains/Teaser.astro";
-import FirstStack from "../components/doze/FirstStack.astro";
-import VCarousel from "../components/motion/VCarousel.astro";
+import Dzc from "../components/Dzc.astro";
+import Get from "../components/Get.astro";
+import Look from "../components/Look.astro";
+import Shot from "../components/Shot.astro";
 import Page from "../layouts/Page.astro";
 
-// Captures of the real app running Larder, from the doze repo (make site-media).
-const heroLoop = "/media/app-rec-cascade.webm";
-const heroPoster = "/media/app-overview-tiles.webp";
-const heroCaption =
-  "The doze app running Larder, our made-up example project: switch Postgres off and the five services that need it follow it to sleep. Memory drops from 536 MB to 282 MB.";
-
-const brew = "brew install --cask doze-dev/tap/doze";
-
-const pains = [
-  {
-    label: "Seven ways to start",
-    title: "Which terminal was that?",
-    evidence: "npm run dev · uv run api · make worker · ./scripts/start-queue.sh",
-    body: "Seven things, seven ways to start them, each in a tab you have to remember.",
-    answer: "One doze.hcl says how each one starts. One switch starts them all.",
-  },
-  {
-    label: "Port roulette",
-    title: "Last week’s project is still holding 5432.",
-    evidence: "Error: port 5432 is already allocated",
-    body: "And the ports you keep in your head: was the gateway 3000, 3001 or 8080?",
-    answer:
-      "Every service gets a name, like gateway.larder.doze in Larder, our made-up example. Two projects on 5432, no clash.",
-  },
-  {
-    label: "The fan",
-    title: "The fan, all evening.",
-    evidence: "a VM holding every database · used or not",
-    body: "A virtual machine keeps every database awake from login to lid, whether you touched them or not.",
-    answer: "Native processes that sleep when nothing calls them. Asleep means no process.",
-  },
-  {
-    label: "The blind agent",
-    title: "Your AI read every file. It still can’t see your machine.",
-    evidence: "agent: “It looks like the database might not be running?”",
-    body: "Quick, confident and guessing: which stack is up, what’s on which port, what you started yesterday.",
-    answer: "Your agent asks doze instead. doze status --json is the same answer, for machines.",
-  },
-  {
-    label: "Months later",
-    title: "Back after three months. The setup doc rotted.",
-    evidence: "SETUP.md · Getting started (2023)",
-    body: "Two services you’ve never seen, one renamed, and a step that only worked on someone’s old laptop.",
-    answer: "The file that runs the stack is the setup doc, so it can’t drift. Clone, doze up.",
-  },
-  {
-    label: "Lid closed",
-    title: "Closing the lid with 23 containers still up.",
-    evidence: "23 containers · still up · nobody calling",
-    body: "Tomorrow they’ll still be there. So will the ones from the project before.",
-    answer: "Whatever nobody calls falls asleep by itself, data kept. Close the lid: nothing’s still running.",
-  },
+const week = [
+  ["Monday", "The wrong Postgres, then a port that’s taken."],
+  ["Tuesday", "Still waiting for a cloud account."],
+  ["Wednesday", "It ran yesterday. What changed?"],
+  ["Thursday", "The laptop is full. The editor froze."],
+  ["Friday", "It runs. Nobody touch it."],
 ];
-
-const screens = [
-  {
-    video: "/media/app-rec-views.webm",
-    title: "One stack, three ways.",
-    line: "Tiles to flip, a list to scan, a map of who calls whom, a grid of who needs what.",
-    alt: "The doze app switching Larder between the tiles, list, map and grid views",
-    big: true,
-  },
-  {
-    video: "/media/app-rec-wake.webm",
-    title: "A switch per service.",
-    line: "Flip it: asleep, waking, awake.",
-    alt: "Flipping switches in the doze app: redis, then identity, each going from asleep to waking to awake, and what identity needs waking first",
-    focus: "100% 75%",
-  },
-  {
-    video: "/media/app-rec-palette.webm",
-    title: "⌘K. A verb and a name.",
-    line: "Type “wake”, a name, return.",
-    alt: "Typing wake orders into the doze app's command palette: orders and what it needs wake",
-    focus: "100% 0%",
-  },
-  {
-    video: "/media/app-rec-needs-you.webm",
-    title: "Needs you.",
-    line: "What’s broken or worth doing, each with its fix one click away.",
-    alt: "The doze app's Needs you panel: orders keeps crashing; Restart, and it comes back and the item leaves",
-    focus: "100% 0%",
-  },
+const tools = [
+  { name: "doze-containers", href: "/containers/", ground: "violet", alt: "The container engine’s terminal view, listing containers awake and asleep", what: "A Docker-compatible container engine for your terminal.", say: "Install it with Homebrew, keep your docker command, and see everything in one screen." },
+  { name: "doze-broker", href: "/broker/", ground: "yellow", pic: "kafka-topics", alt: "The broker’s page, listing topics and who reads each", what: "A Kafka broker in one small program.", say: "Download it, start it, and point your code at it. There’s no Java to install." },
+  { name: "doze-cloud", href: "/cloud/", ground: "blue", pic: "aws-live-map", alt: "A map of services calling S3, SQS and Lambda", what: "The AWS APIs, answering on your laptop.", say: "S3, SQS, DynamoDB, Lambda and 21 more, behind one address." },
 ];
-
-const oss = [
-  { repo: "doze", what: "The app, the CLI and the daemon" },
-  { repo: "doze-modules", what: "Postgres, Valkey and the other engines" },
-  { repo: "doze-sdk", what: "Write a module of your own" },
+// The same shop, from every side.
+const looks = [
+  { label: "The project", src: "tiles", say: "Everything the shop is made of, on one page: your code, its databases, Kafka and AWS. Each has an address, and a switch.", alt: "The shop’s services in the doze app, each with its state, memory, address and a switch", href: "/platform/", more: "How it fits together" },
+  { label: "Containers", src: "containers", say: "The databases and everything else that comes as an image. The ones nobody is using are asleep.", alt: "The Containers page of the doze app: Postgres awake and others asleep", href: "/containers/", more: "The container engine" },
+  { label: "Kafka", src: "kafka-messages", say: "Every order that was placed, as the services saw it. Open one and read it.", alt: "A Kafka topic with its messages, their keys, times and contents", href: "/broker/", more: "The broker" },
+  { label: "S3", src: "aws-s3", say: "The product photos and the receipts, in buckets on your own disk.", alt: "An S3 bucket of the shop with its folders and files", href: "/cloud/aws/s3/", more: "More of S3" },
+  { label: "SQS", src: "aws-sqs-2", say: "Orders waiting to be packed, and the one that failed too often.", alt: "The shop’s queues, with how many messages wait in each", href: "/cloud/aws/sqs/", more: "More of SQS" },
+  { label: "DynamoDB", src: "aws-dynamodb", say: "Every order, with its slot, its status and its total.", alt: "The orders table, item by item", href: "/cloud/aws/dynamodb/", more: "More of DynamoDB" },
+  { label: "Step Functions", src: "aws-step-functions", say: "One order on its way through payment, packing and delivery, step by step.", alt: "A Step Functions run drawn as a graph", href: "/cloud/aws/step-functions/", more: "More of Step Functions" },
+  { label: "Email", src: "aws-ses", say: "What the customer would have received. It never left the laptop.", alt: "An order confirmation email, as the customer would see it", href: "/cloud/aws/ses/", more: "More of SES" },
+  { label: "Logs", src: "logs", say: "Every service’s lines in one place, in the order they happened.", alt: "The logs of all the shop’s services together in the doze app", href: "/platform/", more: "The platform" },
 ];
-const clone = "git clone https://github.com/doze-dev/doze && cd doze && make build";
+// One line, five days: Monday knots, Tuesday waits, Wednesday goes round twice, Thursday is a scribble, Friday gets there.
+const tangle = "M0,190 C40,190 60,185 90,185 C165,185 160,70 105,70 C50,70 45,200 130,195 C185,190 195,130 235,130 L372,130 C430,130 440,205 500,205 C575,205 565,60 505,60 C440,60 440,215 520,212 C600,208 590,95 535,98 C485,102 500,185 580,180 C640,175 640,40 690,45 C745,50 660,225 705,228 C755,230 715,55 760,60 C800,66 730,205 780,205 C840,205 830,130 890,130 L992,130";
+// The shop on 26 December 2026, as the app counts it: see /how-we-measure/.
+const weight: [number, string, string][] = [
+  [344, "ink", "The shop’s services, Kafka and AWS"],
+  [278, "violet", "The container engine and both databases"],
+  [243, "amber", "The doze app"],
+];
 ---
-<Page notice current="home" description="Your whole development stack on your laptop: local, repeatable from one file and a lock, painless to start, asleep when you stop. Free and open source, Apache-2.0, no account.">
-<div class="hm">
-
-  <!-- The sky: dusk over the hero, night below. -->
-  <div class="hm-sky" aria-hidden="true">
-    <div class="hm-dusk"></div>
-    <div class="hm-night"></div>
-    <div class="hm-grain"></div>
-  </div>
-
-  <!-- 1. Hero: the evening, then the app -->
-  <section class="hm-hero" aria-labelledby="hm-title">
-    <div class="hm-wrap hm-hero-copy">
-      <a class="hm-eyebrow" href="#hm-oss"><span class="hm-breath" aria-hidden="true"></span>Free and open source · Apache-2.0</a>
-      <h1 class="hm-title" id="hm-title">Local development<br /><span>that just works.</span></h1>
-      <p class="hm-lede">Your whole stack from one file, the same on every laptop, started from the app, and asleep the moment you stop. No VM humming all evening.</p>
-      <div class="hm-cta">
-        <a class="hm-btn" href="/download/">Get doze</a>
-        <div class="hm-brew">
-          <code><span class="hm-dim">$</span> {brew}</code>
-          <button type="button" data-copy={brew} aria-label="Copy the install command">Copy</button>
+<Page>
+  <section class="on-amber hero">
+    <div class="w">
+      <div class="open">
+        <h1>Run your whole project on your laptop.</h1>
+        <div class="text">
+          <p class="lead">A <b>Docker-compatible container engine</b>, a <b>Kafka broker</b> and the <b>AWS APIs</b> in one light app. It runs them with your own code, and lets whatever you aren’t using sleep.</p>
+          <div class="row"><a class="btn" href="/download/">Get doze</a><button class="btn soft" type="button" data-wake>Open the shop again</button></div>
         </div>
       </div>
-      <p class="hm-fine">Apache-2.0 · no account · no telemetry · macOS on Apple silicon, and Linux</p>
-    </div>
-
-    <div class="hm-stage">
-      <figure class="hm-win-wrap">
-        <div class="hm-win">
-          <div class="hm-bar" aria-hidden="true"><i></i><i></i><i></i><span>doze</span></div>
-          <video class="hm-win-media" data-home-play src={heroLoop} poster={heroPoster} muted loop playsinline autoplay preload="auto" width="1440" height="900" aria-label={heroCaption}></video>
+      <div class="stage" data-stage>
+        <div class="win app">
+          <img src="/media/map-awake.webp" alt="The doze app: each service of the shop as a card, with lines showing which calls which" />
+          <img class="asleep" src="/media/map-asleep.webp" alt="" data-asleep hidden />
+          <div class="call" data-shop></div>
+          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
         </div>
-        <figcaption class="hm-cap">{heroCaption}</figcaption>
-      </figure>
+        <div class="win shop">
+          <div class="bar"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><span>storefront.market.doze</span></div>
+          <div class="page"><img src="/media/shop.webp" alt="An online grocery shop with croissants, cinnamon buns and bagels" data-shop /></div>
+        </div>
+      </div>
+      <div class="caption"><b data-clock>Under a second</b><p>From click to croissants. The shop’s page, gateway and sign-in were asleep; the visit woke them. A real recording, played four times slower.</p></div>
     </div>
   </section>
 
-  <!-- 2. Your first stack, in the app: the GUI way is the first way -->
-  <div class="hm-sec hm-first">
-    <div class="hm-wrap">
-      <FirstStack id="hm-first" />
-    </div>
-  </div>
-
-  <!-- 3. Sound familiar? -->
-  <section class="hm-sec hm-pains" aria-labelledby="hm-pains-h">
-    <div class="hm-wrap">
-      <div class="hm-head" data-reveal>
-        <p class="hm-kicker">Sound familiar?</p>
-        <h2 class="hm-h2" id="hm-pains-h">Nobody chose this. It grew.</h2>
-      </div>
-      <div data-reveal data-reveal-delay="1">
-        <VCarousel label="Seven small embarrassing truths" height="min(520px, 74vh)" class="hm-vc">
-          {pains.map((p, i) => (
-            <div class="hm-pain" data-slide data-label={p.label}>
-              <span class="hm-pain-n">{String(i + 1).padStart(2, "0")} / 07</span>
-              <code class="hm-ev"><span aria-hidden="true">›</span> {p.evidence}</code>
-              <h3 class="hm-pain-h">{p.title}</h3>
-              <p class="hm-pain-p">{p.body}</p>
-              <p class="hm-ans"><b>With doze</b>{p.answer}</p>
-            </div>
-          ))}
-          <div class="hm-pain hm-pain-last" data-slide data-label="It got moved">
-            <span class="hm-pain-n">07 / 07</span>
-            <code class="hm-ev"><span aria-hidden="true">›</span> #dev-env · “dev box is down, platform team looking into it, no ETA”</code>
-            <h3 class="hm-pain-h">Local development didn’t get fixed. It got moved.</h3>
-            <p class="hm-pain-p">Onto remote dev boxes run by a platform team. Debuggers that won’t attach through the tunnel, port-forwards, logs in another tool. When the dev box is down, nobody writes code. You needed a platform team just to write code.</p>
-            <p class="hm-ans"><b>With doze</b>It all runs on your laptop again, natively. A breakpoint just hits, and nobody’s pager is involved.</p>
-            <a class="hm-link" href="/the-long-way-round/">How it got moved, and back: the long way round <span class="hm-arr" aria-hidden="true">→</span></a>
-          </div>
-        </VCarousel>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3b. The beast on your desk -->
-  <section class="hm-sec hm-beast" aria-labelledby="hm-beast-h">
-    <div class="hm-wrap hm-beast-in" data-reveal>
-      <p class="hm-beast-k">Your laptop is a beast</p>
-      <h2 class="hm-beast-h" id="hm-beast-h">The most powerful computer you’ve ever owned is on your desk.</h2>
-      <p class="hm-beast-p">And somehow your dev environment runs in someone else’s cluster, behind a tunnel, a ticket and a platform team. You don’t need Kubernetes to run your own code. You need a stack that runs where you are, and goes to sleep when you stop.</p>
-      <ul class="hm-beast-list">
-        <li><b>Your machine.</b> Every service a native process on the laptop you already own.</li>
-        <li><b>Your debugger.</b> Attach to a local process. The breakpoint just hits.</li>
-        <li><b>Your schedule.</b> Nobody else’s outage stops you working.</li>
-      </ul>
-      <a class="hm-link" href="/the-long-way-round/">Take the long way round <span class="hm-arr" aria-hidden="true">→</span></a>
-    </div>
-  </section>
-
-  <!-- 3c. Free and open source, all of it; repeatable on every laptop -->
-  <section class="hm-sec hm-oss" id="hm-oss" aria-labelledby="hm-oss-h">
-    <div class="hm-wrap" data-reveal>
-      <p class="hm-kicker">Free and open source</p>
-      <h2 class="hm-h2" id="hm-oss-h">All of it. Apache-2.0.</h2>
-      <div class="hm-oss-grid">
-        <div class="hm-oss-say">
-          <p>Not a free tier of something paid, and not an open core with the good parts kept back. The app, the CLI and every module are on GitHub under Apache-2.0. Read it, build it, fork it, keep it.</p>
-          <p><b>Repeatable, on every laptop.</b> <code>doze.hcl</code> says what runs. <code>doze.lock</code> pins every module to a version and a sha256 for each platform, checked against the registry's signature. Commit both, and a teammate's first <code>doze up</code> runs the stack you run.</p>
-          <div class="hm-cmd hm-oss-cmd">
-            <code><span class="hm-dim">$</span> {clone}</code>
-            <button type="button" data-copy={clone} aria-label="Copy the build command">Copy</button>
-          </div>
-        </div>
-        <ul class="hm-oss-repos">
-          {oss.map((r) => (
-            <li><a href={`https://github.com/doze-dev/${r.repo}`}><span class="hm-oss-name">doze-dev/{r.repo}</span><span class="hm-oss-what">{r.what}</span><span class="hm-oss-lic">Apache-2.0</span></a></li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. The doze app -->
-  <section class="hm-sec" aria-labelledby="hm-app-h">
-    <div class="hm-wrap">
-      <div class="hm-head hm-head-split" data-reveal>
-        <div>
-          <p class="hm-kicker">doze, the app</p>
-          <h2 class="hm-h2" id="hm-app-h">Your stack, where you can see it.</h2>
-        </div>
-        <p class="hm-sub">Every service with a switch, a name and its memory. What’s awake, what’s dozing, what’s asleep, and who woke whom. Quit the app and your stacks keep running.</p>
-      </div>
-      <div class="hm-bento">
-        {screens.map((s, i) => (
-          <figure class:list={["hm-tile", { "hm-tile-big": s.big }]} data-reveal data-reveal-delay={String(Math.min(i, 3))}>
-            <div class="hm-tile-media" style={s.focus ? `--o:${s.focus}` : undefined}>
-              <video data-home-play src={s.video} muted loop playsinline preload="none" width="1440" height="900" aria-label={s.alt}></video>
-            </div>
-            <figcaption><b>{s.title}</b> {s.line}</figcaption>
-          </figure>
+  <section class="on-white">
+    <div class="w stack">
+      <div class="open"><h2>One platform. Three tools that also work on their own.</h2><div class="text"><p class="lead"><b>doze</b> is the whole thing: it runs your code and everything your code needs, together, from one file.</p><p>Only need containers, or Kafka, or AWS? Each is a tool of its own that you can run without the rest.</p></div></div>
+      <div class="tools">
+        {tools.map((t) => (
+          <a href={t.href} class={`on-${t.ground}`}>
+            <span class="lockup"><img src={`/brand/${t.name}.svg`} alt="" width="56" height="56" />{t.name}</span>
+            <p><b>{t.what}</b> {t.say} <u>See it</u></p>
+            {t.pic ? <Shot src={t.pic} alt={t.alt} ratio="4/3" /> : <div class="peek"><Dzc label={t.alt} /></div>}
+          </a>
         ))}
       </div>
-      <div class="hm-cli" data-reveal>
-        <div class="hm-cli-copy">
-          <h3 class="hm-h3">And everything is a command too.</h3>
-          <p>The app and the CLI drive the same stack. Scripts, CI and your agent get the same answers you see.</p>
-          <a class="hm-link" href="/doze/">Take the tour of the app <span class="hm-arr" aria-hidden="true">→</span></a>
-        </div>
-        <pre class="hm-term" aria-label="Three doze commands"><span class="hm-dim">$</span> doze add postgres     <span class="hm-dim"># writes the block into doze.hcl</span>
-<span class="hm-dim">$</span> doze up               <span class="hm-dim"># the whole stack, asleep until called</span>
-<span class="hm-dim">$</span> doze status --json    <span class="hm-dim"># the same answer, for machines</span></pre>
+    </div>
+  </section>
+
+  <section class="on-ink">
+    <div class="w stack">
+      <div class="open"><h2>Look inside a running shop.</h2><p class="quiet">Our example is a small online grocery. This is what you’d see with it open on your own laptop: real windows, with a day of orders in them.</p></div>
+      <Look name="Inside the shop" items={looks} />
+    </div>
+  </section>
+
+  <section class="on-paper programs">
+    <div class="w stack">
+      <h2>It takes fourteen programs to show you a croissant.</h2>
+      <div class="four">
+        <div class="item"><h3>Nine you wrote</h3><p>The page itself, sign-in, products, orders, payments and so on. Go, Python and TypeScript.</p></div>
+        <div class="item"><h3>Two databases</h3><p>Postgres remembers the orders. Valkey keeps the busy pages quick.</p></div>
+        <div class="item"><h3>Kafka</h3><p>Tells payments, packing and email that somebody just ordered.</p></div>
+        <div class="item"><h3>AWS, and a mailbox</h3><p>S3 holds the pictures, SQS the packing list. Test emails land in an inbox only you see.</p></div>
+      </div>
+      <Shot src="map-lines" app alt="The shop drawn as a map in the doze app, with lines from each service to what it uses" />
+    </div>
+  </section>
+
+  <section class="on-white">
+    <div class="w stack">
+      <h2>Now it’s your first week, and you need all of it running.</h2>
+      <div class="week" data-week>
+        <div class="days">{week.map(([day, what]) => <div><b>{day}</b><p>{what}</p></div>)}</div>
+        <svg viewBox="0 0 1000 260" preserveAspectRatio="none" aria-hidden="true"><path d={tangle} /></svg>
+        <div class="straight" aria-hidden="true"></div>
+      </div>
+      <div class="text">
+        <div class="row gap"><p class="h25">With doze, it’s Monday morning.</p><code class="cmd"><span>~/market</span> doze up</code></div>
+        <p class="measure">The first start downloads what it needs, then everything comes up in the right order, at its own address. One file in the project says how, so everybody gets the same.</p>
       </div>
     </div>
   </section>
 
-  <!-- 4b. Your own domain, over https -->
-  <div class="hm-sec">
-    <div class="hm-wrap">
-      <DomainsTeaser id="hm-domains" />
-    </div>
-  </div>
-
-  <!-- 6. Numbers, with the method -->
-  <section class="hm-sec" aria-labelledby="hm-num-h">
-    <div class="hm-wrap hm-nums">
-      <div class="hm-nums-copy" data-reveal>
-        <p class="hm-kicker">Numbers, with the method</p>
-        <h2 class="hm-h2" id="hm-num-h">Rest you can measure.</h2>
-        <p class="hm-sub">Every figure says where it came from. The ones we haven’t measured yet say that instead. Asleep means no process: <code>pgrep</code> finds nothing.</p>
-        <div class="hm-cmd">
-          <code><span class="hm-dim">$</span> make bench</code>
-          <button type="button" data-copy="make bench" aria-label="Copy make bench">Copy</button>
-        </div>
-        <p class="hm-fine">In a clone of <a href="https://github.com/doze-dev/doze">doze-dev/doze</a>. It boots real engines on a fixture stack and measures idle memory and wake time.</p>
-      </div>
-      <dl class="hm-figs">
-        <div class="hm-fig" data-reveal data-reveal-delay="1">
-          <dt>The doze daemon, at rest</dt>
-          <dd class="hm-big">27.1 <small>MB</small></dd>
-          <dd class="hm-src">Measured on the maintainer’s Mac · <code>test/bench</code> TestLogStoreMemory</dd>
-        </div>
-        <div class="hm-fig" data-reveal data-reveal-delay="2">
-          <dt>After a service prints 100,000 log lines</dt>
-          <dd class="hm-big">+1.3 <small>MB</small></dd>
-          <dd class="hm-src">Same test: what a service prints doesn’t pile up in the daemon.</dd>
-        </div>
-        <div class="hm-fig" data-reveal data-reveal-delay="2">
-          <dt>Idle daemon, every service asleep, macOS</dt>
-          <dd class="hm-big"><span class="hm-le">≤</span>34 <small>MB</small></dd>
-          <dd class="hm-src">A budget, enforced in CI on every pull request · <code>test/bench/budget.json</code></dd>
-        </div>
-        <div class="hm-fig" data-reveal data-reveal-delay="3">
-          <dt>Median wake of a sleeping module</dt>
-          <dd class="hm-big"><span class="hm-le">≤</span>250 <small>ms</small></dd>
-          <dd class="hm-src">Each module, median of 5 wakes. A budget, enforced in CI on macOS and Linux · <code>test/bench/budget.json</code></dd>
-        </div>
-        <div class="hm-fig hm-fig-todo" data-reveal data-reveal-delay="3">
-          <dt>Your stack asleep, next to the same engines in a VM</dt>
-          <dd class="hm-big hm-todo">[to measure]</dd>
-          <dd class="hm-src">We’ll publish it with the machine, the versions, the date and the script. Until then, <code>make bench</code> on yours.</dd>
-        </div>
-      </dl>
+  <section class="on-ink belief">
+    <div class="w text">
+      <h2 class="huge">It shouldn’t take a cloud account to run your own code.</h2>
+      <p class="lead measure">Your project should run on the machine in front of you: on a train, with no signal, on your first morning. That’s what we’re building.</p>
     </div>
   </section>
 
-  <!-- 8. Values: close the lid -->
-  <section class="hm-sec hm-values" aria-labelledby="hm-val-h">
-    <div class="hm-wrap">
-      <div class="hm-values-in" data-reveal>
-        <div class="hm-values-head">
-          <p class="hm-kicker">Close the lid</p>
-          <h2 class="hm-h2" id="hm-val-h">Your laptop deserves an evening too.</h2>
-          <a class="hm-link" href="/on-rest/"><span>Read <i>On rest</i>, why doze is built this way</span> <span class="hm-arr" aria-hidden="true">→</span></a>
-        </div>
-        <ul class="hm-vals">
-          <li><b>Open source</b><span>Apache-2.0, all of it. Read it, fork it, keep it.</span></li>
-          <li><b>No account</b><span>Nothing to sign up for, nothing to sign in to.</span></li>
-          <li><b>No telemetry</b><span>doze sends nothing home. Neither does this website.</span></li>
-          <li><b>Your disk</b><span>Your data stays on your machine, kept while it sleeps.</span></li>
-        </ul>
-      </div>
+  <section class="on-ink film">
+    <div class="w stack">
+      <div class="open"><h2>So here’s one order, on one laptop.</h2><p class="quiet">Real windows, filmed together at real speed. Only the two quiet minutes near the end are cut.</p></div>
+      <video src="/media/order.mp4" poster="/media/order.webp" muted loop playsinline preload="none" data-film aria-label="One order in the example shop: the shop wakes, croissants are bought, Kafka and AWS show the order passing through, an email arrives, and the shop goes back to sleep"></video>
+      <div><button class="btn soft" type="button" data-play>Play the film</button></div>
     </div>
   </section>
 
-  <!-- 9. Closing: the moon rises -->
-  <section class="hm-close" aria-labelledby="hm-close-h">
-    <div class="hm-moonrise" aria-hidden="true">
-      <img class="hm-moon" src="/brand/family.svg" alt="" width="120" height="120" />
-    </div>
-    <div class="hm-wrap hm-close-in">
-      <h2 class="hm-close-h" id="hm-close-h">Put your stack to bed.</h2>
-      <p class="hm-lede">Everything wakes when called. Everything sleeps when you’re done.</p>
-      <div class="hm-cta hm-cta-c">
-        <a class="hm-btn" href="/download/">Get doze</a>
-        <div class="hm-brew">
-          <code><span class="hm-dim">$</span> {brew}</code>
-          <button type="button" data-copy={brew} aria-label="Copy the install command">Copy</button>
-        </div>
+  <section class="on-green">
+    <div class="w stack">
+      <div class="open"><h2>Your AI tools have already taken the memory. We left it to them.</h2><p>An editor, a browser and a few agents fill a laptop on their own. So everything doze runs has to be small, and has to get out of the way.</p></div>
+      <div class="text wide">
+        <p class="h25">The whole shop runs in under 1 GB.</p>
+        <div class="weight">{weight.map(([mb, tone, what]) => <div class={`on-${tone}`} style={`flex-grow:${mb}`}><span>{what}</span><b>{mb} MB</b></div>)}</div>
       </div>
+      <div class="four">
+        <div><b class="big">0 MB</b><p>for the services of two more projects beside it, asleep and ready to wake.</p></div>
+        <div><b class="big">10 MB</b><p>for a Kafka broker.</p></div>
+        <div><b class="big">9 MB</b><p>for the AWS APIs, all of them together.</p></div>
+        <div><b class="big">A blink</b><p>to wake something up. You’ll rarely notice it was asleep.</p></div>
+      </div>
+      <p class="small"><a href="/how-we-measure/">How we measure</a></p>
     </div>
   </section>
-</div>
+
+  <section class="on-violet part">
+    <div class="w side">
+      <div class="text">
+        <h2>Containers that rest when you do.</h2>
+        <p>doze has its own Docker-compatible engine, written to be small. Keep the docker command you know, your compose files and your images.</p>
+        <p>Containers sleep when nobody needs them, and then so does the engine. In doze, two projects that both need Postgres can share one.</p>
+        <p>Happiest in a terminal? The engine works there by itself, with a view of its own.</p>
+        <a class="btn" href="/containers/">doze-containers</a>
+      </div>
+      <Shot src="containers" app bleed alt="The Containers page: Postgres awake and four others asleep" />
+    </div>
+  </section>
+
+  <section class="on-yellow part">
+    <div class="w side">
+      <div class="text">
+        <h2>Kafka, in 10 MB.</h2>
+        <p>We wrote a broker for laptops. Your clients talk to it as they talk to Kafka, and you can open it up and read every message. No Java to install.</p>
+        <p>Rehearse a bad day too: slow the broker down, or drop a connection, and see what your code does.</p>
+        <a class="btn" href="/broker/">doze-broker</a>
+      </div>
+      <Shot src="kafka-topics" bleed alt="The broker’s own page, listing the shop’s topics and who reads each" />
+    </div>
+  </section>
+
+  <section class="on-blue part">
+    <div class="w side">
+      <div class="text">
+        <h2>AWS, with no account.</h2>
+        <p>S3, SQS, DynamoDB, Lambda and 21 more answer on your laptop. Your code changes one address, and you watch each call arrive. No bill at the end of the month.</p>
+        <a class="btn" href="/cloud/">doze-cloud</a>
+      </div>
+      <Shot src="aws-live-map" bleed alt="A map of the shop’s programs and the queues, tables and buckets they call" />
+    </div>
+  </section>
+
+  <section class="on-white">
+    <div class="w stack">
+      <h2 class="narrow">Start with the project you already have.</h2>
+      <div class="three">
+        <div class="item"><h3>Drop the folder on doze</h3><p>It looks at your code and says what it found. Nothing starts until you say so.</p></div>
+        <div class="item"><h3>Have a compose file?</h3><p>doze reads it and sets up the same things.</p></div>
+        <div class="item"><h3>Share it with the team</h3><p>It’s all in one text file, <code>doze.hcl</code>. Commit it, and everyone runs what you run.</p></div>
+      </div>
+      <p class="quiet measure">Built with thanks to Docker’s image format and API, Apache Kafka’s protocol and HashiCorp’s HCL.</p>
+    </div>
+  </section>
+
+  <Get />
 </Page>
 
-<script>
-  import "../scripts/home-media.ts";
-</script>
-
 <style>
-  .hm { --wrap: 1180px; position: relative; color: var(--text); overflow-x: clip; }
-  .hm-wrap { width: min(var(--wrap), calc(100% - 48px)); margin: 0 auto; }
-  .hm-dim { color: var(--text-3); }
-  .hm code { font-family: var(--font-mono); font-variant-ligatures: none; }
-
-  /* ---- The sky ---- */
-  .hm-sky { position: absolute; inset: 0 0 auto; height: 1500px; z-index: -1; pointer-events: none; }
-  .hm-sky > div { position: absolute; inset: 0; }
-  .hm-dusk {
-    background:
-      radial-gradient(70% 46% at 50% 64%, rgba(240, 162, 75, 0.26), rgba(214, 104, 92, 0.12) 42%, transparent 72%),
-      radial-gradient(120% 60% at 50% 0%, rgba(122, 76, 160, 0.30), transparent 70%),
-      linear-gradient(180deg, #24143a 0%, #2c1840 34%, #3a1d3c 58%, #1f1226 82%, #140c1b 100%);
+  .hero { padding-top: clamp(20px, 2.6vw, 40px); padding-bottom: clamp(48px, 5vw, 80px); }
+  .hero .open { margin-bottom: clamp(32px, 3.4vw, 52px); }
+  .stage { position: relative; aspect-ratio: 1300/640; }
+  .app { position: absolute; right: 0; top: 0; width: 82.5%; aspect-ratio: 2420/1292; }
+  .app img { position: absolute; inset: 0 auto auto 0; width: 100%; }
+  .call { position: absolute; left: 17%; width: 5.6%; top: 61.6%; height: 3px; background: var(--amber); }
+  .shop { position: absolute; left: 0; top: 15%; width: 33%; background: #fff; }
+  .shop .bar { height: 44px; background: #ece7e3; display: flex; align-items: center; padding: 0 14px 0 72px; position: relative; }
+  .shop .bar span { flex: 1; background: #fff; border-radius: 7px; font-size: 14px; line-height: 28px; padding: 0 12px; white-space: nowrap; overflow: hidden; }
+  .shop .dots { top: 16px; }
+  .shop .page { aspect-ratio: 820/900; overflow: hidden; background: #fff; } .shop img { width: 100%; }
+  [data-stage].waiting [data-shop] { visibility: hidden; }
+  .caption { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: baseline; margin-top: clamp(28px, 3vw, 44px); }
+  .caption b { font-size: clamp(34px, 3.6vw, 52px); line-height: 1; letter-spacing: -.03em; min-width: 7em; } .caption p { flex: 1 1 420px; max-width: 48em; }
+  .programs { padding-bottom: 0; } .programs h2 { max-width: 15em; } .programs :global(.win) { border-radius: 12px 12px 0 0; }
+  .week { display: grid; gap: clamp(18px, 2vw, 28px); }
+  .days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 clamp(12px, 2vw, 28px); } .days b { font-size: clamp(15px, 1.5vw, 20px); } .days p { font-size: clamp(14px, 1.35vw, 18px); line-height: 1.35; margin-top: 6px; text-wrap: balance; }
+  .week svg { width: 100%; height: clamp(120px, 19vw, 270px); overflow: visible; } .week path { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .straight { width: 10%; min-width: 44px; height: 30px; background: radial-gradient(circle at calc(100% - 15px) 50%, var(--amber) 14.5px, #0000 15px), linear-gradient(var(--amber), var(--amber)) 0 50% / calc(100% - 15px) 14px no-repeat; border-radius: 7px 15px 15px 7px; }
+  .week.ready svg { clip-path: inset(-20% 100% -20% -2%); } .week.ready .straight { clip-path: inset(0 100% 0 0); }
+  .week.ready.seen .straight { clip-path: inset(0 0 0 0); transition: clip-path .5s ease-out .2s; }
+  .week.ready.seen svg { clip-path: inset(-20% -2% -20% -2%); transition: clip-path 3.6s linear .2s; }
+  .gap { gap: 16px 36px; } .cmd { background: var(--ink); color: #fff; border-radius: 10px; padding: 14px 22px; font-size: 17px; } .cmd span { color: var(--amber); }
+  .measure { max-width: 44em; } .narrow { max-width: 14em; } .wide { justify-items: stretch; }
+  .belief { padding-block: clamp(88px, 12vw, 190px); } .belief .text { gap: clamp(24px, 3vw, 44px); }
+  .film { padding-top: 0; } video { width: 100%; aspect-ratio: 16/9; border-radius: 14px; background: var(--amber); }
+  .weight { display: flex; min-height: clamp(120px, 12vw, 170px); border-radius: 14px; overflow: hidden; } .weight div { flex-basis: 0; padding: clamp(12px, 1.6vw, 22px); display: flex; flex-direction: column; justify-content: space-between; gap: 18px; } .weight span { font-size: clamp(14px, 1.3vw, 18px); line-height: 1.25; } .weight b { font-size: clamp(20px, 2.6vw, 38px); letter-spacing: -.03em; line-height: 1; white-space: nowrap; }
+  .part { padding-block: clamp(56px, 7vw, 100px); }
+  @media (max-width: 860px) {
+    .stage { aspect-ratio: auto; display: grid; gap: 18px; } .app, .shop { position: relative; width: 100%; top: 0; } .app { aspect-ratio: 1520/1100; } .call { display: none; } .shop .page { aspect-ratio: 1/.72; }
   }
-  .hm-night {
-    opacity: 0;
-    background:
-      radial-gradient(1px 1px at 12% 18%, rgba(244, 236, 228, 0.7), transparent 60%),
-      radial-gradient(1px 1px at 27% 62%, rgba(244, 236, 228, 0.45), transparent 60%),
-      radial-gradient(1.4px 1.4px at 41% 9%, rgba(244, 236, 228, 0.6), transparent 60%),
-      radial-gradient(1px 1px at 58% 38%, rgba(244, 236, 228, 0.4), transparent 60%),
-      radial-gradient(1.2px 1.2px at 73% 14%, rgba(244, 236, 228, 0.65), transparent 60%),
-      radial-gradient(1px 1px at 86% 52%, rgba(244, 236, 228, 0.45), transparent 60%),
-      radial-gradient(1px 1px at 93% 24%, rgba(244, 236, 228, 0.55), transparent 60%),
-      radial-gradient(55% 40% at 82% 0%, rgba(150, 132, 210, 0.10), transparent 70%);
-  }
-  .hm-grain {
-    opacity: 0.09;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-  @supports (animation-timeline: scroll()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .hm-sky { position: fixed; inset: 0; height: auto; }
-      .hm-dusk { animation: hm-fade-out linear both; animation-timeline: scroll(root); animation-range: 0 1500px; }
-      .hm-night { animation: hm-fade-in linear both; animation-timeline: scroll(root); animation-range: 500px 2200px; }
-    }
-  }
-  @keyframes hm-fade-out { to { opacity: 0; } }
-  @keyframes hm-fade-in { to { opacity: 1; } }
-
-  /* ---- Shared type ---- */
-  .hm-kicker { margin: 0 0 14px; font: 600 13px/1 var(--font-text); letter-spacing: 0.12em; text-transform: uppercase; color: var(--amber); }
-  .hm-h2 { margin: 0; font: 700 clamp(34px, 4.6vw, 60px)/1.02 var(--font-display); letter-spacing: -0.035em; text-wrap: balance; }
-  .hm-h3 { margin: 0 0 10px; font: 700 clamp(24px, 2.4vw, 32px)/1.1 var(--font-display); letter-spacing: -0.025em; }
-  .hm-sub { margin: 18px 0 0; max-width: 560px; font-size: 18px; line-height: 1.55; color: var(--text-2); text-wrap: pretty; }
-  .hm-sub code { font-size: 0.88em; color: var(--text); }
-  .hm-fine { margin: 18px 0 0; font-size: 14px; color: var(--text-3); }
-  .hm-fine a { color: var(--text-2); text-underline-offset: 3px; }
-  .hm-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 18px; font-weight: 600; color: var(--amber); text-decoration: none; }
-  .hm-link .hm-arr { transition: transform var(--t-mid) var(--ease-out); }
-  .hm-link:hover .hm-arr { transform: translateX(4px); }
-  .hm-link:focus-visible, .hm-btn:focus-visible, .hm-brew button:focus-visible, .hm-cmd button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 8px; }
-  .hm-sec { padding: clamp(88px, 12vw, 160px) 0 0; }
-  .hm-head { margin-bottom: clamp(36px, 5vw, 56px); }
-  .hm-head-split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px 64px; align-items: end; }
-  .hm-head-split .hm-sub { margin: 0; }
-
-  /* ---- Hero ---- */
-  .hm-hero { padding-top: clamp(40px, 5.5vw, 80px); }
-  .hm-hero-copy { text-align: center; display: flex; flex-direction: column; align-items: center; }
-  .hm-eyebrow { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 24px; padding: 7px 14px 7px 12px; border: 1px solid rgba(244, 236, 228, 0.14); border-radius: 999px; background: rgba(20, 12, 27, 0.35); font-size: 14px; color: var(--text-2); }
-  .hm-breath { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 10px var(--amber); }
-  @media (prefers-reduced-motion: no-preference) {
-    .hm-breath { animation: hm-breathe 4s var(--ease-settle) infinite; }
-  }
-  @keyframes hm-breathe { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.8); } }
-  .hm-title { margin: 0; font: 800 clamp(40px, 7.8vw, 112px)/0.94 var(--font-display); letter-spacing: -0.042em; text-wrap: balance; }
-  .hm-title span { color: var(--amber); }
-  .hm-lede { margin: 24px 0 0; max-width: 680px; font-size: clamp(18px, 1.6vw, 21px); line-height: 1.5; color: var(--text-2); text-wrap: pretty; }
-  .hm-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 32px; }
-  .hm-btn { display: inline-flex; align-items: center; height: 52px; padding: 0 26px; border-radius: 12px; background: var(--amber); color: var(--amber-ink); font-weight: 650; font-size: 16px; text-decoration: none; box-shadow: 0 10px 40px -10px rgba(240, 162, 75, 0.6); transition: background var(--t-fast); }
-  .hm-btn:hover { background: #ffb866; }
-  .hm-brew, .hm-cmd { display: inline-flex; align-items: center; gap: 4px; height: 52px; padding: 0 4px 0 16px; border: 1px solid rgba(244, 236, 228, 0.14); border-radius: 12px; background: rgba(14, 8, 20, 0.55); max-width: 100%; }
-  .hm-brew code, .hm-cmd code { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .hm-brew button, .hm-cmd button { flex: none; height: 44px; min-width: 64px; margin-left: 8px; border: 0; border-radius: 9px; background: rgba(244, 236, 228, 0.08); color: var(--text); font: 600 13px var(--font-text); cursor: pointer; }
-  .hm-brew button:hover, .hm-cmd button:hover { background: rgba(244, 236, 228, 0.16); }
-
-  .hm-stage { width: min(1240px, calc(100% - 48px)); margin: 40px auto 0; perspective: 1800px; }
-  .hm-win-wrap { position: relative; margin: 0; }
-  .hm-win-wrap::before { content: ""; position: absolute; inset: 8% -6% -10%; z-index: -1; background: radial-gradient(50% 50% at 50% 55%, rgba(240, 162, 75, 0.22), transparent 70%); filter: blur(20px); }
-  .hm-win { border-radius: 14px; overflow: hidden; background: #131019; border: 1px solid rgba(244, 236, 228, 0.12); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 40px 120px -20px rgba(0, 0, 0, 0.7), 0 2px 0 rgba(255, 255, 255, 0.04) inset; transform-origin: 50% 100%; }
-  .hm-bar { position: relative; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; background: #1b1722; border-bottom: 1px solid rgba(244, 236, 228, 0.07); }
-  .hm-bar i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; }
-  .hm-bar i:nth-child(2) { background: #febc2e; }
-  .hm-bar i:nth-child(3) { background: #28c840; }
-  .hm-bar span { position: absolute; left: 50%; transform: translateX(-50%); font-size: 13px; color: var(--text-3); }
-  .hm-win-media { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; background: #131019; }
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .hm-win { animation: hm-settle linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
-    }
-  }
-  @keyframes hm-settle { from { transform: rotateX(16deg) scale(0.94); } to { transform: none; } }
-
-  .hm-cap { margin: 22px auto 0; max-width: 680px; text-align: center; font-size: 14px; color: var(--text-3); }
-
-  /* ---- Pains ---- */
-  .hm-pains .hm-head { text-align: left; }
-  .hm-pain { display: flex; flex-direction: column; justify-content: center; gap: 0; padding: clamp(28px, 5vw, 64px); border-radius: 22px; background: linear-gradient(160deg, rgba(42, 28, 54, 0.85), rgba(24, 15, 32, 0.92)); border: 1px solid var(--line); }
-  .hm-pain-n { font: 500 13px var(--font-mono); color: var(--text-3); letter-spacing: 0.04em; }
-  .hm-ev { align-self: flex-start; max-width: 100%; margin-top: 22px; padding: 8px 12px; border-radius: 8px; background: rgba(10, 6, 14, 0.7); border: 1px solid rgba(244, 236, 228, 0.08); font-size: 14px; color: #ff9f8a; overflow-wrap: anywhere; }
-  .hm-ev span { color: var(--text-3); }
-  .hm-pain-h { margin: 22px 0 0; max-width: 860px; font: 700 clamp(28px, 3.8vw, 50px)/1.04 var(--font-display); letter-spacing: -0.035em; text-wrap: balance; }
-  .hm-pain-p { margin: 16px 0 0; max-width: 640px; font-size: 18px; line-height: 1.55; color: var(--text-2); text-wrap: pretty; }
-  .hm-ans { margin: 26px 0 0; padding-top: 20px; max-width: 680px; border-top: 1px solid var(--line); font-size: 17px; line-height: 1.55; color: var(--text); }
-  .hm-ans b { display: block; margin-bottom: 4px; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--amber); }
-  .hm-pain-last { background: radial-gradient(80% 90% at 100% 100%, rgba(240, 162, 75, 0.14), transparent 60%), linear-gradient(160deg, rgba(48, 30, 60, 0.9), rgba(24, 15, 32, 0.95)); border-color: #4a3458; }
-  .hm-pain-last .hm-pain-h { color: var(--amber); }
-  .hm-pain-last .hm-link { margin-top: 10px; align-self: flex-start; }
-
-  /* ---- The app ---- */
-  .hm-bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  .hm-tile { margin: 0; display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: var(--night-2); border: 1px solid var(--line); }
-  .hm-tile-big { grid-column: 1 / -1; }
-  .hm-tile-media { background: #131019; border-bottom: 1px solid var(--line); overflow: hidden; }
-  .hm-tile:not(.hm-tile-big) .hm-tile-media video { transform: scale(1.7); transform-origin: var(--o, 0 0); }
-  .hm-tile-media video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
-  .hm-tile-big .hm-tile-media video { aspect-ratio: 16 / 8; }
-  .hm-tile figcaption { padding: 18px 20px 20px; font-size: 15px; line-height: 1.5; color: var(--text-2); }
-  .hm-tile figcaption b { display: block; margin-bottom: 2px; font: 700 19px/1.25 var(--font-display); letter-spacing: -0.015em; color: var(--text); }
-  .hm-tile-big figcaption { display: flex; gap: 6px 14px; align-items: baseline; flex-wrap: wrap; padding: 20px 24px 22px; }
-  .hm-tile-big figcaption b { font-size: 22px; margin: 0; }
-  .hm-cli { display: grid; grid-template-columns: 1fr 1.25fr; gap: 24px 56px; align-items: center; margin-top: 64px; }
-  .hm-cli-copy p { margin: 0; max-width: 420px; color: var(--text-2); font-size: 16px; }
-  .hm-term { margin: 0; padding: 22px 24px; border-radius: 16px; background: #0d0811; border: 1px solid var(--line); font-size: 14px; line-height: 1.9; overflow-x: auto; color: var(--text); }
-
-  /* ---- Family ---- */
-
-  /* ---- Numbers ---- */
-  .hm-nums { display: grid; grid-template-columns: 0.9fr 1.3fr; gap: 48px 72px; align-items: start; }
-  .hm-nums-copy .hm-cmd { margin-top: 28px; }
-  .hm-figs { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; border-radius: 20px; overflow: hidden; background: var(--line); border: 1px solid var(--line); }
-  .hm-fig { padding: 26px 26px 24px; background: #170e1f; display: flex; flex-direction: column; }
-  .hm-fig dt { font-size: 14px; color: var(--text-2); }
-  .hm-fig dd { margin: 0; }
-  .hm-big { margin-top: 10px !important; font: 700 clamp(44px, 5vw, 64px)/1 var(--font-display); letter-spacing: -0.04em; color: var(--text); font-variant-numeric: tabular-nums; }
-  .hm-big small { font-size: 0.42em; letter-spacing: 0; color: var(--text-2); margin-left: 4px; }
-  .hm-le { color: var(--amber); margin-right: 4px; font-weight: 500; }
-  .hm-src { margin-top: auto !important; padding-top: 14px; font-size: 13px; line-height: 1.5; color: var(--text-3); }
-  .hm-src code { font-size: 12px; color: var(--text-2); }
-  .hm-fig-todo { grid-column: 1 / -1; }
-  .hm-todo { font: 600 clamp(26px, 3vw, 34px)/1.1 var(--font-mono) !important; letter-spacing: 0 !important; color: var(--amber) !important; }
-
-  /* ---- Values ---- */
-  .hm-oss-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 64px; margin-top: 36px; align-items: start; }
-  .hm-oss-say p { margin: 0 0 18px; font-size: 17px; line-height: 1.65; color: var(--text-2); text-wrap: pretty; }
-  .hm-oss-say b { color: var(--text); }
-  .hm-oss-say code { font-size: 0.88em; padding: 1px 6px; border-radius: 6px; background: rgba(244, 236, 228, 0.07); color: var(--text); }
-  .hm-oss-cmd { margin-top: 8px; height: auto; min-height: 52px; padding-top: 4px; padding-bottom: 4px; }
-  .hm-oss-cmd code { white-space: normal; overflow-wrap: anywhere; line-height: 1.5; }
-  .hm-oss-repos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .hm-oss-repos a { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 16px 18px; border-radius: 16px; border: 1px solid var(--line); background: #1a1023; color: var(--text); text-decoration: none; transition: border-color var(--t-fast), transform var(--t-mid) var(--ease-out); }
-  .hm-oss-repos a:hover { border-color: rgba(240, 162, 75, 0.5); transform: translateY(-2px); }
-  .hm-oss-repos a:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
-  .hm-oss-name { font: 600 14.5px var(--font-mono); }
-  .hm-oss-what { font-size: 14.5px; line-height: 1.45; color: var(--text-2); }
-  .hm-oss-lic { margin-top: auto; padding-top: 6px; font: 500 12px var(--font-mono); color: var(--amber); }
-  @media (max-width: 900px) { .hm-oss-grid { grid-template-columns: minmax(0, 1fr); } }
-  a.hm-eyebrow { text-decoration: none; transition: border-color var(--t-fast); }
-  a.hm-eyebrow:hover { border-color: rgba(240, 162, 75, 0.5); color: var(--text); }
-  .hm-values-in { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px 72px; align-items: center; padding: clamp(36px, 6vw, 72px); border-radius: 28px; background: radial-gradient(70% 120% at 0% 0%, rgba(240, 162, 75, 0.12), transparent 60%), #1a1023; border: 1px solid var(--line); }
-  .hm-vals { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px; }
-  .hm-vals li { display: flex; flex-direction: column; gap: 6px; padding-top: 16px; border-top: 1px solid var(--line); }
-  .hm-vals b { font: 700 20px/1.2 var(--font-display); letter-spacing: -0.015em; }
-  .hm-vals span { font-size: 15px; line-height: 1.5; color: var(--text-2); }
-
-  /* ---- Closing ---- */
-  .hm-close { position: relative; margin-top: clamp(96px, 12vw, 160px); padding: 0 0 clamp(96px, 12vw, 150px); text-align: center; overflow: hidden; }
-  .hm-close::before { content: ""; position: absolute; left: 50%; top: 40px; width: min(900px, 140%); aspect-ratio: 1; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(240, 162, 75, 0.16), transparent); z-index: -1; }
-  .hm-moonrise { display: flex; justify-content: center; height: 170px; align-items: flex-end; }
-  .hm-moon { filter: drop-shadow(0 0 40px rgba(240, 162, 75, 0.45)); }
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .hm-moon { animation: hm-rise linear both; animation-timeline: view(); animation-range: entry 10% cover 50%; }
-    }
-  }
-  @keyframes hm-rise { from { transform: translateY(70px); opacity: 0.2; } to { transform: none; opacity: 1; } }
-  .hm-close-in { display: flex; flex-direction: column; align-items: center; }
-  .hm-close-h { margin: 36px 0 0; font: 800 clamp(48px, 8vw, 104px)/0.95 var(--font-display); letter-spacing: -0.042em; text-wrap: balance; }
-  .hm-cta-c { margin-top: 36px; }
-
-  /* ---- Narrower ---- */
-  @media (max-width: 1100px) {
-  }
-  @media (max-width: 900px) {
-    .hm-head-split, .hm-cli, .hm-nums, .hm-values-in { grid-template-columns: 1fr; }
-    .hm-bento { grid-template-columns: 1fr 1fr; }
-  }
-  @media (max-width: 700px) {
-    .hm-wrap, .hm-stage { width: calc(100% - 32px); }
-    .hm-win-wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-    .hm-win { flex: 1 1 100%; }
-    .hm-bar { height: 26px; padding: 0 10px; gap: 6px; }
-    .hm-bar i { width: 9px; height: 9px; }
-    .hm-bar span { font-size: 11px; }
-    .hm-cap { flex: 1 1 100%; margin-top: 10px; }
-    .hm-brew { width: 100%; }
-    .hm-btn { width: 100%; justify-content: center; }
-    .hm-cta { width: 100%; }
-    .hm-bento { grid-template-columns: 1fr; }
-    .hm-tile-big .hm-tile-media video { aspect-ratio: 16 / 10; }
-    .hm-figs { grid-template-columns: 1fr; }
-    .hm-vals { grid-template-columns: 1fr; }
-    .hm-pain { padding: 24px 22px; }
-    .hm-pain-n { display: none; }
-    .hm-ev { margin-top: 0 !important; }
-    .hm-pain-p { font-size: 16px; }
-    .hm-ans { font-size: 15px; margin-top: 18px; padding-top: 14px; }
-    .hm-pain-h { margin-top: 16px; }
-    .hm-ev { font-size: 12px; margin-top: 14px; }
-    .hm-sub { font-size: 17px; }
-    .hm-title { font-size: 10.3vw; }
-    .hm-brew { padding-left: 12px; }
-    .hm-brew code { font-size: 12px; }
-    .hm-brew .hm-dim { display: none; }
-    .hm-brew button { min-width: 56px; }
-    .hm-tile:not(.hm-tile-big) .hm-tile-media video { transform: none; }
-    .hm-vc :global(.vc-dot) { min-height: 44px; }
-  }
-  .hm-beast { position: relative; }
-  .hm-beast-in { display: flex; flex-direction: column; gap: 22px; padding: 24px 0; }
-  .hm-beast-k { margin: 0; font: 600 13px var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--amber); }
-  .hm-beast-h { margin: 0; font: 800 clamp(40px, 6.4vw, 84px)/0.98 var(--font-display); letter-spacing: -0.035em; max-width: 16ch; text-wrap: balance; color: #f4ece4; }
-  .hm-beast-p { margin: 0; font-size: clamp(18px, 2vw, 21px); line-height: 1.6; color: #d6c8df; max-width: 44rem; }
-  .hm-beast-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 14px; }
-  .hm-beast-list li { padding: 18px 20px; border-radius: 16px; background: rgba(30, 19, 40, 0.72); border: 1px solid #34233f; color: #c9bad3; font-size: 15.5px; line-height: 1.5; }
-  .hm-beast-list b { display: block; margin-bottom: 4px; color: #f4ece4; font: 700 19px var(--font-display); letter-spacing: -0.01em; }
+  @media (max-width: 560px) { .days { grid-template-columns: minmax(0, 1fr); gap: 10px; } .days div { display: grid; grid-template-columns: 6.4em 1fr; align-items: baseline; } .days p { margin: 0; font-size: 16px; } }
 </style>
+
+<script>
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+  // The wake, as it was recorded on 25 December 2026: milliseconds after the visit, and the part of the 2420 by 1292
+  // picture that changed then [left, top, right, bottom]. The sleeping picture lies over the waking one and is cut away.
+  const END = 594;
+  const WOKE: [number, number[]][] = [[255, [900, 500, 1440, 780]], [295, [540, 725, 900, 872]], [517, [60, 725, 552, 872]], [517, [0, 170, 2420, 320]]];
+  const stage = document.querySelector<HTMLElement>("[data-stage]")!;
+  const asleep = document.querySelector<HTMLImageElement>("[data-asleep]")!;
+  const clock = document.querySelector<HTMLElement>("[data-clock]")!;
+  const rect = ([l, t, r, b]: number[]) => `M${l} ${t}H${r}V${b}H${l}Z`;
+  let run = 0;
+  function wake() {
+    if (still.matches) return;
+    cancelAnimationFrame(run);
+    const w = asleep.parentElement!.clientWidth / 2420;
+    const cut = (t: number) => {
+      const holes = WOKE.filter(([at]) => at <= t).map(([, box]) => rect(box.map((n) => n * w)));
+      asleep.style.clipPath = `path(evenodd, "${rect([0, 0, 2420 * w, 1512 * w])}${holes.join("")}")`;
+    };
+    asleep.hidden = false;
+    cut(0);
+    stage.classList.add("waiting");
+    clock.textContent = "Waking up…";
+    let from = 0;
+    const step = (now: number) => {
+      from ||= now;
+      const t = (now - from) / 4;
+      cut(t);
+      if (t < END) { run = requestAnimationFrame(step); return; }
+      asleep.hidden = true;
+      stage.classList.remove("waiting");
+      clock.textContent = "Under a second";
+    };
+    run = requestAnimationFrame(step);
+  }
+  document.querySelector("[data-wake]")!.addEventListener("click", () => {
+    stage.scrollIntoView({ block: "nearest" });
+    wake();
+  });
+  if (document.visibilityState === "visible") asleep.decode().then(() => setTimeout(wake, 900), () => {});
+
+  // The week draws itself once, when it is reached.
+  const week = document.querySelector<HTMLElement>("[data-week]")!;
+  if (!still.matches) {
+    week.classList.add("ready");
+    const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { week.classList.add("seen"); seen.disconnect(); } }, { threshold: 0.6 });
+    seen.observe(week);
+  }
+
+  // The film plays while it is in view, until somebody pauses it.
+  const film = document.querySelector<HTMLVideoElement>("[data-film]")!;
+  const play = document.querySelector<HTMLButtonElement>("[data-play]")!;
+  let held = still.matches;
+  const say = () => { play.textContent = film.paused ? "Play the film" : "Pause the film"; };
+  film.addEventListener("play", say);
+  film.addEventListener("pause", say);
+  play.addEventListener("click", () => { held = !film.paused; if (held) film.pause(); else film.play(); });
+  new IntersectionObserver(([e]) => { if (!e.isIntersecting) film.pause(); else if (!held) film.play().catch(() => {}); }, { threshold: 0.35 }).observe(film);
+</script>

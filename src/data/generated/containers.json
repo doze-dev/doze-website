@@ -1,0 +1,175 @@
+{
+  "source": "doze-dev/doze-containers docs/port/containers/COMPATIBILITY.md",
+  "all": {
+    "area": "All",
+    "operations": 107,
+    "built": 63,
+    "asDocker": 30,
+    "refused": 14
+  },
+  "areas": [
+    {
+      "area": "System",
+      "operations": 7,
+      "built": 7,
+      "asDocker": 0,
+      "refused": 0
+    },
+    {
+      "area": "Containers",
+      "operations": 25,
+      "built": 24,
+      "asDocker": 0,
+      "refused": 1
+    },
+    {
+      "area": "Exec",
+      "operations": 4,
+      "built": 4,
+      "asDocker": 0,
+      "refused": 0
+    },
+    {
+      "area": "Images and builds",
+      "operations": 15,
+      "built": 14,
+      "asDocker": 0,
+      "refused": 1
+    },
+    {
+      "area": "Registries (distribution)",
+      "operations": 1,
+      "built": 1,
+      "asDocker": 0,
+      "refused": 0
+    },
+    {
+      "area": "Networks",
+      "operations": 7,
+      "built": 7,
+      "asDocker": 0,
+      "refused": 0
+    },
+    {
+      "area": "Volumes",
+      "operations": 6,
+      "built": 5,
+      "asDocker": 1,
+      "refused": 0
+    },
+    {
+      "area": "BuildKit session",
+      "operations": 1,
+      "built": 1,
+      "asDocker": 0,
+      "refused": 0
+    },
+    {
+      "area": "Swarm",
+      "operations": 7,
+      "built": 0,
+      "asDocker": 5,
+      "refused": 2
+    },
+    {
+      "area": "Nodes",
+      "operations": 4,
+      "built": 0,
+      "asDocker": 4,
+      "refused": 0
+    },
+    {
+      "area": "Services",
+      "operations": 6,
+      "built": 0,
+      "asDocker": 6,
+      "refused": 0
+    },
+    {
+      "area": "Tasks",
+      "operations": 3,
+      "built": 0,
+      "asDocker": 3,
+      "refused": 0
+    },
+    {
+      "area": "Secrets",
+      "operations": 5,
+      "built": 0,
+      "asDocker": 5,
+      "refused": 0
+    },
+    {
+      "area": "Configs",
+      "operations": 5,
+      "built": 0,
+      "asDocker": 5,
+      "refused": 0
+    },
+    {
+      "area": "Plugins",
+      "operations": 11,
+      "built": 0,
+      "asDocker": 1,
+      "refused": 10
+    }
+  ],
+  "refused": [
+    {
+      "call": "GET /containers/{id}/attach/ws",
+      "says": "doze does not attach over a WebSocket: attach with `POST /containers/{id}/attach`, as `docker attach` does"
+    },
+    {
+      "call": "GET /images/search",
+      "says": "doze does not search for images: `docker search` asks Docker Hub's index, which is not part of a registry; search on the registry's own site, then `docker pull` the name"
+    },
+    {
+      "call": "POST /swarm/init",
+      "says": "doze does not do swarm mode: it runs containers on this one machine, and `docker compose` runs several together"
+    },
+    {
+      "call": "POST /swarm/join",
+      "says": "doze does not do swarm mode: it runs containers on this one machine, and `docker compose` runs several together"
+    },
+    {
+      "call": "GET /plugins/privileges",
+      "says": "doze does not do Docker plugins: its volumes, networks and logs are its own, with nothing to plug in"
+    },
+    {
+      "call": "POST /plugins/pull",
+      "says": "doze does not do Docker plugins: its volumes, networks and logs are its own, with nothing to plug in"
+    },
+    {
+      "call": "GET /plugins/{name}/json",
+      "says": "doze does not do Docker plugins: its volumes, networks and logs are its own, with nothing to plug in"
+    },
+    {
+      "call": "DELETE /plugins/{name}",
+      "says": "doze does not do Docker plugins: its volumes, networks and logs are its own, with nothing to plug in"
+    },
+    {
+      "call": "POST /plugins/{name}/enable",
+      "says": "doze does not do Docker plugins: its volumes, networks and logs are its own, with nothing to plug in"
+    },
+    {
+      "call": "POST /plugins/{name}/disable",
+      "says": "doze does not do Docker plugins: its volumes, networks and logs are its own, with nothing to plug in"
+    },
+    {
+      "call": "POST /plugins/{name}/upgrade",
+      "says": "doze does not do Docker plugins: its volumes, networks and logs are its own, with nothing to plug in"
+    },
+    {
+      "call": "POST /plugins/create",
+      "says": "doze does not do Docker plugins: its volumes, networks and logs are its own, with nothing to plug in"
+    },
+    {
+      "call": "POST /plugins/{name}/push",
+      "says": "doze does not do Docker plugins: its volumes, networks and logs are its own, with nothing to plug in"
+    },
+    {
+      "call": "POST /plugins/{name}/set",
+      "says": "doze does not do Docker plugins: its volumes, networks and logs are its own, with nothing to plug in"
+    }
+  ]
+}

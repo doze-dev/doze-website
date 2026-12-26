@@ -1,0 +1,18 @@
+---
+import Top from "../../../components/Top.astro";
+import aws from "../../../data/generated/aws.json";
+import Page from "../../../layouts/Page.astro";
+import { md } from "../../../lib/md";
+---
+<Page title="AWS coverage" ground="blue" description="Which operations of each AWS API doze-cloud answers, and how many recorded answers match real AWS exactly.">
+  <Top ground="blue" title="What it answers, service by service." lead="How much of each AWS API is built, and how many of our recorded checks give exactly the answer the real AWS gave." />
+  <section class="on-white">
+    <div class="w">
+      <div class="scroll"><table>
+        <thead><tr><th>Service</th><th class="n">Operations built</th><th class="n">Checked against AWS</th><th class="n">Match exactly</th></tr></thead>
+        <tbody>{aws.apis.map((a) => <tr><td><a href={`/cloud/aws/${a.slug}/`}>{a.api}</a></td><td class="n">{a.built} of {a.total}</td><td class="n">{a.checks ?? "not yet"}</td><td class="n">{a.matches ?? ""}</td></tr>)}</tbody>
+      </table></div>
+    </div>
+  </section>
+  <section class="on-paper"><div class="w stack"><h2>True of all of them</h2><div class="md" set:html={md(aws.everywhere)} /></div></section>
+</Page>

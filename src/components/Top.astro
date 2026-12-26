@@ -1,0 +1,14 @@
+---
+// An inner page's opening: its headline, a paragraph, and what the page puts beside or under it.
+interface Props { ground?: string; title: string; lead: string; class?: string }
+const { ground = "paper", title, lead, class: more } = Astro.props;
+---
+<section class:list={["lede-top", `on-${ground}`, more]}>
+  <div class="w stack">
+    <div class="open">
+      <h1 set:html={title} />
+      <div class="text"><p class="lead" set:html={lead} /><slot name="do" /></div>
+    </div>
+    <slot />
+  </div>
+</section>

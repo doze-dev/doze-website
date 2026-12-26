@@ -1,5 +1,5 @@
 // gallery.html: every mark and icon, large and small, on light and dark.
-const marks = ["doze", "doze-kafka", "doze-aws"];
+const marks = ["doze", "doze-cloud", "doze-broker", "doze-containers"];
 const inline = async (n: string) =>
   `data:image/svg+xml;base64,${Buffer.from(await Bun.file(`../public/brand/${n}.svg`).text()).toString("base64")}`;
 let html = `<!doctype html><meta charset="utf-8"><title>doze logos</title><style>
