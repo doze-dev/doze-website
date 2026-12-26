@@ -21,7 +21,7 @@ const clouds = [
 const elsewhere = [
   ["You need Kubernetes on your laptop", "Docker Desktop, OrbStack, Rancher Desktop, Colima and Kiri all have it. doze doesn’t."],
   ["You’re on Windows, an Intel Mac or an older macOS", "doze is for Linux, and Macs with Apple silicon. Its containers need macOS 26. Docker Desktop and Kiri run on more."],
-  ["You use an AWS service we don’t have", "We have 25, and we list every operation. The other three cover more."],
+  ["You use an AWS service we don’t have", "We have 21, and we list every operation. The other three cover more."],
   ["You’re testing a Kafka cluster", "How brokers fail over and copy data to each other is Kafka’s own business. Use the real one."],
   ["You need something with years behind it", "doze is new. These tools have been through things we haven’t met yet."],
   ["You only need one container, now and then", "Whatever you already have is fine."],
@@ -83,7 +83,7 @@ const elsewhere = [
 
   <section class="on-blue">
     <div class="w stack">
-      <div class="open"><h2>If you need AWS</h2><p>Three tools with more services than ours. <a href="/cloud/">doze-cloud</a> has 25, and one habit we’re proud of: we record what the real AWS answers, check ours against it, and <a href="/cloud/aws/">publish the score for each service</a>.</p></div>
+      <div class="open"><h2>If you need AWS</h2><p>Three tools with more services than ours. <a href="/cloud/">doze-cloud</a> has 21, and one habit we’re proud of: we record what the real AWS answers, check ours against it, and <a href="/cloud/aws/">publish the score for each service</a>.</p></div>
       <div class="three">{clouds.map((t) => <div class="item"><h3><a href={t.href}>{t.name}</a></h3><p>{t.good}</p><p class="pick"><b>Pick it when</b> {t.pick}</p></div>)}</div>
       <p class="small">No bars here: we haven’t measured these side by side yet. When we have, they’ll be on this page, whoever wins.</p>
     </div>
