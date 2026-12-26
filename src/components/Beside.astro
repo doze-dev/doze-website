@@ -1,0 +1,31 @@
+---
+// Two tools side by side. Every measure is a pair of bars on its own scale from zero, with its values written out. Shorter is better
+// in all of them, and a measure the other tool wins looks no different.
+import type { Pair } from "../data/beside";
+interface Props { pairs: Pair[]; us: string; them: string }
+const { pairs, us, them } = Astro.props;
+const wide = (n: number, p: Pair) => `width:max(4px, ${((n / Math.max(p.ours, p.theirs)) * 100).toFixed(2)}%)`;
+---
+<div class="beside">
+  <p class="key">Shorter is better.</p>
+  <div class="pairs">
+    {pairs.map((p) => (
+      <div class="pair">
+        <h3>{p.what}</h3>
+        <dl>
+          <div><dt>{us}</dt><dd>{p.oursSaid}</dd><i class="ours" style={wide(p.ours, p)} aria-hidden="true" /></div>
+          <div><dt>{them}</dt><dd>{p.theirsSaid}</dd><i style={wide(p.theirs, p)} aria-hidden="true" /></div>
+        </dl>
+      </div>
+    ))}
+  </div>
+</div>
+<style>
+  .beside { display: grid; gap: 30px; }
+  .key { color: var(--quiet-dark); font-size: 17px; }
+  .pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 44px 56px; }
+  .pair { display: grid; gap: 16px; align-content: space-between; } dl { display: grid; gap: 14px; }
+  dl div { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; font-size: 17px; }
+  dt { color: var(--quiet-dark); } dd { font-weight: 700; }
+  i { grid-column: 1 / -1; height: 16px; border-radius: 0 4px 4px 0; background: #9b8793; } i.ours { background: var(--amber); }
+</style>
