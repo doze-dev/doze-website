@@ -62,7 +62,32 @@ Mailpit wants no user, no password and no TLS.
 
 ## As a container
 
-`doze add mailpit` writes a container instead. It has one catch: a container has one port here. With 1025 it takes mail and you can't see the page; with 8025 you see the page and it takes no mail. So use the service above, unless you only want the mail gone.
+If the rest of your project runs in containers, this may fit better. `doze add mailpit` writes it for you:
+
+```hcl
+container "mailpit" {
+  image = "axllent/mailpit:v1.35"
+  port  = 1025
+  ready = tcp()
+  url   = "smtp://$HOST:$PORT"
+
+  port "web" {
+    port = 8025
+  }
+
+  env = {
+    MP_DATABASE = "/data/mailpit.db"
+  }
+
+  volume "data" {
+    path = "/data"
+  }
+}
+```
+
+Mail comes in at 1025, and the page is the second port, `web`. Open it at `http://mailpit.shop.doze`, or with `doze open --console mailpit`. This one keeps its mail on the volume.
+
+In your app, write `container.mailpit.host` and `container.mailpit.port` where the example above says `service`.
 
 ## If you send with AWS SES
 
@@ -75,12 +100,7 @@ app "api" {
   run  = "npm run dev"
   port = 3000
 
-  env = {
-    AWS_ENDPOINT_URL      = module.cloud.url
-    AWS_REGION            = "us-east-1"
-    AWS_ACCESS_KEY_ID     = "local"
-    AWS_SECRET_ACCESS_KEY = "local"
-  }
+  env = env_of(module.cloud)
 }
 ```
 

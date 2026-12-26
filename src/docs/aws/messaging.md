@@ -193,7 +193,7 @@ us-east-1/default/nightly-stock/fire
 
 `default` is the schedule's group. The schedule keeps its next time. The console has a button for it, on the schedule's page.
 
-> A schedule only fires while doze-cloud runs, and in a project it [goes to sleep](/docs/aws/in-a-project/#sleeping) when nobody calls it. What was missed isn't made up for.
+> A schedule only fires while doze-cloud runs, and in a project it [goes to sleep](/docs/aws/in-a-project/#sleeping) when nobody calls it. What a repeating schedule missed isn't made up for. One for a single moment, with `at(…)`, fires when doze-cloud is back.
 
 ## Kinesis
 

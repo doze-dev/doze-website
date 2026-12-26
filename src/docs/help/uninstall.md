@@ -5,7 +5,7 @@ lead: How to take doze off your computer completely. There's no single command f
 
 The order matters: doze has to be there to undo what it set up.
 
-> Step 3 deletes the data of your containers, and step 6 the rest. If you want to keep a database, [copy it out](/docs/idea/data/#copy-it-out-and-back-in) first.
+> Step 3 deletes the data of your containers, and step 6 the rest. Backups go with it. If you want to keep a database, run `doze backup --to` with a folder outside `~/.doze` first, or [copy it out](/docs/idea/data/#copy-it-out-and-back-in).
 
 ## The steps
 
@@ -60,7 +60,7 @@ If there's still a link to it, remove that too: `sudo rm /usr/local/bin/doze`. F
 
 ### 6. Delete doze's folder
 
-It has the data of apps and modules, logs and settings:
+It has the data of apps and modules, your backups, logs and settings:
 
 ```sh
 rm -rf ~/.doze
@@ -111,7 +111,7 @@ What each file was for is in [Files and ports](/docs/reference/files-and-ports/)
 
 | To | Do |
 |---|---|
-| Stop using names, and keep doze | `doze dns-setup --uninstall`, and `defaults { names = false }` in each project |
+| Stop using names, and keep doze | `doze dns-setup --uninstall`. Projects are then at `127.0.0.1` and their ports |
 | Remove one of your own domains | `doze trust --remove` in its project, then take it out of `doze.hcl` |
 | Remove only the container engine | `doze containers uninstall` |
 | Forget one project | In the app, Remove from doze… on its card. Every file stays |

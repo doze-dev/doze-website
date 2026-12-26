@@ -79,9 +79,7 @@ app "web" {
 
 `run` is what you'd type yourself. `container.db.url` is the address of the block above, and using it also tells doze that `web` needs `db`.
 
-> **If you skipped the names** when you installed doze, add this as well, and use `http://localhost:3000` wherever this page says `http://web.visits.doze`.
->
-> `defaults { names = false }`
+> **If you skipped the names** when you installed doze, use `http://localhost:3000` wherever this page says `http://web.visits.doze`. Nothing else is different.
 
 Check the file. This starts nothing:
 

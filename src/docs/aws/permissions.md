@@ -53,7 +53,17 @@ upload failed: ./note.txt to s3://receipts/note.txt An error occurred
 (AccessDenied) when calling the PutObject operation: User: arn:aws:…
 ```
 
-The mode is chosen when doze-cloud starts. In a doze project it's always `soft` today; the block can't change it. To run with `enforce`, [start doze-cloud by hand](/docs/aws/alone/).
+In a project, the mode goes in the block:
+
+```hcl
+module aws "aws" {
+  iam = "enforce"
+
+  bucket "receipts" {}
+}
+```
+
+By hand it's the option `--iam`, as above.
 
 ## Check your own program
 
@@ -174,7 +184,7 @@ This is a policy that lets one topic into one queue:
 }
 ```
 
-The CDK and SAM write such policies for you. Plain CloudFormation, Terraform and the block in `doze.hcl` don't.
+The CDK and SAM write such policies for you, and so does the block in `doze.hcl` for what it connects: a topic to its queue, a queue to its function. Plain CloudFormation and Terraform don't. What you test in `doze.hcl` with `enforce` therefore still needs its policies on AWS.
 
 ## Are the keys themselves checked?
 

@@ -24,6 +24,8 @@ doze keeps nearly everything in one folder, `~/.doze`. A one-time set-up, which 
 | `projects/<folder>-<hash>/clusters/<name>/` | A block's own data, what `$DATA` points to |
 | `projects/<folder>-<hash>/logs/<name>/` | Its output, the last runs |
 | `projects/<folder>-<hash>/run/` | Sockets, `doze.log` (what doze itself did for this project) and `journal.jsonl` (what woke and slept, and why) |
+| `backups/<stack>/` | What `doze backup` wrote, and what a restore replaced. Kept until you delete them |
+| `restores/` | A note while a restore is under way, so that it can be undone if it's cut short |
 | `shared/` | The same, for [shared](/docs/idea/sharing/) containers |
 | `modules/`, `downloads/`, `registry/` | Modules, what a `download` fetched, and the signed list of modules |
 | `ca/` | doze's certificate authority. Its key never leaves your computer |
@@ -78,11 +80,11 @@ The container engine is a system service, `doze-containers`. Its log is in `jour
 | 80 and 443 | doze's front door: it takes `http://` and `https://` for every name to the right place | while the app is open or a project is up |
 | 5323 | doze, answering for `.doze` names. Only on your computer | the same |
 | the `port` of an app or service | doze, at the block's name, and on `127.0.0.1` if nothing else has that port there | while the project is up |
-| the `port` of a container | doze, at the container's name. On `127.0.0.1` only with a `host_port` | while the project is up |
+| the `port` of a container, and of each [`port` block](/docs/reference/doze-hcl/#more-ports) in it | doze, at the container's name. On `127.0.0.1` only with a `host_port` | while the project is up |
 | 9092 | a `kafka` module, unless you give another `port` | while the project is up |
 | 4566 | an `aws` module, unless you give another | while the project is up |
 
-With names, two projects can use the same port, because each name has its own address. Where names have no addresses of their own, on a computer that hasn't had the set-up or with `names = false`, every block is on `127.0.0.1` at its port instead, and there two can't have the same one.
+With names, two projects can use the same port, because each name has its own address. Where names have no addresses of their own, on a computer that hasn't had the set-up or with `names = false`, every block is on `127.0.0.1` at its port instead, and there only one can have it. [Names and addresses](/docs/idea/names/#before-its-done) says what doze does about that.
 
 A program behind doze listens too, on a free port of `127.0.0.1` that doze picks. That's the `$PORT` your app gets.
 

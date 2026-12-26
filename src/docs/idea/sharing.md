@@ -128,6 +128,14 @@ Those that would cut a project off, or delete something, say which projects are 
 
 After a reset, every project's tasks that filled it run again. Until the programs that used the old data have stopped, new connections wait a little, so that nothing carries on with half of the old world.
 
+## Copy what you share
+
+`doze backup db` works for a shared container too. The server sleeps while it's copied, for everybody, and doze names the projects whose connections end for that time.
+
+`doze restore` replaces all of its data, so also the databases of the other projects. It names those projects before it asks. A script has to say `doze restore -y --shared`. Afterwards every project's tasks run again.
+
+To put back only your own database, use [a dump](/docs/guides/databases/#as-a-dump).
+
 ## See who uses it
 
 `doze status` says *shared as postgres-18* beside the block, and how many connections it has from all projects. `doze why db` says who is holding it awake. In the app it has a page of its own under Containers.
@@ -143,7 +151,7 @@ now is kept, in the shared container postgres-18.
 Go on? [y/N]
 ```
 
-Nothing is copied and nothing is deleted. To take the data with you, [copy it out and in](/docs/idea/data/#copy-it-out-and-back-in). The same happens the other way round, when you start to share.
+Nothing is copied and nothing is deleted. To take the data with you, run `doze backup db` before you change the file, and `doze restore db` after the next `doze up`. That brings everything in the server, the other projects' databases too. For your own alone, use [a dump](/docs/guides/databases/#as-a-dump). The same happens the other way round, when you start to share.
 
 ## When not to share
 

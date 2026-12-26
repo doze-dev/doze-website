@@ -172,7 +172,7 @@ If everything is fine there:
 - **A VPN or a security program** answers all lookups itself. Look for a setting that leaves `.doze` alone.
 - **Your browser searches for it instead.** Type `http://` in front the first time.
 - **You're in a container.** A container finds other blocks through what `doze.hcl` gives it, such as `container.db.url`.
-- **You don't want names.** `defaults { names = false }` puts everything on `127.0.0.1`.
+- **The names were never set up here.** `doze status` says so under its list, and shows the addresses to use instead, on `127.0.0.1`.
 
 ### The name opens the wrong thing, or an error page of doze's
 

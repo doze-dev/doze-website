@@ -58,7 +58,9 @@ A task's ports are published on `127.0.0.1`. In the network mode `bridge`, that'
 - **Secrets** from Secrets Manager and Parameter Store, read when the task starts. If one can't be read, the task doesn't start, and says which.
 - **Your settings** for command, environment, user, memory, processor, health check, order of start and time to stop.
 
-Not there: volumes and mount points, which are ignored; environment files, which stop the task from starting; FireLens; the address where a task reads about itself; and `execute-command`, which is refused with the `docker exec` line to use in its place.
+- **Volumes**, with `volumes`, `mountPoints` and `volumesFrom`. A plain one belongs to the task and goes with it. One with `"scope": "shared"`, and an EFS file system, is an ordinary volume here that stays for the next task. A path of the host is that path.
+
+Not there: environment files, which stop the task from starting; FireLens; the address where a task reads about itself; and `execute-command`, which is refused with the `docker exec` line to use in its place.
 
 ### Logs
 
@@ -119,7 +121,7 @@ Take the address from `repositoryUri`, since it depends on where doze-cloud runs
 | Where | The address |
 |---|---|
 | By hand | `localhost:4566/000000000000/<region>/<repository>`, over http |
-| In a doze project | A name of its own, over https: `000000000000.dkr.ecr.<region>.<module's name>/<repository>` |
+| In a doze project | A name of its own, over http too: `000000000000.dkr.ecr.<region>.aws.market.doze:4566/<repository>` |
 
 A login lasts 12 hours. As on AWS, a repository must exist before you push to it, a tag you made immutable can't be moved, and lifecycle policies remove old images. Those are applied right after a push, too, so you can see what a policy does.
 
@@ -137,6 +139,8 @@ On a Mac, Docker and most others run in a Linux machine of their own. It's that 
 | Podman | `host.containers.internal` | `podman push --tls-verify=false` |
 
 Then push to `host.docker.internal:4566/000000000000/us-east-1/shop/web:dev`. A tool that pushes by itself and not through an engine, such as `crane`, has no such trouble.
+
+In a project, the address has a name already. The engine then only has to be allowed plain http with it, for doze's own with [`doze containers settings insecure`](/docs/reference/settings/#insecure). It's simpler not to push at all:
 
 ### You may not need to push
 

@@ -43,12 +43,15 @@ Write the block's kind, its name and what you want: `container.db.url`. Reading 
 | `data`: its folder | | not when shared | yes | | |
 | `env`: a map of the variables clients expect | empty | | | yes | |
 | `env_var`: the name of that variable | empty | | | yes | |
+| `ports`: its [further ports](/docs/reference/doze-hcl/#more-ports) | | yes | | | |
 | `engine`: what runs it | yes | | | yes | |
 | `socket`: when it listens on one | yes | | | yes | |
 
+`ports` has an entry for each `port` block of a container, by its name. Each has `name`, `address`, `host`, `port` and `url`, as in `container.rabbitmq.ports.web.url`.
+
 A module adds some of its own; its [registry page](/registry/) lists them.
 
-An app, container or service without a `port` has no `address` and no `url`. One whose port is `udp` has no `url` unless it writes one. With `names = false` in the file, `host` is `127.0.0.1` everywhere.
+An app, container or service without a `port` has no `address` and no `url`. One whose port is `udp` has no `url` unless it writes one. Without names, `host` is `127.0.0.1` everywhere: with `names = false`, and on a computer that [isn't set up for them](/docs/idea/names/#before-its-done).
 
 A container sees a different `localhost` from your computer's, so doze changes `127.0.0.1` to `host.docker.internal` in what a container reads from another block. On Linux a container [can't reach other blocks](/docs/help/limits/#linux) yet.
 

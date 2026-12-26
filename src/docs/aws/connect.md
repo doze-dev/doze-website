@@ -21,8 +21,10 @@ In production the variable isn't there, and the same lines talk to AWS.
 
 | Where you are | The address | The variables |
 |---|---|---|
-| In a doze project | `module.aws.url`, such as `http://aws.market.doze:4566` | [In the program's `env`](/docs/aws/in-a-project/#the-four-variables). In a terminal, `eval "$(doze env aws)"`. |
+| In a doze project | `module.aws.url`, such as `http://aws.market.doze:4566` | [In the program's `env`](/docs/aws/in-a-project/#the-variables). In a terminal, `eval "$(doze env aws)"`. |
 | By hand | `http://127.0.0.1:4566` | `eval "$(doze-aws env)"` |
+
+Commands in these pages that need an address show `http://127.0.0.1:4566`. In a project, use the project's in its place, such as `http://aws.market.doze:4566`. What doze-cloud gives you, such as a queue's URL or a link to a file, starts with the address you called it at, so it works where you are.
 
 The region matters: each has its own queues and tables, so use the same one everywhere. The keys don't, `test` and `test` are fine, but there have to be some.
 
@@ -35,11 +37,13 @@ The console shows these lines too, with your address already filled in, under **
 There are two ways to write the address of a bucket:
 
 ```text
- http://receipts.example.com/A-1041.txt     the bucket in the name
- http://example.com/receipts/A-1041.txt     the bucket in the path
+ http://receipts.aws.market.doze:4566/A-1041.txt   bucket in the name
+ http://aws.market.doze:4566/receipts/A-1041.txt   bucket in the path
 ```
 
-Libraries prefer the first. Here only the second works everywhere, because `receipts.aws.market.doze` isn't a name anybody knows. It's called **path style**, and it's a setting of the S3 client:
+Libraries prefer the first. It works at your project's name and at `localhost`. At a bare number, `127.0.0.1`, there's no name to put a bucket in front of, and most libraries use the second by themselves.
+
+The second, called **path style**, works everywhere: also from a container that calls your computer `host.docker.internal`, or through an address of your own. It's a setting of the S3 client:
 
 | | |
 |---|---|
@@ -50,7 +54,7 @@ Libraries prefer the first. Here only the second works everywhere, because `rece
 | Python, the `aws` command | Nothing to do |
 | Terraform | `s3_use_path_style = true` in the provider |
 
-> Without it you may get no error, only wrong answers: at an address such as `localhost`, a listing comes back empty. If S3 seems to have lost your files, look here first.
+> If S3 answers `InvalidRequest` and says that a request doesn't name its bucket in the path, this setting is what's missing.
 
 Path style works with real AWS as well. If you'd rather not have it in production, switch it on when `AWS_ENDPOINT_URL` is set.
 
@@ -170,7 +174,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"
+      version = "~> 6.0"
     }
   }
 }
@@ -198,10 +202,11 @@ resource "aws_dynamodb_table" "riders" {
 
 ```sh
 $ eval "$(doze-aws env)"
+$ export AWS_ENDPOINT_URL=http://localhost:4566
 $ terraform init && terraform apply
 ```
 
-- **Mind the provider's version.** Versions 5 and 6.0.0 make buckets here. Newer ones of version 6 don't: they ask about a bucket's tags in a way that doze-cloud doesn't answer yet. Queues and tables work with those too.
+- **Use a name in the address, not a number.** Newer providers of version 6 put the account's number in front of the address when they make a bucket, and nothing can stand in front of `127.0.0.1`. You'd see `lookup 000000000000.127.0.0.1: no such host`. That's what the second line is for. In a project the address is a name already, and `doze env` is all you need.
 - **Don't list services in an `endpoints` block.** Any service you forget there goes to real AWS. The variable covers them all.
 - **Queues take half a minute.** The provider waits that long by itself after making or changing one, wherever it runs.
 - **Keep the state apart.** This is another "account" than your real one, so use a separate state file or workspace.
@@ -222,7 +227,8 @@ The keys are shared, though. With real keys set, the calls that come here carry 
 | `Unable to locate credentials` | The two key variables are missing. Any value will do. |
 | `You must specify a region` | `AWS_REGION` is missing. Older tools read `AWS_DEFAULT_REGION`. |
 | `InvalidClientTokenId`, `ExpiredToken` | You reached real AWS. `AWS_ENDPOINT_URL` isn't set where the program runs. |
-| `NoSuchBucket`, or an empty list, for something you just made | Another region, or [path style](#s3-and-path-style) |
+| `NoSuchBucket`, or an empty list, for something you just made | Another region |
+| `InvalidRequest`, about a bucket in the path | [Path style](#s3-and-path-style) |
 | `NotImplemented` | That service or call [isn't built](/cloud/aws/) |
 | An unknown host that starts with `sync-` | The two Step Functions calls that wait. See [Workflows](/docs/aws/functions/#start-one-and-wait-for-it). |
 

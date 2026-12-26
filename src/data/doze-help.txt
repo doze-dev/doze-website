@@ -3,8 +3,8 @@ databases, caches and other images your apps need, Kafka, the whole local AWS,
 and the containers any docker client starts on its engine. Each wakes on its
 first connection and sleeps when it is idle.
 
-`doze` alone opens the app; over SSH it is the dash, and piped it prints the
-status table. Everything the app does is also a command here, for scripts,
+`doze` alone opens the app; over SSH, and piped, it prints the status table
+(doze status -w keeps it on screen). Everything the app does is also a command here, for scripts,
 Makefiles and CI.
 
 Usage: doze [command] [flags]
@@ -12,7 +12,7 @@ Usage: doze [command] [flags]
 The stack:
   up                        Bring the stack up in the background: converge it with doze.hcl, then wake every service
   down                      Put every service to sleep and stop doze, then check nothing is left running
-  sync                      Converge the stack with doze.hcl: create what is new, change what changed, remove what went
+  sync                      Apply what changed inside module blocks (topics, buckets, queues); a changed app or container takes doze up
   status (tree, ls, ps)     Every service: its state, its address and what it uses
   env                       The services' connection variables, as exports to eval (or lines for a .env)
   output                    The stack's output values (a sensitive one shows when asked for by name)
@@ -29,8 +29,12 @@ One service:
   on                        Put services back into this run; each wakes on its next connection
   logs                      What services printed, also while asleep, after a crash, or with doze down
   url (copy)                A service's connect line (pipe it to your clipboard)
-  connect                   Open a service's own client (psql, valkey-cli), signed in
+  connect                   Open a service's own client, signed in: the one on this machine, or the one inside its container
   why                       Why a service is awake or asleep: what woke it, what keeps it, when it sleeps
+
+Data:
+  backup                    Copy the services' data into one file (no name: everything's); they sleep while it is copied
+  restore                   Put a backup's data back, keeping what is there now for the way back
 
 Set up and edit:
   init                      Write a doze.hcl for this project from what it finds, saying why (or a wizard)
@@ -52,7 +56,7 @@ Modules and the lockfile:
 
 Other:
   version                   Print the doze version
-  update                    Update doze the way it was installed, without stopping services
+  update                    Update doze the way it was installed; what is awake restarts once on the new one
   bug                       Write a bug report (versions, the stack's shape, recent logs) to a file
   completion                Print the completion script for a shell
   help                      Help for doze or one of its commands
@@ -62,9 +66,10 @@ Flags for every command:
       --var <name=value>    Set a config variable (repeatable)
       --json                Print the result as one JSON envelope, doze/v1 (DOZE_JSON=1)
   -q, --quiet               Print nothing on stdout: the exit code is the answer
-  -y, --yes                 Answer yes to every question (DOZE_YES=1)
+  -y, --yes                 Answer yes to questions about this project (DOZE_YES=1); one about another project's containers is still asked
       --timeout <duration>  How long to wait for one service to become ready
       --no-color            No colour (NO_COLOR=1)
+  -V, --version             Print the doze version, as `doze version` does
   -h, --help                Help (doze help <command> for one command)
 
 `doze help <command>` shows a command's own flags.

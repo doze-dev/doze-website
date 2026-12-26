@@ -128,7 +128,7 @@ They're read as one, so a block in one can use a block in another. Make them sep
 
 ## Without names
 
-If a project says `names = false`, its blocks answer on `127.0.0.1`, and there a port belongs to whoever has it first. Two such projects can't both have 5432. Give one another `port`, or `host_port` for a container. When a port is taken, doze says who has it: another project's block, or a program and its number.
+If a project says `names = false`, or your computer [isn't set up for names](/docs/idea/names/#before-its-done), blocks answer on `127.0.0.1`, and there a port belongs to whoever has it first. Two such projects can't both have 5432. Give one another `port`, or `host_port` for a container. When a port is taken, doze says who has it: another project's block, or a program and its number.
 
 Your own programs meet the same thing on `localhost`. With names on, an app with `port = 3000` also answers at `localhost:3000`, if nobody else is there. The second project's app is then reached by its name only, and `doze status` says so.
 

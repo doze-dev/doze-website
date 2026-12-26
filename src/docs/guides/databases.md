@@ -238,13 +238,18 @@ container "clickhouse" {
     CLICKHOUSE_DB       = "app"
   }
 
+  port "native" {
+    port = 9000
+    url  = "clickhouse://app:app@$HOST:$PORT/app"
+  }
+
   volume "data" {
     path = "/var/lib/clickhouse"
   }
 }
 ```
 
-This is its http port. A driver that speaks ClickHouse's own protocol wants `port = 9000` instead. A container has one port here, so choose the one your code uses.
+8123 is its http port, and `container.clickhouse.url` leads there. Some drivers speak ClickHouse's own protocol, on 9000. Give those `container.clickhouse.ports.native.url`. If you only need one of the two, leave the other out.
 
 ## Any other database
 
@@ -398,7 +403,16 @@ Every project writes the same block, all but the `url`. Each one makes its own d
 
 ## Take a copy of the data
 
-doze has no backup command. Each database has a good one of its own, and it's already in the container. The container's name is the project's name, a dash and the block's name: `shop-db` for the block `db` in `shop`.
+```sh
+doze backup db
+doze restore db
+```
+
+The first copies the database into a file, whatever kind it is. The second puts it back, and keeps what was there in case you want to undo it. The database sleeps for the moment it takes. [Your data](/docs/idea/data/#keep-a-copy) has the rest: what's in the file, where it is, and how to take it to another computer.
+
+### As a dump
+
+Each database can also write its data out in a form of its own. You need that to move to [another major version](#to-another-major-version), to load data into a database elsewhere, or to have test data as a file in git. The program for it is already in the container. The container's name is the project's name, a dash and the block's name: `shop-db` for the block `db` in `shop`.
 
 | | Copy out | Put back |
 |---|---|---|
@@ -411,7 +425,17 @@ The project has to be up. A sleeping database is woken for it. To put a Postgres
 
 A shared container is called `shared.` and its name: `shared.postgres-18`.
 
-> Take a copy before you move to a new major version. A Postgres 18 can't read the files of a 17. Copy out, change `image` (and the volume's `path` when you cross from 17 to 18), `doze reset db`, `doze up`, and put the copy back.
+### To another major version
+
+A Postgres 18 can't read the files of a 17, so `doze restore` refuses to put a 17's backup under an 18. A dump works:
+
+1. `doze backup db`, so that there's a way back.
+2. `doze containers exec shop-db pg_dump -U app app > shop.sql`
+3. Change `image` in `doze.hcl`. From Postgres 17 to 18, the volume's `path` changes too, from `/var/lib/postgresql/data` to `/var/lib/postgresql`.
+4. `doze reset db`, then `doze up db`
+5. `doze connect db < shop.sql`
+
+If it goes wrong: `doze down`, put the old `image` and `path` back, `doze restore db`, `doze up`.
 
 ## When it won't start
 

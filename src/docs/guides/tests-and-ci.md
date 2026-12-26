@@ -74,8 +74,6 @@ The same file works on a Linux machine in CI. This is GitHub Actions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    env:
-      DOZE_ZONE: "off"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -92,11 +90,12 @@ jobs:
         run: doze status; doze logs
 ```
 
-- **`DOZE_ZONE: "off"`** turns the `.doze` names off, whatever `doze.hcl` says, because a CI machine isn't set up for them. Blocks are then on `127.0.0.1`. Code that takes its addresses from `doze.hcl` notices nothing. An address you wrote out, such as `http://web.shop.doze`, doesn't work there.
 - **`doze containers install`** installs the container engine. You need it once on each Linux machine, if the project has containers. It needs root, which GitHub's machines give without a password.
 - **The last step** is the one you'll be glad of. The logs are there after a crash too.
 
-With names off, two blocks can't have the same port. If your project has two databases on 5432, give one a `host_port`.
+A CI machine isn't set up for `.doze` names. doze sees that and puts every block on `127.0.0.1`. Code that takes its addresses from `doze.hcl` notices nothing. An address you wrote out, such as `http://web.shop.doze`, doesn't work there.
+
+There, two blocks can't have the same port. If your project has two databases on 5432, doze moves one and says where it went. To choose the port yourself, give it a `host_port`.
 
 ### What a script should know
 

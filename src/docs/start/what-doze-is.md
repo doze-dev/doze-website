@@ -35,7 +35,7 @@ Three things follow from this:
 
 - **You start everything, and pay for what you use.** `doze up` makes a whole project ready. Only the parts somebody talks to take memory.
 - **Several projects can be up at once.** The ones you aren't working on are asleep.
-- **Nothing needs an odd port.** Each part has a name, such as `api.shop.doze`, so two projects can both have a database on 5432. The names open after [a one-time set-up](/docs/idea/names/).
+- **Nothing needs an odd port.** Each part has a name, such as `api.shop.doze`, so two projects can both have a database on 5432. The names open after [a one-time set-up](/docs/idea/names/). Until then everything is at `127.0.0.1` and its port.
 
 ## What you write
 

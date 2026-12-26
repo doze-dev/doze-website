@@ -106,10 +106,11 @@ For the errors with a `DZ` number, there's [a list](/docs/reference/errors/).
 doze connect db                          # the database's own prompt
 doze containers exec -it shop-db sh      # a shell in the container
 doze url db                              # its address, for another tool
+doze url rabbitmq.web                    # and of its second port
 doze run --env -- npm run console        # your tool, with the addresses
 ```
 
-`doze open` shows the project in the app, with the memory and connections of each part. `doze open --console kafka` opens a module's own pages: the messages in a topic, the files in a bucket.
+`doze open` shows the project in the app, with the memory and connections of each part. `doze open --console kafka` opens a module's own pages: the messages in a topic, the files in a bucket. It does the same for a container that has a web page, such as RabbitMQ's.
 
 ## Stop at a breakpoint
 
