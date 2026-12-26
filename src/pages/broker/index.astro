@@ -15,7 +15,7 @@ const block = `module kafka "kafka" {
 }`;
 const alone = "https://github.com/doze-dev/doze-broker/releases";
 const start = `$ tar -xzf doze-broker_*.tar.gz && cd doze-broker_*/
-$ ./doze-kafka`;
+$ ./doze-broker`;
 const session = `$ kcat -b 127.0.0.1:9092 -t orders.placed -P -K '|'
 ord-48210|{"customer":"asha","total":8.95}
 ord-48211|{"customer":"mateo","total":12.60}

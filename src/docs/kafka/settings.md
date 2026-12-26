@@ -8,7 +8,7 @@ There are three places to set things, for three kinds of settings:
 | Where | What |
 |---|---|
 | `doze.hcl` | A project's broker: version, topics, retention. [The module's page](/registry/doze/kafka/) has each setting. |
-| The command line | Everything on this page, when you run `doze-kafka` yourself |
+| The command line | Everything on this page, when you run `doze-broker` yourself |
 | While it runs | A topic's settings, a few of the broker's, permissions and quotas. In the console, or with Kafka's own tools. |
 
 In a doze project, doze writes the command line for you. This is what the block turns into:
@@ -24,7 +24,7 @@ In a doze project, doze writes the command line for you. This is what the block 
 
 The other options have no place in the block.
 
-An option takes its value after a space or `=`. The yes-or-no ones need the `=`: `--lab=false`. Times are written with a unit, as in `500ms`, `15s`, `5m` or `168h`. `doze-kafka --help` prints this list for the version you have.
+An option takes its value after a space or `=`. The yes-or-no ones need the `=`: `--lab=false`. Times are written with a unit, as in `500ms`, `15s`, `5m` or `168h`. `doze-broker --help` prints this list for the version you have.
 
 ## Where it listens
 
