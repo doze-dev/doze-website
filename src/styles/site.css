@@ -67,6 +67,8 @@ section { padding-block: clamp(64px, 8vw, 120px); }
 .win > img { width: 100%; }
 .win.bleed { margin-right: var(--bleed); border-radius: 12px 0 0 12px; }
 .dots { position: absolute; left: 14px; top: 14px; display: flex; gap: 7px; } .dots i { width: 11px; height: 11px; border-radius: 6px; background: #ff5f57; } .dots i + i { background: #febc2e; } .dots i + i + i { background: #28c840; }
+/* Over a picture of the app the buttons keep the picture's scale, so they never cover its title on a phone. */
+.win { container-type: inline-size; --zoom: 1; } .win > .dots { --px: min(1px, calc(var(--zoom) * .0966cqw)); left: calc(14 * var(--px)); top: calc(14 * var(--px)); gap: calc(7 * var(--px)); } .win > .dots i { width: calc(11 * var(--px)); height: calc(11 * var(--px)); }
 .term { background: var(--ink); color: #fff; border-radius: 10px; padding: 18px 22px; font-size: 15px; line-height: 1.75; overflow-x: auto; white-space: pre; width: 100%; tab-size: 2; }
 .on-ink .term { background: #2a1d25; }
 .term.session { font-size: clamp(12px, 1.08vw, 15.5px); line-height: 1.6; padding: 26px 28px; box-shadow: 0 30px 60px -18px #1a101699; }
@@ -86,8 +88,8 @@ footer { background: var(--ink); color: #fff; padding-block: 44px; font-size: 16
 
 @media (max-width: 860px) {
   .side, .four { grid-template-columns: minmax(0, 1fr); } .side { gap: 32px; } .four { gap: 26px; }
-  .win.bleed > img { width: 150%; max-width: none; }
-  .under .win { aspect-ratio: 1/.72 !important; } .under .win > img { width: 165%; max-width: none; }
+  .win.bleed { --zoom: 1.5; } .win.bleed > img { width: 150%; max-width: none; }
+  .under .win { --zoom: 1.65; aspect-ratio: 1/.72 !important; } .under .win > img { width: 165%; max-width: none; }
   .folds thead { display: none; } .folds td { display: block; border: 0; padding: 4px 0; } .folds tr { display: block; padding: 14px 0; border-bottom: 1px solid #1a101626; }
   .top nav { display: none; }
   .top details { display: block; margin-left: auto; } .top details + .btn { margin-left: 0; } .top { gap: 14px; }
