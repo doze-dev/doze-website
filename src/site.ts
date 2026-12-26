@@ -22,7 +22,7 @@ export const nav = [
 
 export const footer = [
   { label: "One Tuesday, twice", href: "/tuesday/" },
-  { label: "doze and the alternatives", href: "/alternatives/" },
+  { label: "Alternatives", href: "/alternatives/" },
   { label: "How we measure", href: "/how-we-measure/" },
   { label: "AWS coverage", href: "/cloud/aws/" },
   { label: "Kafka coverage", href: "/broker/compatibility/" },
