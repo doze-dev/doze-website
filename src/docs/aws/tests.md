@@ -57,13 +57,13 @@ It takes nothing while no test runs, since it sleeps.
 
 ```sh
 #!/bin/sh
-export DOZE_AWS_LISTEN=127.0.0.1:4666
-export DOZE_AWS_DATA_DIR=$(mktemp -d)
-doze-aws --no-console &
+export DOZE_CLOUD_AWS_LISTEN=127.0.0.1:4666
+export DOZE_CLOUD_AWS_DATA_DIR=$(mktemp -d)
+doze-cloud aws --no-console &
 trap "kill $!" EXIT
 curl -s --retry 20 --retry-connrefused --retry-delay 1 \
   http://127.0.0.1:4666/_doze/health
-eval "$(doze-aws env)"
+eval "$(doze-cloud aws env)"
 
 aws s3 mb s3://receipts
 bun test
@@ -178,7 +178,7 @@ The variables and the option are for doze-cloud started by hand.
 
 ## Permissions, too
 
-Run the tests once with `doze-aws --iam enforce` and [keys that have your real policies](/docs/aws/permissions/#check-your-own-program). Then a missing permission is a failed test and not a failed deployment.
+Run the tests once with `doze-cloud aws --iam enforce` and [keys that have your real policies](/docs/aws/permissions/#check-your-own-program). Then a missing permission is a failed test and not a failed deployment.
 
 ## When a test fails in a way you don't understand
 

@@ -81,7 +81,7 @@ $ curl -X POST http://127.0.0.1:4566/_aws/s3/lifecycle/us-east-1
 
 `Actions` is how many objects it dealt with. `Armed` says whether any rule is waiting for its time.
 
-Bringing a file back from the archive is done at once. If your code should see the wait, start `doze-aws` with `DOZE_S3_RESTORE_SECONDS=30`.
+Bringing a file back from the archive is done at once. If your code should see the wait, start `doze-cloud aws` with `DOZE_S3_RESTORE_SECONDS=30`.
 
 ## DynamoDB
 
@@ -133,7 +133,7 @@ Indexes, conditions, transactions, batches, PartiQL, items that expire, streams,
 | Copies in other regions | Data is copied | Kept as a setting, nothing is copied |
 | Capacity you paid for | Too many calls are throttled | Never throttled |
 
-Two of those are worth testing for. `doze-aws --dynamodb-create-ms 5000` makes a new table take five seconds, and there's the same for changes and deletes. [The Lab](/docs/aws/the-lab/) throttles a table whenever you want.
+Two of those are worth testing for. `doze-cloud aws --dynamodb-create-ms 5000` makes a new table take five seconds, and there's the same for changes and deletes. [The Lab](/docs/aws/the-lab/) throttles a table whenever you want.
 
 **Items that expire** are gone here as soon as their time is up. AWS takes longer, up to a few days, and returns them until then. So your code must look at the time itself, and this is one mistake you won't notice here.
 
@@ -176,4 +176,4 @@ A parameter of type `SecureString` can't be declared; make it with the `aws` com
 
 ## Where it's kept
 
-Everything is in one folder on your disk, and an answer is given only after the change is written. `doze reset aws` starts over in a project, and `doze-aws data reset` when you run it by hand. To see what takes the space, look at the console's **Settings**, or `doze-aws data`: [The data](/docs/aws/alone/#the-data).
+Everything is in one folder on your disk, and an answer is given only after the change is written. `doze reset aws` starts over in a project, and `doze-cloud aws data reset` when you run it by hand. To see what takes the space, look at the console's **Settings**, or `doze-cloud aws data`: [The data](/docs/aws/alone/#the-data).

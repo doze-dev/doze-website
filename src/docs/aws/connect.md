@@ -22,7 +22,7 @@ In production the variable isn't there, and the same lines talk to AWS.
 | Where you are | The address | The variables |
 |---|---|---|
 | In a doze project | `module.aws.url`, such as `http://aws.market.doze:4566` | [In the program's `env`](/docs/aws/in-a-project/#the-variables). In a terminal, `eval "$(doze env aws)"`. |
-| By hand | `http://127.0.0.1:4566` | `eval "$(doze-aws env)"` |
+| By hand | `http://127.0.0.1:4566` | `eval "$(doze-cloud aws env)"` |
 
 Commands in these pages that need an address show `http://127.0.0.1:4566`. In a project, use the project's in its place, such as `http://aws.market.doze:4566`. What doze-cloud gives you, such as a queue's URL or a link to a file, starts with the address you called it at, so it works where you are.
 
@@ -201,7 +201,7 @@ resource "aws_dynamodb_table" "riders" {
 ```
 
 ```sh
-$ eval "$(doze-aws env)"
+$ eval "$(doze-cloud aws env)"
 $ export AWS_ENDPOINT_URL=http://localhost:4566
 $ terraform init && terraform apply
 ```
@@ -223,7 +223,7 @@ The keys are shared, though. With real keys set, the calls that come here carry 
 
 | What you see | Why |
 |---|---|
-| `Could not connect to the endpoint URL` | Nothing listens there. Is the project up, or `doze-aws` running? |
+| `Could not connect to the endpoint URL` | Nothing listens there. Is the project up, or `doze-cloud aws` running? |
 | `Unable to locate credentials` | The two key variables are missing. Any value will do. |
 | `You must specify a region` | `AWS_REGION` is missing. Older tools read `AWS_DEFAULT_REGION`. |
 | `InvalidClientTokenId`, `ExpiredToken` | You reached real AWS. `AWS_ENDPOINT_URL` isn't set where the program runs. |
