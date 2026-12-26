@@ -5,7 +5,7 @@ export interface Section { h: string; say?: string; code?: string; points?: [str
 export interface Part { id: string; label: string; title: string; lead: string; block?: boolean; example?: string; sections?: Section[]; service?: string }
 export interface Guide {
   href: string; product: string; ground: string; does: string; source: string; version?: string;
-  /** The block `doze add` writes. */
+  /** The block to start with. */
   added: string;
   what: string; has: [string, string, string?][];
   example: string; use: string; outputs: [string, string][]; start: [string, string][]; limits: [string, string][];

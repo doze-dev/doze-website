@@ -20,32 +20,8 @@ const id = name.toLowerCase().replace(/\W+/g, "-");
   ))}
 </div>
 <style>
-  .look { display: grid; gap: 22px; } .names { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px; margin: -4px; }
-  button { flex: none; font: 700 17px/1 var(--sans); color: inherit; background: #ffffff4d; border: 0; border-radius: 10px; padding: 14px 18px; white-space: nowrap; cursor: pointer; } :global(.on-ink) button { background: #3a2b34; } :global(.on-white) button, :global(.on-paper) button { background: #1a101614; }
-  button:hover { background: #ffffff8c; } :global(.on-ink) button:hover { background: #503c48; } :global(.on-white) button:hover, :global(.on-paper) button:hover { background: #1a101624; } button[aria-selected="true"], button[aria-selected="true"]:hover { background: var(--ink); color: #fff; } :global(.on-ink) button[aria-selected="true"] { background: var(--amber); color: var(--ink); }
+  .look { display: grid; gap: 22px; }
   [role="tabpanel"]:not([hidden]) { display: grid; gap: 22px; } p { max-width: 46em; min-height: 3em; } .win img { animation: arrive .3s ease-out; } @keyframes arrive { from { opacity: 0; } }
   @media (max-width: 860px) { .win:not(.dzc) { --zoom: 1.9; aspect-ratio: 1/.8 !important; } .win img { width: 190%; max-width: none; } }
 </style>
-<script>
-  for (const look of document.querySelectorAll<HTMLElement>("[data-look]")) {
-    const tabs = [...look.querySelectorAll<HTMLButtonElement>("[role=tab]")];
-    const choose = (n: number, focus = false) => {
-      tabs.forEach((t, i) => {
-        const on = i === n;
-        t.setAttribute("aria-selected", String(on));
-        t.tabIndex = on ? 0 : -1;
-        document.getElementById(t.getAttribute("aria-controls")!)!.hidden = !on;
-      });
-      const names = tabs[n].parentElement!;
-      names.scrollTo({ left: tabs[n].offsetLeft - names.offsetLeft - 40, behavior: "smooth" });
-      if (focus) tabs[n].focus({ preventScroll: true });
-    };
-    tabs.forEach((t, i) => {
-      t.addEventListener("click", () => choose(i));
-      t.addEventListener("keydown", (e) => {
-        const to = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
-        if (to !== undefined) { e.preventDefault(); choose(to, true); }
-      });
-    });
-  }
-</script>
+<script>import "../scripts/tabs.ts";</script>

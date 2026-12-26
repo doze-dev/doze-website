@@ -39,3 +39,14 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=doze-website --branch=${{ github.head_ref || github.ref_name }}
+
+  # A job of its own: a recipe changed in doze-examples turns this red, and keeps nothing from going online.
+  recipes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: moonrepo/setup-toolchain@v0
+        with:
+          auto-install: true
+      - run: bun run recipes --check

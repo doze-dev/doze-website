@@ -15,6 +15,7 @@ export const nav = [
   { label: "Containers", href: "/containers/" },
   { label: "Kafka", href: "/broker/" },
   { label: "AWS", href: "/cloud/" },
+  { label: "Recipes", href: "/recipes/" },
   { label: "Registry", href: "/registry/" },
   { label: "Docs", href: "/docs/" },
 ];

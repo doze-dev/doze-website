@@ -10,7 +10,7 @@ const next: [string, string, string][] = [
   ["Azure", "In doze-cloud", "The Azure APIs, in the same way."],
 ];
 const steps: [string, string, string][] = [
-  ["Add it", "It writes the block into your doze.hcl, with sensible settings.", "$ doze add kafka"],
+  ["Add it", "Copy its block from its page here into your doze.hcl.", 'module kafka "events" {}'],
   ["Start", "The first start downloads the newest release that fits and notes it in doze.lock.", "$ doze up"],
   ["Commit both files", "Everyone who starts the project now runs exactly the same release.", "$ git add doze.hcl doze.lock"],
   ["Move up when you’re ready", "Nothing changes under you. You ask for a newer release, and commit the lock again.", "$ doze modules upgrade"],
@@ -41,7 +41,7 @@ const verify = `$ doze modules verify
           );
         })}
       </div>
-      <p class="quiet">Looking for a database? Postgres, MySQL, Redis and anything else with an image <a href="/containers/">run as containers</a>, straight from the people who make them.</p>
+      <p class="quiet">Looking for a database? Postgres, MySQL, Redis and more are in the <a href="/recipes/">recipes</a>: a block to copy for each, run from its makers’ own image.</p>
     </div>
   </section>
 

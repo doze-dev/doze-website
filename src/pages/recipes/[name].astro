@@ -1,0 +1,71 @@
+---
+// A recipe: the block to copy, how an app connects, its web page, and what to know. All of it is doze-examples' own.
+import Glance from "../../components/Glance.astro";
+import Sheet from "../../layouts/Sheet.astro";
+import { inline } from "../../lib/md";
+import { app, byKind, images, kinds, type Recipe, recipe, recipes, type Way } from "../../lib/recipes";
+export const getStaticPaths = () => recipes.map((r) => ({ params: { name: r.name }, props: { r } }));
+const { r } = Astro.props as { r: Recipe };
+const label = { container: "Container", installed: "Installed on your computer" };
+const [first] = r.ways;
+const short = (url: string) => (new URL(url).host.replace(/^www\./, "") + new URL(url).pathname).replace(/\/$/, "");
+const page = first.page;
+const beside = (r.goes_well_with ?? []).map(recipe).filter((x) => x !== undefined);
+const kind = kinds.find(([id]) => id === r.category)![1];
+const several = r.ways.length > 1;
+const id = (w: Way) => `way-${w.way}`;
+const files = Object.keys(r.text);
+---
+<Sheet title={`${r.title} with doze`} ground="violet" description={`${r.line} A block for doze.hcl to copy, and the line your app needs.`} lead={r.line} parts="All recipes" label="Recipes">
+  <Fragment slot="trail"><a href="/recipes/">Recipes</a> / <a href={`/recipes/#${r.category.replaceAll(" ", "-")}`}>{kind}</a></Fragment>
+  <h1 slot="name" class="lockup">{r.title}</h1>
+  <Fragment slot="facts">
+    {images(r).length > 0 && <div><dt>{images(r).length > 1 ? "Images" : "Image"}</dt><dd>{images(r).join(", ")}</dd></div>}
+    <div><dt>Its own site</dt><dd><a href={r.homepage}>{short(r.homepage)}</a></dd></div>
+    <div><dt>Its documentation</dt><dd><a href={r.docs}>{short(r.docs)}</a></dd></div>
+  </Fragment>
+  <Fragment slot="parts">{byKind.map((k) => <><b>{k.label}</b>{k.of.map((x) => <a href={`/recipes/${x.name}/`} aria-current={x.name === r.name ? "page" : undefined}>{x.title}</a>)}</>)}</Fragment>
+
+  <h2 id="block" class="first">Add it to doze.hcl</h2>
+  <div class="ways-to" data-look={several ? "" : undefined}>
+    {several && <div class="names" role="tablist" aria-label="Two ways to run it">{r.ways.map((w, i) => <button role="tab" type="button" id={`${id(w)}-t`} aria-controls={id(w)} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>{label[w.way]}</button>)}</div>}
+    {r.ways.map((w, i) => (
+      <div class="way" id={id(w)} role={several ? "tabpanel" : undefined} aria-labelledby={several ? `${id(w)}-t` : undefined} hidden={i !== 0}>
+        {w.why && <p>{w.why}</p>}
+        {w.install && <><h3>Install it</h3><p set:html={inline(w.install.trim())} /></>}
+        <div class="copy"><button class="btn soft" data-copy={r.block[w.way]}>Copy</button><pre class="term">{r.block[w.way]}</pre></div>
+        {w.way === "container" && files.length > 0 && <p>It reads {files.length > 1 ? "these small files" : "a small file"}, which you put beside doze.hcl:</p>}
+        {w.way === "container" && files.map((f) => <div class="copy"><button class="btn soft" data-copy={r.text[f]}>Copy</button><h3><code>{f}</code></h3><pre class="term plain">{r.text[f]}</pre></div>)}
+        {w.connect && <><p>Then give your app its address. An app that reads it also starts after it.</p><div class="copy"><button class="btn soft" data-copy={Object.entries(w.connect).map(([k, v]) => `${k} = ${v}`).join("\n")}>Copy the {Object.keys(w.connect).length > 1 ? "lines" : "line"}</button><pre class="term">{app(w)}</pre></div></>}
+        <p>Start it all with <code>doze up</code>.</p>
+      </div>
+    ))}
+  </div>
+
+  <div class="glance-here"><Glance r={r} /></div>
+
+  {r.parts.Connect && <><h2 id="connect">Connect your app</h2><Fragment set:html={r.parts.Connect} /></>}
+  {page && <>
+    <h2 id="page">Open its web page</h2>
+    <p>It’s at <code>http://{page.block}.shop.doze{page.path}</code>, with your project’s name in place of <code>shop</code>. <code>doze open --console {page.block}</code> opens it too.</p>
+    <Fragment set:html={r.parts.Page ?? ""} />
+    {r.picture && <div class="win"><img src={`/media/recipes/${r.name}.webp`} alt={r.picture} width="2560" height="1600" loading="lazy" decoding="async" /></div>}
+  </>}
+  <h2 id="good-to-know">Good to know</h2>
+  <Fragment set:html={r.parts["Good to know"]} />
+  {beside.length > 0 && <><h2 id="goes-well-with">Goes well with</h2><div class="has">{beside.map((x) => <a href={`/recipes/${x.name}/`}><b>{x.title}</b><span>{x.line}</span></a>)}</div></>}
+
+  <Fragment slot="box">
+    <Glance r={r} />
+  </Fragment>
+</Sheet>
+<style>
+  .first { margin-top: 0; } h1.lockup { margin: 0; }
+  .ways-to .names { flex-wrap: wrap; overflow: visible; } .ways-to, .way { display: grid; gap: 18px; } .way[hidden] { display: none; }
+  .copy { position: relative; } .copy h3 { margin: 0 0 8px; min-height: 36px; display: flex; align-items: center; } .copy .btn { position: absolute; right: 8px; top: 8px; min-height: 36px; padding: 0 14px; font-size: 14px; border-radius: 7px; background: #3a2b34; color: #fff; } .copy:has(h3) .btn { top: 52px; } .copy .term { padding-top: 22px; font-size: 14px; }
+  .win img { height: auto; }
+  .has { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; } .has a { display: grid; gap: 4px; align-content: start; background: var(--paper); border-radius: 12px; padding: 18px; text-decoration: none; } .has a:hover { background: #ece4dc; } .has span { font-size: 16px; }
+  .glance-here { display: none; }
+  @media (max-width: 860px) { .glance-here { display: grid; gap: 14px; font-size: 16px; background: var(--paper); border-radius: 14px; padding: 22px; margin-top: 28px; } .glance-here :global(h2) { font-size: 24px; margin: 0; } :global(.sheet > aside:has(.glance)) { display: none; } .copy .term { font-size: 13px; padding-top: 16px; } .copy { display: grid; justify-items: start; gap: 8px; } .copy .btn { position: static; } .copy h3 { order: -1; margin: 0; min-height: 0; } }
+</style>
+<script>import "../../scripts/tabs.ts";</script>
