@@ -38,7 +38,7 @@ All of it is started, connected and put in order by one [doze.hcl](https://githu
 
 ## Start it
 
-The services are source code, so you need the languages: Go, bun, Python and uv. The repository pins the versions in a file for [proto](https://moonrepo.dev/proto), which can install them all.
+The services are source code, so you need what they're written in: Go, bun, Node, Python and uv. The repository pins the versions in a file for [proto](https://moonrepo.dev/proto), which can install them all.
 
 ```sh
 $ git clone https://github.com/doze-dev/doze-examples
@@ -48,7 +48,7 @@ $ cd market
 $ doze up
 ```
 
-The first time takes a few minutes. It downloads two images and two modules, installs packages and compiles the services. After that it's seconds.
+The first time takes a few minutes. It downloads two images, two modules and Mailpit, installs packages and compiles the services. After that it's seconds.
 
 Then fill the shelves. This is a task that runs only when you ask for it:
 
@@ -58,7 +58,7 @@ $ doze task seed-catalog
 
 Open `http://storefront.market.doze`.
 
-> If names aren't [set up](/docs/idea/names/#the-one-time-set-up) on your computer, start it with `doze up --var names=false`. The shop is then at `http://localhost:5173`, and every other address on this page is at `localhost` with its own port.
+> If names aren't [set up](/docs/idea/names/#the-one-time-set-up) on your computer, type `export DOZE_VAR_names=false` before `doze up`, and in every other terminal where you use `doze` on Market. That also makes the links in its emails right. The shop is then at `http://localhost:5173`, and every other address on this page is at `localhost` with its own port.
 
 ## Buy something
 
@@ -91,15 +91,17 @@ Then open the shop again. It takes a moment, and it's all back.
 
 Some parts stay up. `orders`, `payments`, `fulfilment`, `recommendations` and `notifications` listen for Kafka messages. Nobody connects *to* such a program, so nothing would ever wake it, and the file says so with `sleep = "never"`, or by giving it no port. What they need stays up with them. [Sleeping and waking](/docs/idea/sleep/#programs-that-wait-for-work) explains why.
 
+`doze sleep` puts everything to sleep at once, those too. Bring it all back with `doze wake`. If you only open the shop, just what the page needs wakes up. An order you place then stays at *placed*, because `payments` is still asleep.
+
 ## Things to try
 
 **Break something.** Stop the gateway with `doze off gateway` and use the shop. Then `doze on gateway`.
 
-**Change some code.** Edit a Go file in `services/catalog`. doze sees it, builds it again and restarts that service, and only that one.
+**Change some code.** Edit a Go file in `services/catalog`. doze sees it, builds it again and restarts that service, together with the services that use it.
 
 **Change the database.** Add an `.sql` file to `services/orders/migrations`. doze runs that migration and then restarts `orders`. The other migrations don't run, because their files haven't changed.
 
-**Ask why.** `doze why postgres` tells you who is keeping it awake.
+**Ask why.** `doze why catalog` tells you who is keeping `catalog` awake.
 
 **Run a second project beside it.** The same repository has `shop`. Both use the *same* Postgres and Valkey containers, each with a database of its own. See [Sharing between projects](/docs/idea/sharing/).
 
@@ -119,3 +121,5 @@ $ doze down
 ```
 
 Its data stays for next time. The shared Postgres and Valkey stay up too, asleep unless some project is using them, because they aren't only market's.
+
+To remove Market for good, with its data, follow [its own page](https://github.com/doze-dev/doze-examples/blob/main/market/README.md#stop-it-or-remove-it). Do that before you delete the folder.

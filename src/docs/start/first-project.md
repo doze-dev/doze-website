@@ -217,7 +217,7 @@ $ doze reset db
 |---|---|
 | `web` didn't become ready | `doze logs web`. Most often it's an error of the program's own, such as `pg` not being installed |
 | The browser can't find `web.visits.doze` | The [one-time set-up](/docs/idea/names/#the-one-time-set-up) hasn't been done. Run `doze doctor --fix`, or go without names |
-| `port conflict` from `doze lint` | Two blocks have the same port and names are off. The message has a free one to give to one of them |
+| `127.0.0.1:3000 is held by …` | Another program has that port, and you're going without names. Stop it, or change `port` in the block `web` |
 | The container engine isn't there | On a Mac, open the app once. Without the app, or on Linux: `doze containers install` |
 
 More under [When something's wrong](/docs/help/problems/).

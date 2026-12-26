@@ -57,7 +57,7 @@ On `127.0.0.1` a port can belong to one block only. If two of yours want the sam
 names both would be at 127.0.0.1:47832
 ```
 
-It moves only containers and modules, and never a `host_port`. After the set-up, the next `doze up` starts the project again with its names. If you have a tool that connects to `127.0.0.1:5432` by then, give it the name, or give the container a [`host_port`](#which-port-is-which).
+Containers and modules make way. The `port` of an `app` or a `service` stays as you wrote it, unless two of them ask for the same one: then the second moves. Give a container a `host_port` if its port there has to stay the same. After the set-up, the next `doze up` starts the project again with its names. If you have a tool that connects to `127.0.0.1:5432` by then, give it the name, or give the container a [`host_port`](#which-port-is-which).
 
 ## Going without names
 
@@ -78,7 +78,7 @@ You only need this if you want a project to do without names on a computer that 
 | **Your own domains** | Yes | No |
 | **Set-up** | Once, with a password | None |
 
-Here doze moves nothing: if two blocks in the file have the same port, `doze lint` says so. Between two projects, the one that starts second can't have the port, and doze tells you who does.
+Here doze moves nothing: if two blocks in the file have the same port, `doze lint` says so. A container with a port below 1024, such as a web server at 80, needs a [`host_port`](#which-port-is-which) then, for example `host_port = 8080`: your system keeps the low ports to itself. Between two projects, the one that starts second can't have the port, and doze tells you who does.
 
 To decide for one start only, use a variable: `names = var.names`, and then `doze up --var names=false`. The environment variable `DOZE_ZONE=off` turns names off whatever the file says. A build server needs neither: it isn't set up for names, so doze does without them there.
 

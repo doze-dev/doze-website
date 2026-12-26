@@ -55,7 +55,7 @@ $ doze version
 $ doze doctor
 ```
 
-`doze doctor` looks at each part of the set-up and says what each missing one needs. `doze doctor --fix` does everything that's outstanding, with one password.
+`doze doctor` looks at each part of the set-up and says what each missing one needs. `doze doctor --fix` sets up names and https, with one password. The container engine has a command of its own, `doze containers install`; on a Mac, opening the app does it too.
 
 ## Without the names
 

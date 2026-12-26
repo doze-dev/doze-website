@@ -139,7 +139,7 @@ Wakes services now, with what they need. With no name, everything but the tasks 
 
 ### doze sleep
 
-Puts services to sleep now and keeps their data. With no name, everything that's awake. The next connection wakes them.
+Puts services to sleep now and keeps their data. With no name, everything that's awake. The next connection wakes them. A program that nobody connects to, such as a worker, stays asleep until `doze wake`.
 
 ### doze restart
 
@@ -275,7 +275,7 @@ Looks for anything that would stop doze here, and gives the fix for each thing i
 
 | Flag | What it does |
 |---|---|
-| `--fix` | Sets up what's missing, with one password |
+| `--fix` | Sets up what's missing of names, https and your own domains, with one password. For the container engine, use `doze containers install` |
 | `--look` | Only looks. No repairs at all |
 | `--dry-run` | With `--fix`: shows the script it would run |
 | `-v`, `--verbose` | Adds the history of doze's certificates |
@@ -431,7 +431,7 @@ A container is named by its name or the start of its id.
 | `settings memory`, `cpus`, `warm`, `proxy`, `mirrors`, `insecure`, `addresses` | Changes one. See [Settings](/docs/reference/settings/#the-container-engine) | for `proxy`: `--https <url>` · `--bypass <list>` · `--containers yes\|no` |
 | `doctor` | Checks the engine, then really pulls an image, looks up a name and opens a port | `--quick`: start nothing · `--docker`: what works with the `docker` command |
 | `disk` | What's on the disk, and what cleaning would give back | |
-| `clean` | Removes images no container uses | `--volumes`: unused volumes too, after you type the word · `--force`: with `-y --volumes`, without typing it · `--dry-run` |
+| `clean` | Removes images no container uses | `--volumes`: unused volumes too, but none of a doze project's, after you type the word · `--force`: with `-y --volumes`, without typing it · `--dry-run` |
 
 On Linux there's no virtual machine: the engine runs containers directly.
 

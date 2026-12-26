@@ -303,6 +303,7 @@ app "api" {
 - The patterns are read from the app's `dir`.
 - doze looks once a second, and only while the app is awake. After a quiet minute it looks a little less often, so the first save after a break may take a few seconds.
 - An app with `watch` also restarts when the `inputs` of a task it waits for change, after that task has run again.
+- The programs that use this one restart with it.
 
 Don't use both. Two reloaders restart the program twice.
 

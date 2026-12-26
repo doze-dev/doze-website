@@ -50,7 +50,8 @@ const year = new Date().getFullYear();
         <a class="btn" href="/download/">Get doze</a>
       </div>
     </header>
-    <main id="main"><slot /></main>
+    {/* Cloudflare hides what looks like an e-mail address from readers without JavaScript, and postgres://app:app@… looks like one. These two comments tell it to leave the page alone. */}
+    <Fragment set:html="<!--email_off-->" /><main id="main"><slot /></main><Fragment set:html="<!--/email_off-->" />
     <footer><div class="w"><b>doze</b>{footer.map((l) => <a href={l.href}>{l.label}</a>)}
       <p class="marks">AWS, Apache Kafka, Kafka, Docker and the other names here are trademarks of their owners. doze works with their tools and isn’t affiliated with, sponsored or endorsed by any of them.</p>
       <div class="end"><span>© {year} The doze authors</span><Love /></div></div></footer>
