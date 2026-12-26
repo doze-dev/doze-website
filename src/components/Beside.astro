@@ -2,9 +2,9 @@
 // Two tools side by side. Every measure is a pair of bars on its own scale from zero, with its values written out. Shorter is better
 // in all of them, and a measure the other tool wins looks no different.
 import type { Pair } from "../data/beside";
-interface Props { pairs: Pair[]; us: string; them: string }
-const { pairs, us, them } = Astro.props;
-const wide = (n: number, p: Pair) => `width:max(4px, ${((n / Math.max(p.ours, p.theirs)) * 100).toFixed(2)}%)`;
+interface Props { pairs: Pair[]; us: string; them: string; more?: string[] }
+const { pairs, us, them, more = [] } = Astro.props;
+const wide = (n: number, p: Pair) => `width:max(4px, ${((n / Math.max(p.ours, p.theirs, ...(p.more ?? []).map((m) => m.n))) * 100).toFixed(2)}%)`;
 ---
 <div class="beside">
   <p class="key">Shorter is better.</p>
@@ -15,6 +15,7 @@ const wide = (n: number, p: Pair) => `width:max(4px, ${((n / Math.max(p.ours, p.
         <dl>
           <div><dt>{us}</dt><dd>{p.oursSaid}</dd><i class="ours" style={wide(p.ours, p)} aria-hidden="true" /></div>
           <div><dt>{them}</dt><dd>{p.theirsSaid}</dd><i style={wide(p.theirs, p)} aria-hidden="true" /></div>
+          {(p.more ?? []).map((m, i) => <div><dt>{more[i]}</dt><dd>{m.said}</dd><i style={wide(m.n, p)} aria-hidden="true" /></div>)}
         </dl>
       </div>
     ))}

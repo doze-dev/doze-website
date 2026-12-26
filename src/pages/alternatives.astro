@@ -3,7 +3,7 @@
 import Beside from "../components/Beside.astro";
 import Get from "../components/Get.astro";
 import Top from "../components/Top.astro";
-import { colima, kafka } from "../data/beside";
+import { aws, colima, kafka } from "../data/beside";
 import Page from "../layouts/Page.astro";
 const engines = [
   { name: "Docker Desktop", href: "https://www.docker.com/products/docker-desktop/", good: "Docker gave us all containers, and this is the tool most teams already share. It runs on Mac, Windows and Linux, with Kubernetes and a world of extensions.", pick: "you want what everyone else has, on any computer." },
@@ -17,6 +17,14 @@ const clouds = [
   { name: "LocalStack", href: "https://www.localstack.cloud/", good: "It made AWS on a laptop a normal thing to ask for. Its fullest plan covers more than 110 services, and it’s moving into other clouds.", pick: "you need breadth, and a company behind it." },
   { name: "AWS Emulator", href: "https://github.com/aws/aws-emulator", good: "Made by AWS itself, and open source. It covers a huge part of AWS, and publishes how closely each service matches.", pick: "you want it from the people who run the real one." },
   { name: "Floci", href: "https://floci.io/", good: "Open source, with no account to make. It speaks for AWS, Azure, Google and Oracle, and starts real databases behind the services that need one.", pick: "your project uses more than one cloud." },
+];
+// What happens after the call: each was made to do it, and only the thing's own right answer counted (doze-cloud's docs/compare/aws.md).
+const does = [
+  ["AWS services it speaks for", "21", "About 140", "380 with a published score"],
+  ["How it runs on a Mac", "Directly", "Directly. Functions and databases need Docker", "In a container"],
+  ["A Python or Node function", "Runs, with the Python or Node you have", "Runs, in a container of its own", "Runs, inside the emulator"],
+  ["A Postgres from RDS", "Not offered", "A real PostgreSQL, in a container", "The emulator’s own. It answers simple SQL"],
+  ["Your data after a restart", "Still there", "Gone, unless you ask it to save", "Gone"],
 ];
 const elsewhere = [
   ["You need Kubernetes on your laptop", "Docker Desktop, OrbStack, Rancher Desktop, Colima and Kiri all have it. doze doesn’t."],
@@ -85,7 +93,22 @@ const elsewhere = [
     <div class="w stack">
       <div class="open"><h2>If you need AWS</h2><p>Three tools with more services than ours. <a href="/cloud/">doze-cloud</a> has 21, and one habit we’re proud of: we record what the real AWS answers, check ours against it, and <a href="/cloud/aws/">publish the score for each service</a>.</p></div>
       <div class="three">{clouds.map((t) => <div class="item"><h3><a href={t.href}>{t.name}</a></h3><p>{t.good}</p><p class="pick"><b>Pick it when</b> {t.pick}</p></div>)}</div>
-      <p class="small">No bars here: we haven’t measured these side by side yet. When we have, they’ll be on this page, whoever wins.</p>
+    </div>
+  </section>
+
+  <section class="on-ink">
+    <div class="w stack">
+      <div class="open"><h2>Is there anything behind the API?</h2><p class="quiet">Saying “created” is the easy part. So we ran the function, and asked the database a question. All three do real work, each in its own way.</p></div>
+      <div class="does" role="region" aria-label="What each tool does behind the API" tabindex="0"><table>
+        <thead><tr><td></td><th scope="col">doze-cloud</th><th scope="col">Floci</th><th scope="col">AWS Emulator</th></tr></thead>
+        <tbody>{does.map(([what, ...cells]) => <tr><th scope="row">{what}</th>{cells.map((c, i) => <td data-of={["doze-cloud", "Floci", "AWS Emulator"][i]}>{c}</td>)}</tr>)}</tbody>
+      </table></div>
+      <Beside pairs={aws} us="doze-cloud" them="Floci" more={["AWS Emulator"]} />
+      <div class="half told">
+        <p><b>Where the others win:</b> they have far more services. And if your code needs RDS or ElastiCache, Floci starts a real Postgres or Valkey for it. We don’t offer either one. In doze you’d put a Postgres in your project instead.</p>
+        <p><b>What this doesn’t say:</b> which one is fastest. We’ll add that when we’ve timed it properly. The other two were keeping your files in memory, so part of what they used is your own data. Floci can save them to disk instead.</p>
+      </div>
+      <p class="small">27 December 2026: doze-cloud, Floci 2.7.0 and AWS Emulator 1.0.1401, each alone in a Linux container on an M5 Max, the middle of five rounds. We haven’t measured LocalStack. <a href="https://github.com/doze-dev/doze-cloud/blob/main/docs/compare/aws.md">The method, every reading and how to repeat it</a></p>
     </div>
   </section>
 
@@ -108,6 +131,8 @@ const elsewhere = [
 <style>
   .cap { max-width: 12em; } .btn.alt { background: #1a101614; color: var(--ink); }
   .others { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 44px 48px; } .item h3 { font-size: 25px; letter-spacing: -.02em; } .pick { font-size: 17px; margin-top: 4px; }
+  .does { overflow-x: auto; } .does table { width: 100%; border-collapse: collapse; font-size: 18px; line-height: 1.4; } .does th, .does td { text-align: left; vertical-align: top; padding: 18px 28px 18px 0; border-top: 1px solid #ffffff2b; width: 25%; } .does thead th, .does thead td { border-top: 0; padding-top: 0; } .does thead th { font-size: 21px; } .does tbody th { color: var(--quiet-dark); font-weight: 500; } .does td:nth-child(2) { color: var(--amber); font-weight: 700; }
+  @media (max-width: 760px) { .does thead { display: none; } .does table, .does tbody, .does tr, .does th, .does td { display: block; width: auto; } .does tr { border-top: 1px solid #ffffff2b; padding: 20px 0; } .does tbody th, .does td { border: 0; padding: 4px 0; } .does tbody th { color: #fff; font-weight: 800; font-size: 21px; padding-bottom: 8px; } .does td::before { content: attr(data-of) ": "; color: var(--quiet-dark); font-weight: 500; } }
   .told { align-items: start; max-width: 74em; } .told b { color: var(--amber); }
   .else { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 0 64px; } .else div { border-top: 1px solid #1a101633; padding: 22px 0 26px; } .else dt { font-size: 23px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; } .else dd { margin-top: 8px; }
 </style>
