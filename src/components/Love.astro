@@ -1,0 +1,22 @@
+---
+// "Made with love in India": the heart dozes, as what you don't use does, and wakes when you point at it.
+---
+<p class="love">Made with <svg viewBox="0 0 44 40" role="img" aria-label="love">
+  <path class="heart" d="M22 38C9 29 2 22 2 13 2 6.500 7 2 12.500 2 16.500 2 20 4.200 22 8 24 4.200 27.500 2 31.500 2 37 2 42 6.500 42 13 42 22 35 29 22 38Z" />
+  <g class="shut"><path d="M11.500 16.500c1.300 2.200 4.900 2.200 6.200 0" /><path d="M26.300 16.500c1.300 2.200 4.900 2.200 6.200 0" /></g>
+  <g class="open"><circle cx="14.600" cy="16.500" r="2.300" /><circle cx="29.400" cy="16.500" r="2.300" /></g>
+  <path class="smile" d="M19.800 22.500c1 1.300 3.400 1.300 4.400 0" />
+</svg> in India</p>
+<style>
+  .love { display: flex; align-items: center; gap: 9px; font-weight: 500; cursor: default; }
+  svg { width: 30px; height: auto; overflow: visible; animation: asleep 4.500s ease-in-out infinite; transform-origin: 50% 70%; }
+  .heart { fill: var(--amber); transition: fill .3s; }
+  .shut, .smile { fill: none; stroke: var(--ink); stroke-width: 1.900; stroke-linecap: round; }
+  .open { fill: var(--ink); opacity: 0; }
+  .love:hover svg { animation: awake 1s ease-in-out infinite; }
+  .love:hover .shut { opacity: 0; }
+  .love:hover .open { opacity: 1; }
+  .love:hover .heart { fill: #ff7a6b; }
+  @keyframes asleep { 0%, 100% { transform: scale(.95); } 50% { transform: scale(1.03); } }
+  @keyframes awake { 0%, 45%, 100% { transform: scale(1); } 15% { transform: scale(1.160); } 30% { transform: scale(1.040); } 38% { transform: scale(1.110); } }
+</style>

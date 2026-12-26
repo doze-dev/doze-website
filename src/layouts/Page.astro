@@ -16,6 +16,8 @@ const full = title ? `${title} · doze` : site.title;
 const here = Astro.url.pathname;
 const canonical = new URL(here, site.url);
 const colour = { amber: "#f0a24b", violet: "#b28bf7", yellow: "#ffd60a", blue: "#5bb8e8", green: "#cfeec0", paper: "#f6f1ec" }[ground];
+import Love from "../components/Love.astro";
+const year = new Date().getFullYear();
 ---
 <!doctype html>
 <html lang="en">
@@ -50,7 +52,8 @@ const colour = { amber: "#f0a24b", violet: "#b28bf7", yellow: "#ffd60a", blue: "
     </header>
     <main id="main"><slot /></main>
     <footer><div class="w"><b>doze</b>{footer.map((l) => <a href={l.href}>{l.label}</a>)}
-      <p class="marks">AWS, Apache Kafka, Kafka, Docker and the other names here are trademarks of their owners. doze works with their tools and isn’t affiliated with, sponsored or endorsed by any of them.</p></div></footer>
+      <p class="marks">AWS, Apache Kafka, Kafka, Docker and the other names here are trademarks of their owners. doze works with their tools and isn’t affiliated with, sponsored or endorsed by any of them.</p>
+      <div class="end"><span>© {year} The doze authors</span><Love /></div></div></footer>
     <script>import "../scripts/copy.ts";</script>
   </body>
 </html>
