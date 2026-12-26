@@ -94,4 +94,4 @@ The Lab's second tab makes one call for you. Pick an operation, and a form or a 
 
 Rules are made in the console only, and kept in memory. When doze-cloud restarts, or goes to sleep in a project, they're gone. So a rule can't be forgotten for a week, and a test can't use one.
 
-By hand, `doze-aws --lab=off` takes the Lab away.
+By hand, `doze-cloud aws --lab=off` takes the Lab away.

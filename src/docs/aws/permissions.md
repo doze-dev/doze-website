@@ -47,7 +47,7 @@ You'll find it in `doze logs aws`, on the console's **Live** page beside the cal
 Under `enforce`, your program gets it:
 
 ```sh
-$ doze-aws --iam enforce
+$ doze-cloud aws --iam enforce
 $ aws s3 cp note.txt s3://receipts/note.txt
 upload failed: ./note.txt to s3://receipts/note.txt An error occurred
 (AccessDenied) when calling the PutObject operation: User: arn:aws:…
@@ -191,7 +191,7 @@ The CDK and SAM write such policies for you, and so does the block in `doze.hcl`
 Not normally. Any key is accepted, whatever its secret. If other people can reach your doze-cloud, or your code signs its own requests and you want to know it does so correctly, ask for it:
 
 ```sh
-$ doze-aws --auth verify --access-key shop --secret-key s3cret
+$ doze-cloud aws --auth verify --access-key shop --secret-key s3cret
 ```
 
 Then an unknown key gets `InvalidClientTokenId`, a wrong secret `SignatureDoesNotMatch`. Keys that IAM gave you work too. The addresses under `/_doze/` need the secret in a header, `X-Doze-Key`.

@@ -5,7 +5,7 @@ lead: All the options of doze-cloud, what each does, and which ones you can set 
 
 ## In a doze project
 
-doze starts doze-cloud for you, and `doze.hcl` is the only place it takes settings from. A `doze-aws.toml` or variables of your shell don't reach it.
+doze starts doze-cloud for you, and `doze.hcl` is the only place it takes settings from. A `doze-cloud-aws.toml` or variables of your shell don't reach it.
 
 | In the block | Sets |
 |---|---|
@@ -22,26 +22,26 @@ That's all of it today. **Every other option on this page has its normal value i
 
 Each setting can be written in three places. The first that has it wins:
 
-1. An option: `doze-aws --iam enforce`
-2. A variable: `DOZE_AWS_IAM=enforce`. It's the option's name in capitals, with `_` for `-`.
-3. The file `doze-aws.toml`
+1. An option: `doze-cloud aws --iam enforce`
+2. A variable: `DOZE_CLOUD_AWS_IAM=enforce`. It's the option's name in capitals, with `_` for `-`.
+3. The file `doze-cloud-aws.toml`
 
-`doze-aws config print` shows them all, with the value and where it came from. `doze-aws --help` has the same list for the version you built.
+`doze-cloud aws config print` shows them all, with the value and where it came from. `doze-cloud aws --help` has the same list for the version you built.
 
 ### In a file
 
 ```toml
-# doze-aws.toml
+# doze-cloud-aws.toml
 listen = "127.0.0.1:4566"
-data-dir = "./doze-aws-data"
+data-dir = "./doze-cloud-aws-data"
 iam = "enforce"
 logs-retention-days = 2
 ```
 
-doze-cloud reads it from the folder you start it in, or from where `--config` or `DOZE_AWS_CONFIG` says. A path in the file starts from the file's own folder. A name that isn't a setting stops the start:
+doze-cloud reads it from the folder you start it in, or from where `--config` or `DOZE_CLOUD_AWS_CONFIG` says. A path in the file starts from the file's own folder. A name that isn't a setting stops the start:
 
 ```text
-`colour` is not a setting; `doze-aws config print` lists them
+`colour` is not a setting; `doze-cloud aws config print` lists them
 ```
 
 ## Where it listens
@@ -53,7 +53,7 @@ doze-cloud reads it from the folder you start it in, or from where `--config` or
 | `console-allow-host` | | Another host name the console may be opened at. `*` allows any. |
 | `lab` | on | [The Lab](/docs/aws/the-lab/). `--lab=off` takes it away. |
 | `services` | all | Which services to run, with commas |
-| `region` | `us-east-1` | What `doze-aws env` prints, and the region of requests that don't name one |
+| `region` | `us-east-1` | What `doze-cloud aws env` prints, and the region of requests that don't name one |
 | `account` | `000000000000` | The account's number, twelve digits |
 | `template` | | A [CloudFormation template](/docs/aws/cloudformation/) to apply at the start |
 
@@ -63,7 +63,7 @@ The names for `services`: `s3`, `sqs`, `sns`, `ses`, `dynamodb`, `lambda`, `ecr`
 
 | Setting | Normally | |
 |---|---|---|
-| `data-dir` | `./doze-aws-data` | Where everything is kept |
+| `data-dir` | `./doze-cloud-aws-data` | Where everything is kept |
 | `data-warn-gb` | `1` | It says so at the start if the data is larger. `0` is never. |
 | `full-fsync` | off | On a Mac, survive a power cut too. Writes get slower. |
 | `idle-secs` | `300` | How long a service is quiet before it lets go of its memory |
@@ -135,8 +135,8 @@ SNS, API destinations and API Gateway can call web addresses, and check their ce
 
 | Variable | |
 |---|---|
-| `DOZE_AWS_CONFIG` | Where the settings file is |
-| `DOZE_AWS_SES_RELAY_PASSWORD` | The mail server's password |
+| `DOZE_CLOUD_AWS_CONFIG` | Where the settings file is |
+| `DOZE_CLOUD_AWS_SES_RELAY_PASSWORD` | The mail server's password |
 | `DOZE_LAMBDA_PYTHON`, `_NODE`, `_RUBY`, `_JAVA`, `_DOTNET` | Which program runs the functions of that language |
 | `DOZE_LAMBDA_DURABLE_WAIT_SCALE` | Shortens the waits of durable functions: `0.01` makes an hour 36 seconds |
 | `DOZE_SFN_WAIT_SCALE` | The same for Step Functions, and for the pauses between its retries |

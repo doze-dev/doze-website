@@ -38,7 +38,7 @@ $ aws cloudformation deploy --template-file shop.yaml \
 If you built doze-cloud yourself, its own command does the same and shows each step:
 
 ```sh
-$ doze-aws apply shop.yaml --stack shop --param Tries=3
+$ doze-cloud aws apply shop.yaml --stack shop --param Tries=3
   Creating shop from shop.yaml
     …
   ✓ shop CREATE_COMPLETE in 0.2s
@@ -49,7 +49,7 @@ $ doze-aws apply shop.yaml --stack shop --param Tries=3
 
 Run it again after a change, and only the difference is made. If there's none, it says `nothing to change`. If something fails, everything is put back as it was, the cause is printed, and the exit code is 1.
 
-`doze-aws --template shop.yaml` applies it at every start. `doze-aws export --stack shop` prints the template a stack was made from; `--processed` shows it with everything filled in.
+`doze-cloud aws --template shop.yaml` applies it at every start. `doze-cloud aws export --stack shop` prints the template a stack was made from; `--processed` shows it with everything filled in.
 
 In a doze project, a [task](/docs/aws/functions/#in-a-doze-project) can deploy the template before your code starts.
 
@@ -74,7 +74,7 @@ A real template nearly always has something of the kind: a load balancer, a cert
 | **Not made, though the service is here** | ECS, ECR and SES. Use the `aws` command for those. |
 | **Refused** | A type whose name is one letter off. It tells you which you probably meant. |
 
-To be strict, and refuse any template with something that can't be made: `doze-aws --cfn-unsupported fail`. `--cfn-skip AWS::Cognito::UserPool` makes an exception, and `--cfn-fail` is strict about one type only.
+To be strict, and refuse any template with something that can't be made: `doze-cloud aws --cfn-unsupported fail`. `--cfn-skip AWS::Cognito::UserPool` makes an exception, and `--cfn-fail` is strict about one type only.
 
 ## SAM
 
@@ -133,19 +133,19 @@ ship.addEventSource(new SqsEventSource(pickLists));
 Prepare the "account" once, as on AWS, then deploy:
 
 ```sh
-$ eval "$(doze-aws env)"
+$ eval "$(doze-cloud aws env)"
 $ npx cdk bootstrap aws://000000000000/us-east-1
 $ npx cdk deploy --require-approval never
  ✅  ShopStack
 ```
 
-It's the ordinary `cdk` command. After `doze reset aws` or `doze-aws data reset`, bootstrap again.
+It's the ordinary `cdk` command. After `doze reset aws` or `doze-cloud aws data reset`, bootstrap again.
 
 If your `env` names your real account, let it come from the outside: `account: process.env.CDK_DEFAULT_ACCOUNT` is all zeros here.
 
 ## Names
 
-CloudFormation makes up a name for what you left without one, such as `shop-PickLists-1WZSPPZYLKRF`. Your program learns it from the outputs. `doze-aws --cfn-logical-names` uses the plain name from the template instead, which is easier to look at. Don't rely on it, since AWS won't do it.
+CloudFormation makes up a name for what you left without one, such as `shop-PickLists-1WZSPPZYLKRF`. Your program learns it from the outputs. `doze-cloud aws --cfn-logical-names` uses the plain name from the template instead, which is easier to look at. Don't rely on it, since AWS won't do it.
 
 ## Good to know
 

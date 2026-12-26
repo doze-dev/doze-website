@@ -23,8 +23,8 @@ const block = `module aws "aws" {
   }
 }`;
 const build = `$ git clone https://github.com/doze-dev/doze-cloud
-$ cd doze-cloud && cargo build --release -p doze-aws
-$ ./target/release/doze-aws`;
+$ cd doze-cloud && cargo build --release -p doze-cloud
+$ ./target/release/doze-cloud aws`;
 const point = `$ export AWS_ENDPOINT_URL=http://localhost:4566
 $ aws s3 mb s3://receipts`;
 // Each group is a band of its own: its services' pictures, one at a time, and every service of it by name.

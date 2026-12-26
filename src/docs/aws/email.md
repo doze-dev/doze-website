@@ -120,7 +120,7 @@ module aws "aws" {
 }
 ```
 
-By hand, `doze-aws --ses-sandbox`.
+By hand, `doze-cloud aws --ses-sandbox`.
 
 ## A real copy in a real mailbox
 
@@ -147,7 +147,7 @@ module aws "aws" {
 - `port` is 587 and `tls` is `"starttls"` unless you change them. The others are `"tls"`, for port 465, and `"none"`, for a mail catcher on your computer.
 - The message's page says what became of the copy. In the console, **Account** has **Send test email**.
 
-By hand, the same goes into `doze-aws.toml`:
+By hand, the same goes into `doze-cloud-aws.toml`:
 
 ```toml
 ses-relay-host = "smtp.example.com"
@@ -158,7 +158,7 @@ ses-relay-password-file = "smtp-password"
 ses-relay-allow = ["me+*@example.com", "*@our-team.example"]
 ```
 
-The password can also come from the variable `DOZE_AWS_SES_RELAY_PASSWORD`.
+The password can also come from the variable `DOZE_CLOUD_AWS_SES_RELAY_PASSWORD`.
 
 ## What isn't there
 

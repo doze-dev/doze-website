@@ -25,7 +25,7 @@ It really does the work. A message in a queue is delivered and comes back if it 
 | You have | What you write | What you get |
 |---|---|---|
 | **doze** | a `module aws` block in `doze.hcl` | The APIs and the console, with your buckets and queues made for you. It sleeps when nobody uses it. |
-| **Only doze-cloud** | `doze-aws` | The same program, started by hand. You build it from source. |
+| **Only doze-cloud** | `doze-cloud aws` | The same program, started by hand. You build it from source. |
 
 [In a project](/docs/aws/in-a-project/) covers the first, [Use it without doze](/docs/aws/alone/) the second. The pages after those are for both.
 

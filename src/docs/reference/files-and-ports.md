@@ -88,7 +88,7 @@ With names, two projects can use the same port, because each name has its own ad
 
 A program behind doze listens too, on a free port of `127.0.0.1` that doze picks. That's the `$PORT` your app gets.
 
-Run without doze, the module's programs have ports of their own: `doze-aws` 4566 and its web console 4567, `doze-broker` 9092 and its schema registry 8081. See [aws on its own](/docs/aws/alone/) and [kafka on its own](/docs/kafka/alone/).
+Run without doze, the module's programs have ports of their own: `doze-cloud aws` 4566 and its web console 4567, `doze-broker` 9092 and its schema registry 8081. See [aws on its own](/docs/aws/alone/) and [kafka on its own](/docs/kafka/alone/).
 
 ## Addresses
 
