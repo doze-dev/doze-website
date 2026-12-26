@@ -1,0 +1,21 @@
+---
+// doze is open source: where each part's code is.
+import { site } from "../site";
+const code = [
+  { name: "doze", repo: "doze", what: "The app, the command and everything behind them." },
+  { name: "doze-containers", repo: "doze-containers", what: "The container engine, and how its Linux is built." },
+  { name: "doze-broker", repo: "doze-broker", what: "The Kafka broker, with its benchmarks." },
+  { name: "doze-cloud", repo: "doze-cloud", what: "The AWS APIs, and the tests that compare them." },
+];
+---
+<section class="on-ink" id="open">
+  <div class="w stack">
+    <div class="open"><h2>All of it is open. Go and look.</h2><p class="quiet">doze is free and open source, under the Apache 2.0 licence. Use it at work, read how it does something, change it, or build it yourself. There’s no account and no licence key, and it sends nothing home.</p></div>
+    <div class="repos">{code.map((c) => <a href={`${site.github}/${c.repo}`}><b>{c.name}</b><span>{c.what}</span><u>Read the code</u></a>)}</div>
+  </div>
+</section>
+<style>
+  .repos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 16px; }
+  .repos a { background: #2a1d25; border-radius: 14px; padding: 26px; display: grid; grid-template-rows: auto 1fr auto; gap: 10px; text-decoration: none; transition: background .16s; } .repos a:hover { background: #3a2b34; }
+  .repos b { font-size: 22px; letter-spacing: -.02em; } .repos span { color: var(--quiet-dark); font-size: 17px; line-height: 1.4; } .repos u { margin-top: 12px; font-weight: 700; color: var(--amber); }
+</style>

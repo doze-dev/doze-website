@@ -2,11 +2,20 @@
 import Dzc from "../../components/Dzc.astro";
 import Get from "../../components/Get.astro";
 import Look from "../../components/Look.astro";
+import Parts from "../../components/Parts.astro";
 import Shot from "../../components/Shot.astro";
 import Top from "../../components/Top.astro";
 import Ways from "../../components/Ways.astro";
 import docker from "../../data/generated/containers.json";
 import Page from "../../layouts/Page.astro";
+// The files of engine 0.1.11 for the Mac: see /how-we-measure/.
+const parts = [
+  { name: "Linux", mb: 9.832, what: "The kernel, built by us with what containers need.", tone: "ink" },
+  { name: "The engine", mb: 6.71, what: "Images, builds, networks, volumes and Docker’s API.", tone: "violet" },
+  { name: "dzc", mb: 2.988, what: "The command, and the view in your terminal.", tone: "amber" },
+  { name: "The helper in Linux", mb: 1.614, what: "Starts your containers and looks after them.", tone: "blue" },
+  { name: "The starter", mb: 0.257, what: "Asks macOS for the virtual machine.", tone: "yellow" },
+];
 const install = `$ brew install doze-dev/tap/doze-containers
 $ dzc install`;
 const compose = `$ dzc context
@@ -54,10 +63,24 @@ db
 web`;
 ---
 <Page title="Containers" ground="violet" description="doze-containers is a Docker-compatible container engine, written to be small. Run it on its own from the terminal, or as part of doze. Containers can sleep while nobody needs them, and then so does the engine.">
-  <Top ground="violet" class="under" title="Containers that rest when you do." lead="<b>doze-containers</b> is a Docker-compatible container engine, written to be small. Bring your images, your compose files and the docker command you know. What you aren’t using can go to sleep, and the next connection wakes it.">
+  <Top ground="violet" class="under" title="Containers that rest when you do." lead="<b>doze-containers</b> is a Docker-compatible container engine in a 10 MB download, free and open source. Bring your images, your compose files and the docker command you know. What you aren’t using can go to sleep, and the next connection wakes it.">
     <div class="row" slot="do"><a class="btn" href="#alone">Get the engine</a><a class="btn soft" href="/containers/compatibility/">What works</a></div>
     <Dzc label="dzc top, the engine’s terminal view: containers awake and asleep, each with its image, memory and address" />
   </Top>
+
+  <section class="on-green">
+    <div class="w stack">
+      <div class="open"><h2>A 10 MB download. That includes Linux.</h2><p>Everything it takes to run containers on a Mac is in there. Unpacked it’s 21 MB, and here is where they go. Linux aside, nearly all of it is ours, in Rust.</p></div>
+      <Parts parts={parts} label="The engine’s 21 MB drawn as a bar: nearly half is the Linux kernel, a third the engine, and the rest the terminal command and two small helpers" />
+      <div class="four">
+        <div><b class="big">0.35 s</b><p>from an engine that isn’t running to your container’s first line. Linux starts in there too.</p></div>
+        <div><b class="big">114 MB</b><p>of memory with the engine up, before your containers. Linux and all.</p></div>
+        <div><b class="big">14 MB</b><p>once Postgres, Redis, nginx and that Linux have all gone to sleep.</p></div>
+        <div><b class="big">0</b><p>times a second it wakes your processor while they sleep.</p></div>
+      </div>
+      <p class="small"><a href="/how-we-measure/">How we measure</a></p>
+    </div>
+  </section>
 
   <section class="on-ink">
     <div class="w stack">
@@ -102,14 +125,16 @@ web`;
 
   <section class="on-ink">
     <div class="w stack">
-      <div class="open"><h2>An engine you can forget is there.</h2><p class="quiet">Most of the day your containers are waiting for you. So the engine spends most of the day doing nothing, and takes almost nothing to do it.</p></div>
-      <div class="four">
-        <div><b class="big">114 MB</b><p>with the engine up, before your containers.</p></div>
-        <div><b class="big">14 MB</b><p>once Postgres, Redis, nginx and the engine have all gone to sleep.</p></div>
-        <div><b class="big">Near 0%</b><p>of your processor while it waits.</p></div>
-        <div><b class="big">Under 1 s</b><p>from a stopped engine to a running container.</p></div>
+      <div class="open"><h2>How do you make an engine this small?</h2><p class="quiet">By writing the parts that usually come from somewhere else.</p></div>
+      <div class="three">
+        <div class="item"><h3>A Linux with one job</h3><p class="quiet">On a Mac, containers need a Linux to live in. We build our own 6.18 kernel with what containers need, and it starts with a single program on board: ours.</p></div>
+        <div class="item"><h3>One small machine for all of them</h3><p class="quiet">Your containers share one virtual machine. It’s handed more memory in 128 MB pieces as they need it, and when they sleep it can shut down and give back the lot.</p></div>
+        <div class="item"><h3>The first connection waits</h3><p class="quiet">The engine keeps a sleeping container’s port open. It holds the connection, boots Linux if it has to, starts the container, checks that it answers, and lets you through.</p></div>
+        <div class="item"><h3>Our own disk formatter</h3><p class="quiet">The Mac can’t make a Linux disk by itself, so there’s a small Rust library in the engine that writes one.</p></div>
+        <div class="item"><h3>Straight to macOS</h3><p class="quiet">It starts its machine with the virtualisation that’s built into macOS, through a helper of 257 KB. No other virtual machine software to install.</p></div>
+        <div class="item"><h3>It leaves when it’s done</h3><p class="quiet">With nothing running and no port to hold, even the engine’s own process ends. The next docker command brings it back.</p></div>
       </div>
-      <p class="small"><a href="/how-we-measure/">How we measure</a></p>
+      <p class="small"><a href="https://github.com/doze-dev/doze-containers/blob/main/docs/architecture.md">How it’s built</a>, in full, beside the code. It’s open source, under Apache 2.0.</p>
     </div>
   </section>
 

@@ -1,6 +1,7 @@
 ---
 import Dzc from "../components/Dzc.astro";
 import Get from "../components/Get.astro";
+import Open from "../components/Open.astro";
 import Look from "../components/Look.astro";
 import Shot from "../components/Shot.astro";
 import Story from "../components/Story.astro";
@@ -33,6 +34,17 @@ const looks = [
 // One line, five days: Monday knots, Tuesday waits, Wednesday goes round twice, Thursday is a scribble, Friday gets there.
 const tangle = "M0,190 C40,190 60,185 90,185 C165,185 160,70 105,70 C50,70 45,200 130,195 C185,190 195,130 235,130 L372,130 C430,130 440,205 500,205 C575,205 565,60 505,60 C440,60 440,215 520,212 C600,208 590,95 535,98 C485,102 500,185 580,180 C640,175 640,40 690,45 C745,50 660,225 705,228 C755,230 715,55 760,60 C800,66 730,205 780,205 C840,205 830,130 890,130 L992,130";
 // The shop on 26 December 2026, as the app counts it: see /how-we-measure/.
+// Read from the app itself, 27 December 2026: see /how-we-measure/.
+const proof = `$ cd doze.app/Contents/MacOS
+$ stat -f %z doze-app
+21216352
+$ ls -l doze | awk '{print $9, $10, $11}'
+doze -> doze-app
+$ otool -L doze-app | grep -ciE 'webkit|electron'
+0
+$ otool -L doze-app | grep -oE '(AppKit|Metal) '
+AppKit
+Metal`;
 const weight: [number, string, string][] = [
   [344, "ink", "The shop’s services, Kafka and AWS"],
   [278, "violet", "The container engine and both databases"],
@@ -47,6 +59,7 @@ const weight: [number, string, string][] = [
         <div class="text">
           <p class="lead">doze is a fast, light home for local development. It runs your code with a <b>Docker-compatible container engine</b>, a <b>Kafka broker</b> and the <b>AWS APIs</b>, wakes each part when you need it, and lets it rest when you don’t.</p>
           <div class="row"><a class="btn" href="/download/">Get doze</a><a class="btn soft" href="/platform/">How it works</a></div>
+          <p class="small"><b>Free and open source.</b> Native, and written in Rust. <a href="#open">Read the code</a></p>
         </div>
       </div>
       <Story />
@@ -128,12 +141,26 @@ const weight: [number, string, string][] = [
     </div>
   </section>
 
+  <section class="on-paper">
+    <div class="w stack">
+      <div class="open"><h2>One 21 MB file. No browser inside.</h2><p>doze is a native program, written in Rust. No Electron, no web view. The window, the <code>doze</code> command and the part that works in the background are all that one file. The container engine sits beside it.</p></div>
+      <div class="half native">
+        <div class="text wide">
+          <div class="item"><h3>Drawn by your graphics chip</h3><p>On a Mac, every window is painted through Metal, straight to the screen. There’s no web page underneath.</p></div>
+          <div class="item"><h3>Nothing to install first</h3><p>doze itself needs no Node, no Java and no Python. What you download is what runs.</p></div>
+          <div class="item"><h3>Rust, from the window to the containers</h3><p>We wrote the app, the container engine, the Kafka broker and the AWS APIs ourselves, in Rust. That’s how they stay this small.</p></div>
+        </div>
+        <div class="text"><pre class="term session" set:text={proof} /><p class="small">Once you have doze, you can check this yourself.</p></div>
+      </div>
+    </div>
+  </section>
+
   <section class="on-violet part">
     <div class="w side">
       <div class="text">
-        <h2>Containers that rest when you do.</h2>
-        <p>doze has its own Docker-compatible engine, written to be small. Keep the docker command you know, your compose files and your images.</p>
-        <p>Containers sleep when nobody needs them, and then so does the engine. In doze, two projects that both need Postgres can share one.</p>
+        <h2>Containers in 10 MB. Linux included.</h2>
+        <p>doze has its own Docker-compatible engine. The download holds the engine, a terminal view and a Linux kernel we build for it. A third of a second after you ask, that Linux is up and your container is running.</p>
+        <p>Keep the docker command you know, your compose files and your images. What nobody needs goes to sleep, and then so does the engine.</p>
         <p>Happiest in a terminal? The engine works there by itself, with a view of its own.</p>
         <a class="btn" href="/containers/">doze-containers</a>
       </div>
@@ -176,6 +203,7 @@ const weight: [number, string, string][] = [
     </div>
   </section>
 
+  <Open />
   <Get />
 </Page>
 
@@ -195,6 +223,7 @@ const weight: [number, string, string][] = [
   .measure { max-width: 44em; } .narrow { max-width: 14em; } .wide { justify-items: stretch; }
   .belief { padding-block: clamp(88px, 12vw, 190px); } .belief .text { gap: clamp(24px, 3vw, 44px); }
   .weight { display: flex; min-height: clamp(120px, 12vw, 170px); border-radius: 14px; overflow: hidden; } .weight div { flex-basis: 0; padding: clamp(12px, 1.6vw, 22px); display: flex; flex-direction: column; justify-content: space-between; gap: 18px; } .weight span { font-size: clamp(14px, 1.3vw, 18px); line-height: 1.25; } .weight b { font-size: clamp(20px, 2.6vw, 38px); letter-spacing: -.03em; line-height: 1; white-space: nowrap; }
+  .native { align-items: start; }
   .part { padding-block: clamp(56px, 7vw, 100px); }
   @media (max-width: 560px) { .days { grid-template-columns: minmax(0, 1fr); gap: 10px; } .days div { display: grid; grid-template-columns: 6.4em 1fr; align-items: baseline; } .days p { margin: 0; font-size: 16px; } }
 </style>
