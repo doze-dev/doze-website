@@ -1,0 +1,32 @@
+---
+// One part of a module: a block (example, settings, blocks inside it) or something it does.
+import Args from "../../../../components/Args.astro";
+import Module from "../../../../layouts/Module.astro";
+import { guides, type Part } from "../../../../data/modules";
+import { groups, services } from "../../../../data/aws-services";
+import { inline } from "../../../../lib/md";
+import { type Module as M, modules } from "../../../../lib/modules";
+export const getStaticPaths = () => modules.flatMap((m) => guides[m.name].groups.flatMap((g) => g.parts).map((part) => ({ params: { name: m.name, part: part.id }, props: { m, part } })));
+const { m, part } = Astro.props as { m: M; part: Part };
+const block = part.block ? m.schema.blocks.find((b) => b.name === part.id) : undefined;
+---
+<Module m={m} here={part.id} title={`${part.block ? part.id : part.title} · ${m.name} module`} description={part.lead}>
+  <h1>{part.block ? <code>{part.title}</code> : part.title}</h1>
+  <p class="lead" set:html={inline(part.lead)} />
+  {part.example && <><h2 id="example">Example</h2><pre class="term">{part.example}</pre></>}
+  {(part.sections ?? []).map((s) => (<>
+    <h2>{s.h}</h2>
+    {s.say && <p set:html={inline(s.say)} />}
+    {s.code && <pre class="term">{s.code}</pre>}
+    {s.points && <table class="folds"><tbody>{s.points.map(([k, v]) => <tr><td>{k}</td><td set:html={inline(v)} /></tr>)}</tbody></table>}
+    {s.table && <table class="folds"><tbody>{s.table.map(([k, v]) => <tr><td>{k}</td><td set:html={inline(v)} /></tr>)}</tbody></table>}
+    {s.pic && <div class="win"><img src={`/media/${s.pic.src}.webp`} alt={s.pic.alt} loading="lazy" decoding="async" /></div>}
+  </>))}
+  {block && <><h2 id="settings">Settings</h2>{block.args.length + block.blocks.length === 0 && <p>None.</p>}<Args module={m.name} path={block.name} args={block.args} blocks={block.blocks} /></>}
+  {part.id === "services" && groups.map((name) => (<>
+    <h2>{name}</h2>
+    <table class="folds"><tbody>{Object.entries(services).filter(([, s]) => s.group === name).map(([id, s]) => <tr><td><a href={`/cloud/aws/${id}/`}>{s.short}</a></td><td>{s.say}</td></tr>)}</tbody></table>
+  </>))}
+  {part.id === "services" && <p>Every operation, and what differs from AWS: <a href="/cloud/aws/">AWS coverage</a>.</p>}
+  {part.service && <p>More about the service itself: <a href={`/cloud/aws/${part.service}/`}>{services[part.service].short} on your laptop</a>.</p>}
+</Module>

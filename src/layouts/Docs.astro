@@ -1,0 +1,94 @@
+---
+// A documentation page: the menu, the words, and what is on this page. The menu is src/docs/menu.ts and nowhere else.
+import { getCollection } from "astro:content";
+import { at, menu as whole } from "../docs/menu";
+import Page from "./Page.astro";
+interface Props { id: string; title: string; lead: string; headings?: { slug: string; text: string }[] }
+const { id, title, lead, headings = [] } = Astro.props;
+const written = new Set((await getCollection("docs")).map((e) => e.id));
+const menu = whole.map((g) => ({ ...g, pages: g.pages.filter((p) => written.has(p.id)) })).filter((g) => g.pages.length);
+const flat = menu.flatMap((g) => g.pages);
+const i = flat.findIndex((p) => p.id === id);
+const group = menu.find((g) => g.pages.some((p) => p.id === id));
+---
+<Page title={title} description={lead.replace(/`/g, "")} ground="paper">
+  <div class="on-white">
+    <div class="w docs">
+      <aside>
+        <div class="find"><input type="search" placeholder="Search the docs" aria-label="Search the docs" data-find autocomplete="off" /><kbd>/</kbd><ol data-found hidden></ol></div>
+        <details class="menu" data-menu open>
+          <summary>{group?.name}: {title}</summary>
+          <nav aria-label="Docs">{menu.map((g) => (
+            <details open={g === group}><summary>{g.name}</summary>{g.pages.map((p) => <a href={at(p.id)} aria-current={p.id === id ? "page" : undefined}>{p.label}</a>)}</details>
+          ))}</nav>
+        </details>
+      </aside>
+      <article class="prose">
+        <p class="where">{group?.name}</p>
+        <h1>{title}</h1>
+        <p class="lead">{lead.split("`").map((t, n) => (n % 2 ? <code>{t}</code> : t))}</p>
+        <slot />
+        <nav class="turn" aria-label="Next and previous">
+          {i > 0 && <a href={at(flat[i - 1].id)}><small>Before</small>{flat[i - 1].label}</a>}
+          {flat[i + 1] && <a class="next" href={at(flat[i + 1].id)}><small>Next</small>{flat[i + 1].label}</a>}
+        </nav>
+      </article>
+      {headings.length > 1 && <nav class="here" aria-label="On this page"><b>On this page</b>{headings.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}</nav>}
+    </div>
+  </div>
+</Page>
+<style is:global>
+  .docs { display: grid; grid-template-columns: 262px minmax(0, 1fr) 200px; gap: clamp(28px, 4vw, 64px); padding-block: clamp(30px, 4vw, 56px) 110px; align-items: start; }
+  .docs > aside, .docs > .here { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; }
+  .docs .find { position: relative; } .docs .find input { width: 100%; font: 400 16px/1 var(--sans); padding: 12px 40px 12px 14px; border: 1px solid #1a101640; border-radius: 9px; background: #fff; color: var(--ink); } .docs .find kbd { position: absolute; right: 12px; top: 10px; font: 13px/1.5 var(--mono); color: #6b5a64; border: 1px solid #1a101626; border-radius: 5px; padding: 0 6px; }
+  .docs .find ol { list-style: none; padding: 6px; margin: 6px 0 0; border: 1px solid #1a101626; border-radius: 10px; background: #fff; display: grid; gap: 2px; } .docs .find ol[hidden] { display: none; } .docs .find li a { display: block; padding: 8px 10px; border-radius: 7px; text-decoration: none; font-size: 15px; line-height: 1.35; } .docs .find li small { display: block; color: #6b5a64; } .docs .find li a:hover, .docs .find li a:focus { background: var(--amber); }
+  .docs .menu { margin-top: 14px; } .docs .menu > summary { display: none; } .docs .menu nav details > summary { cursor: pointer; font-weight: 700; font-size: 16px; padding: 9px 10px; border-radius: 8px; } .docs .menu nav details > summary:hover { background: #f6f1ec; } .docs .menu nav details { margin-bottom: 2px; }
+  .docs .menu nav a { display: block; text-decoration: none; padding: 6px 12px; margin-left: 12px; border-radius: 8px; font-size: 16px; line-height: 1.35; } .docs .menu nav a:hover { background: #f6f1ec; } .docs .menu nav a[aria-current] { background: var(--amber); font-weight: 700; }
+  .docs .here { display: grid; gap: 7px; font-size: 14.5px; line-height: 1.35; } .docs .here a { text-decoration: none; color: #6b5a64; } .docs .here a:hover { color: var(--ink); text-decoration: underline; }
+  .docs .prose { max-width: 46em; font-size: 18px; } .docs .where { color: #6b5a64; font-size: 16px; margin: 0; } .docs h1 { font-size: clamp(36px, 4.4vw, 60px); line-height: 1.02; margin-bottom: 6px; } .docs h2 { letter-spacing: -.025em; font-size: clamp(26px, 2.6vw, 34px); scroll-margin-top: 20px; } .docs h3 { scroll-margin-top: 20px; }
+  .docs table { font-size: 16px; width: 100%; } .docs td:first-child { min-width: 9em; } .docs td:first-child code { white-space: nowrap; } .docs :is(p, li, td, th, h2, h3) code { background: #f6f1ec; border-radius: 5px; padding: 1px 5px; overflow-wrap: anywhere; }
+  .docs blockquote { margin: 0; padding: 14px 20px; background: #fdf0df; border-radius: 10px; } .docs blockquote p { margin: 0; } .docs blockquote p + p { margin-top: 10px; } .docs .prose img { border-radius: 10px; max-width: 100%; height: auto; }
+  .docs .turn { display: flex; justify-content: space-between; gap: 14px; border-top: 1px solid #1a101626; padding-top: 22px; margin-top: 36px; } .docs .turn a { text-decoration: none; font-weight: 700; } .docs .turn a:hover { text-decoration: underline; } .docs .turn small { display: block; font-weight: 400; color: #6b5a64; } .docs .turn .next { margin-left: auto; text-align: right; }
+  @media (max-width: 1180px) { .docs { grid-template-columns: 250px minmax(0, 1fr); } .docs > .here { display: none; } }
+  @media (max-width: 860px) { .docs { grid-template-columns: minmax(0, 1fr); } .docs > aside { position: static; max-height: none; } .docs .menu > summary { display: block; cursor: pointer; font-weight: 700; background: #f6f1ec; border-radius: 9px; padding: 11px 14px; font-size: 16px; } .docs .menu nav { padding-top: 8px; } .docs td:first-child { white-space: normal; } .docs table { display: block; overflow-x: auto; } }
+</style>
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>("[data-menu]")!;
+  const small = matchMedia("(max-width: 860px)");
+  const fit = () => { menu.open = !small.matches; };
+  fit(); small.addEventListener("change", fit);
+  menu.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
+
+  type Part = { p: string; h: string; u: string; t: string };
+  const box = document.querySelector<HTMLInputElement>("[data-find]")!;
+  const list = document.querySelector<HTMLOListElement>("[data-found]")!;
+  let parts: Promise<Part[]> | undefined;
+  const words = (s: string) => s.toLowerCase().split(/\s+/).filter(Boolean);
+  // A word in the page's title counts most, then in the section's, then in its text; every word has to be somewhere.
+  const score = (x: Part, q: string[]) => {
+    let n = 0;
+    for (const w of q) {
+      const s = (x.p.toLowerCase().includes(w) ? 6 : 0) + (x.h.toLowerCase().includes(w) ? 9 : 0) + (x.t.toLowerCase().includes(w) ? 2 : 0);
+      if (!s) return 0;
+      n += s;
+    }
+    return n + (x.h ? 0 : 1);
+  };
+  const find = async () => {
+    const q = words(box.value);
+    list.hidden = !q.length;
+    if (!q.length) return;
+    parts ??= fetch("/docs/search.json").then((r) => r.json());
+    const all = await parts;
+    if (words(box.value).join() !== q.join()) return;
+    const best = all.map((x) => [score(x, q), x] as const).filter(([n]) => n).sort((a, b) => b[0] - a[0]).slice(0, 8);
+    list.replaceChildren(...(best.length ? best.map(([, x]) => {
+      const li = document.createElement("li"), a = document.createElement("a"), small = document.createElement("small");
+      a.href = x.u; a.textContent = x.h || x.p; small.textContent = x.h ? x.p : x.t.slice(0, 80); a.append(small); li.append(a); return li;
+    }) : [Object.assign(document.createElement("li"), { textContent: "Nothing found. Try another word." })]));
+  };
+  box.addEventListener("input", find); box.addEventListener("focus", find);
+  box.addEventListener("keydown", (e) => { if (e.key === "Enter") list.querySelector("a")?.click(); if (e.key === "Escape") { box.value = ""; list.hidden = true; box.blur(); } if (e.key === "ArrowDown") { e.preventDefault(); list.querySelector("a")?.focus(); } });
+  list.addEventListener("keydown", (e) => { const at = [...list.querySelectorAll("a")]; const n = at.indexOf(document.activeElement as HTMLAnchorElement); if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); (at[n + (e.key === "ArrowDown" ? 1 : -1)] ?? box).focus(); } });
+  document.addEventListener("keydown", (e) => { if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName ?? "")) { e.preventDefault(); box.focus(); } });
+</script>

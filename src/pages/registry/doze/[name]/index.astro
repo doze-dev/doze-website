@@ -1,0 +1,48 @@
+---
+// A module's first page: what is in it, an example, its settings, what it gives, how it starts, its limits, its releases.
+import Args from "../../../../components/Args.astro";
+import Module from "../../../../layouts/Module.astro";
+import { guides } from "../../../../data/modules";
+import { inline } from "../../../../lib/md";
+import { type Module as M, modules, newestFirst, systems } from "../../../../lib/modules";
+export const getStaticPaths = () => modules.map((m) => ({ params: { name: m.name }, props: { m } }));
+const { m } = Astro.props as { m: M };
+const g = guides[m.name];
+const versions = newestFirst(m.versions);
+const engines = versions[0].engines.length > 0;
+const packages = Object.values((m.detect.packages ?? {}) as Record<string, string[]>).flat();
+const own = [
+  ...(g.version ? [{ name: "version", type: "number", required: true, default: null, desc: g.version }] : []),
+  { name: "port", type: "number", required: false, default: String(m.port), desc: "The port it answers on." },
+  { name: "sleep", type: "text", required: false, default: "2m", desc: "How long it may sit unused before it sleeps, or \"never\"." },
+  ...m.schema.args,
+];
+---
+<Module m={m} here="" title={`${m.name} module`} description={`The ${m.name} module for doze: ${g.does} Every block, setting and release.`}>
+  <p class="lead">{g.what}</p>
+  <h2>What’s in it</h2>
+  <div class="has">{g.has.map(([h, p, to]) => <a href={to ? `/registry/doze/${m.name}/${to}/` : undefined}><b>{h}</b><span>{p}</span></a>)}</div>
+  <h2 id="example">Example</h2>
+  <pre class="term">{g.example}</pre>
+  <p>Then hand it to your code. That also tells doze to start the module first.</p>
+  <pre class="term">{g.use}</pre>
+  {packages.length > 0 && <p>Already use it? doze suggests this module by itself for a project with {packages.map((x, i) => <>{i > 0 && ", "}<code>{x}</code></>)}.</p>}
+  <h2 id="settings">Settings</h2>
+  <p>These go straight in the <code>module</code> block. The things you declare inside it each have a page of their own: {g.groups[0].parts.map((p, i) => <>{i > 0 && ", "}<a href={`/registry/doze/${m.name}/${p.id}/`}><code>{p.id}</code></a></>)}.</p>
+  <Args module={m.name} args={own} />
+  <h2 id="outputs">What it gives you</h2>
+  <p>Read these from another block as <code>module.&lt;name&gt;.&lt;setting&gt;</code>.</p>
+  <table class="folds"><tbody>{g.outputs.map(([k, v]) => <tr><td><code>{k}</code></td><td>{v}</td></tr>)}</tbody></table>
+  <h2 id="starting">What happens at a start</h2>
+  <table class="folds"><tbody>{g.start.map(([k, v]) => <tr><td>{k}</td><td>{v}</td></tr>)}</tbody></table>
+  <h2 id="limits">Good to know</h2>
+  <table class="folds"><tbody>{g.limits.map(([k, v]) => <tr><td>{k}</td><td>{v}</td></tr>)}</tbody></table>
+  <h2 id="releases">Releases</h2>
+  <p>A project stays on the release in its <code>doze.lock</code> until you move it with <code>doze modules upgrade {m.name}</code>. <a href="/registry/">How releases work</a></p>
+  <div class="scroll"><table><thead><tr><th>Release</th>{engines && <th>Versions</th>}<th>Needs doze</th><th>Runs on</th></tr></thead><tbody>
+    {versions.map((v) => <tr><td>{v.version}</td>{engines && <td set:html={inline(v.engines.join(", "))} />}<td>{v.doze ? `${v.doze} or later` : "any"}</td><td>{v.systems.map((s) => systems[s] ?? s).join(", ")}</td></tr>)}
+  </tbody></table></div>
+</Module>
+<style>
+  .has { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; } .has a { display: grid; gap: 4px; align-content: start; background: var(--paper); border-radius: 12px; padding: 18px; text-decoration: none; } .has a[href]:hover { background: #ece4dc; } .has span { font-size: 16px; }
+</style>

@@ -1,0 +1,45 @@
+---
+import Top from "../../components/Top.astro";
+import docker from "../../data/generated/containers.json";
+import Page from "../../layouts/Page.astro";
+import { inline } from "../../lib/md";
+// Calls refused with the same words share a row.
+const refused = [...Map.groupBy(docker.refused, (r) => r.says)].map(([says, rs]) => ({ says, calls: rs.map((r) => r.call) }));
+const own = "https://github.com/doze-dev/doze-containers/blob/main/docs/port/containers/COMPATIBILITY.md";
+---
+<Page title="Docker coverage" ground="violet" description="What doze's container engine answers of Docker's Engine API, area by area, and what it refuses.">
+  <Top ground="violet" title="What works with Docker’s tools." lead={`Docker describes its engine as a list of ${docker.all.operations} operations. doze builds ${docker.all.built} of them, answers ${docker.all.asDocker} as a single Docker machine with no swarm does, and refuses ${docker.all.refused}, saying why.`} />
+  <section class="on-white">
+    <div class="w stack">
+      <h2>Area by area</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Area</th><th class="n">Operations</th><th class="n">Built</th><th class="n">As Docker, without a swarm</th><th class="n">Refused</th></tr></thead>
+        <tbody>{docker.areas.map((a) => <tr><td>{a.area}</td><td class="n">{a.operations}</td><td class="n">{a.built}</td><td class="n">{a.asDocker}</td><td class="n">{a.refused}</td></tr>)}</tbody>
+      </table></div>
+      <p class="small"><a href={own}>Every operation, one by one</a>. The list is made from Docker’s own specification and what the engine answers.</p>
+    </div>
+  </section>
+  <section class="on-paper">
+    <div class="w half top-line">
+      <div class="text"><h2>Tools we run against it</h2><p>Each of these is run for real, and beside Docker’s own engine wherever both can do it.</p></div>
+      <ul class="facts">
+        <li>The docker command: builds, copying files in and out, and folders shared from your Mac</li>
+        <li>Docker Compose, including <code>watch</code></li>
+        <li>Testcontainers for Go. Java and Node have not been checked yet</li>
+        <li>Docker Hub, GitHub, Google, Amazon, Microsoft and Quay registries</li>
+        <li>Images built for Intel, on Apple silicon</li>
+      </ul>
+    </div>
+  </section>
+  <section class="on-white">
+    <div class="w stack">
+      <h2>What it refuses, in its own words</h2>
+      <div><table class="folds">
+        <thead><tr><th>Call</th><th>Answer</th></tr></thead>
+        <tbody>{refused.map((r) => <tr><td>{r.calls.map((c) => <code>{c}</code>)}</td><td set:html={inline(r.says)} /></tr>)}</tbody>
+      </table></div>
+      <p class="quiet">Kubernetes, Swarm and overlay networks are outside what doze is for: containers on the one computer in front of you.</p>
+    </div>
+  </section>
+</Page>
+<style>.top-line { align-items: start; } td:first-child code { display: block; }</style>

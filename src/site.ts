@@ -1,38 +1,31 @@
-// One place for the words and links every page shares.
-
+// The words and links every page shares.
 export const site = {
-  name: "doze",
   url: "https://doze-dev.com",
-  tagline: "Run your whole stack. Feel none of it.",
+  title: "doze: run your whole project on your laptop",
   description:
-    "Real databases, queues and AWS on your laptop as native processes. They wake when you call and sleep when you stop. No VM, no fans, no port chaos.",
+    "A Docker-compatible container engine, a Kafka broker and the AWS APIs in one light app. It runs them with your own code, and lets whatever you aren’t using sleep.",
   github: "https://github.com/doze-dev",
-  install: "brew install doze-dev/tap/doze",
+  install: "brew install --cask doze-dev/tap/doze",
+  /** Whether a release is there to download. Until it is, no page offers a command that would fail. */
+  released: false,
 };
-
-export type Product = {
-  id: "doze" | "aws" | "kafka";
-  name: string;
-  href: string;
-  docs: string;
-  logo: string;
-  accent: string;
-  line: string;
-};
-
-export const products: Product[] = [
-  {
-    id: "doze",
-    name: "doze",
-    href: "/doze/",
-    docs: "/docs/doze/",
-    logo: "/brand/doze.svg",
-    accent: "var(--amber)",
-    line: "Your whole stack from one file. Sleeps when you stop.",
-  },
-];
 
 export const nav = [
-  { label: "doze", href: "/doze/" },
-  { label: "Docs", href: "/docs/doze/" },
+  { label: "The platform", href: "/platform/" },
+  { label: "Containers", href: "/containers/" },
+  { label: "Kafka", href: "/broker/" },
+  { label: "AWS", href: "/cloud/" },
+  { label: "Registry", href: "/registry/" },
+  { label: "Docs", href: "/docs/" },
+];
+
+export const footer = [
+  { label: "How we measure", href: "/how-we-measure/" },
+  { label: "AWS coverage", href: "/cloud/aws/" },
+  { label: "Kafka coverage", href: "/broker/compatibility/" },
+  { label: "Docker coverage", href: "/containers/compatibility/" },
+  { label: "Security", href: "/security/" },
+  { label: "Changelog", href: "/changelog/" },
+  { label: "Brand", href: "/brand/" },
+  { label: "GitHub", href: site.github },
 ];

@@ -1,59 +1,55 @@
 ---
-// Every page outside the docs: head, header, footer, and the copy-button script.
-import "../styles/tokens.css";
+// Every page: head, header on the page's own colour, footer.
+import "@fontsource-variable/schibsted-grotesk";
+import "@fontsource-variable/jetbrains-mono";
 import "../styles/site.css";
-import DevNotice from "../components/docs/DevNotice.astro";
-import SiteFooter from "../components/SiteFooter.astro";
-import SiteHeader, { type Theme } from "../components/SiteHeader.astro";
-import { site } from "../site";
+import { footer, nav, site } from "../site";
 
 interface Props {
   title?: string;
   description?: string;
-  theme?: Theme;
-  current?: string;
-  news?: string;
-  newsHref?: string;
-  /** Show the "still in active development" strip under the header. */
-  notice?: boolean;
+  /** The colour the header stands on: the page's first section. */
+  ground?: "amber" | "violet" | "yellow" | "blue" | "green" | "paper";
 }
-const {
-  title,
-  description = site.description,
-  theme = "dark",
-  current = "none",
-  news,
-  newsHref,
-  notice = false,
-} = Astro.props;
-const fullTitle = !title ? `doze · ${site.tagline}` : /\bdoze\b/.test(title) ? title : `${title} · doze`;
-const canonical = new URL(Astro.url.pathname, site.url);
-const ground = { dark: "#140C1B", aws: "#0C1320", kafka: "#16150F", light: "#FFFAF4" }[theme];
+const { title, description = site.description, ground = "amber" } = Astro.props;
+const full = title ? `${title} · doze` : site.title;
+const here = Astro.url.pathname;
+const canonical = new URL(here, site.url);
+const colour = { amber: "#f0a24b", violet: "#b28bf7", yellow: "#ffd60a", blue: "#5bb8e8", green: "#cfeec0", paper: "#f6f1ec" }[ground];
 ---
 <!doctype html>
-<html lang="en" data-theme={theme}>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{fullTitle}</title>
+    <title>{full}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" />
-    <link rel="icon" href="/brand/doze.svg" type="image/svg+xml" />
-    <meta property="og:title" content={fullTitle} />
+    <link rel="icon" href="/brand/doze-bat.svg" type="image/svg+xml" />
+    <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content={ground} />
-    <link rel="alternate" type="application/atom+xml" title="doze changelog" href="/changelog.xml" />
+    <meta name="theme-color" content={colour} />
   </head>
-  <body style={`background:${ground}`}>
+  <body>
     <a class="skip" href="#main">Skip to content</a>
-    <SiteHeader theme={theme} current={current} news={news} newsHref={newsHref} />
-    {notice && <DevNotice tone={theme === "light" ? "light" : "dark"} />}
+    <header class={`on-${ground}`}>
+      <div class="w top">
+        <a class="name" href="/"><img src="/brand/bat-ink.svg" alt="" />doze</a>
+        <nav aria-label="Main">
+          {nav.map((n) => <a href={n.href} aria-current={here.startsWith(n.href) ? "page" : undefined}>{n.label}</a>)}
+        </nav>
+        <details>
+          <summary>Menu</summary>
+          <div>{nav.map((n) => <a href={n.href}>{n.label}</a>)}</div>
+        </details>
+        <a class="btn" href="/download/">Get doze</a>
+      </div>
+    </header>
     <main id="main"><slot /></main>
-    <SiteFooter theme={theme} />
+    <footer><div class="w"><b>doze</b>{footer.map((l) => <a href={l.href}>{l.label}</a>)}</div></footer>
     <script>import "../scripts/copy.ts";</script>
-    <script>import "../scripts/reveal.ts";</script>
   </body>
 </html>

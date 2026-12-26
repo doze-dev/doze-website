@@ -1,0 +1,58 @@
+---
+// One page per AWS API: what it looks like here, what you can do with it, and its coverage from doze-cloud's own document.
+import Shot from "../../../components/Shot.astro";
+import Top from "../../../components/Top.astro";
+import { services } from "../../../data/aws-services";
+import { shots } from "../../../data/aws-shots";
+import aws from "../../../data/generated/aws.json";
+import Page from "../../../layouts/Page.astro";
+import { md } from "../../../lib/md";
+export function getStaticPaths() {
+  return aws.apis.map((a) => ({ params: { service: a.slug }, props: { api: a } }));
+}
+const { api } = Astro.props as { api: (typeof aws.apis)[number] };
+const about = services[api.slug];
+const [first, ...rest] = shots[api.slug] ?? [];
+const near = aws.apis.filter((a) => a.slug !== api.slug && services[a.slug].group === about.group);
+// The section opens with its own bold summary line; the figures say it.
+const body = api.section.replace(/^\*\*[^\n]*\n?/, "").trim();
+---
+<Page title={`${api.api} on your laptop`} ground="blue" description={`${about.say} ${api.built} of ${api.total} ${api.api} operations, answered on your laptop.`}>
+  <Top ground="blue" class={first && "under"} title={about.head} lead={`<b>${api.api}</b> on your own laptop. ${about.say}`}>
+    <div class="row" slot="do"><a class="btn" href="/cloud/#alone">Get it</a><a class="btn soft" href="/cloud/">All of AWS</a></div>
+    {first && <Shot src={first.src} alt={first.alt} eager ratio="2880/1640" />}
+  </Top>
+
+  <section class="on-white">
+    <div class="w stack">
+      <div class="three">{about.does.map(([what, how]) => <div class="item"><h3>{what}</h3><p>{how}</p></div>)}</div>
+      {about.run && <pre class="term">$ {about.run}</pre>}
+    </div>
+  </section>
+
+  {rest.map((p) => (
+    <section class="on-ink">
+      <div class="w stack">{p.say && <h2 class="cap">{p.say}</h2>}<Shot src={p.src} alt={p.alt} ratio="2880/1640" /></div>
+    </section>
+  ))}
+
+  <section class="on-blue">
+    <div class="w stack">
+      <h2 class="cap">How much of it is there.</h2>
+      <div class="three">
+        <div><b class="big">{api.built} of {api.total}</b><p>operations are built.</p></div>
+        <div><b class="big">{api.checks === null ? "Not yet" : `${api.matches} of ${api.checks}`}</b><p>{api.checks === null ? "checked against recorded answers." : "recorded checks match real AWS exactly."}</p></div>
+      </div>
+    </div>
+  </section>
+
+  {body && <section class="on-white"><div class="w stack"><h2>Where it differs, and what isn’t built</h2><div class="md" set:html={md(body)} /><p class="quiet small">Anything else that differs from AWS is a bug. <a href="https://github.com/doze-dev/doze-cloud/issues">Tell us</a>.</p></div></section>}
+
+  <section class="on-paper">
+    <div class="w stack">
+      <h2>Next to it</h2>
+      <div class="wall">{(near.length ? near : aws.apis.filter((a) => a.slug !== api.slug)).map((a) => <a href={`/cloud/aws/${a.slug}/`}>{services[a.slug].short}</a>)}</div>
+    </div>
+  </section>
+</Page>
+<style>.cap { max-width: 18em; }</style>

@@ -1,0 +1,31 @@
+---
+import Top from "../../components/Top.astro";
+import broker from "../../data/generated/broker.json";
+import Page from "../../layouts/Page.astro";
+import { md } from "../../lib/md";
+---
+<Page title="Kafka coverage" ground="yellow" description="The Kafka versions and requests doze-broker serves, the clients it is tested with, and where it differs from Apache Kafka.">
+  <Top ground="yellow" title="Which Kafka it is." lead="The versions and requests doze-broker answers, the clients we run against it, and exactly where it differs from Apache Kafka." />
+  <section class="on-white">
+    <div class="w stack">
+      <h2>Versions</h2>
+      <p class="lead">One setting picks the release it behaves as. Each is held to what a real broker of that release offered when we recorded it.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Setting</th><th>Behaves as</th><th>Recorded from</th></tr></thead>
+        <tbody>{broker.versions.map((v) => <tr><td>{v.flag}</td><td>{v.standsFor}</td><td>{v.recorded}</td></tr>)}</tbody>
+      </table></div>
+      <div class="md" set:html={md(broker.versionNotes)} />
+    </div>
+  </section>
+  <section class="on-paper"><div class="w stack"><h2>Clients we run against it</h2><div class="md" set:html={md(broker.clients)} /></div></section>
+  <section class="on-white">
+    <div class="w stack">
+      <h2>What it answers</h2>
+      <div><table class="folds">
+        <thead><tr><th>Area</th><th>Requests, with their versions</th></tr></thead>
+        <tbody>{broker.serves.map((s) => <tr><td>{s.area}</td><td set:html={md(s.apis).replace(/^<p>|<\/p>$/g, "")} /></tr>)}</tbody>
+      </table></div>
+    </div>
+  </section>
+  <section class="on-paper"><div class="w stack"><h2>Where it differs</h2><div class="md" set:html={md(broker.differs)} /><h2 class="h25">Not supported</h2><div class="md" set:html={md(broker.notSupported)} /></div></section>
+</Page>

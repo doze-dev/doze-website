@@ -1,0 +1,120 @@
+{
+  "source": "doze up and doze status of the Market example, 2026-12-06, one Mac (proof/rename-market-2026-12-06)",
+  "date": "2026-12-06",
+  "awake": 14,
+  "resident": "381M",
+  "services": [
+    {
+      "name": "aws",
+      "kind": "Modules",
+      "engine": "aws",
+      "mem": "10M",
+      "held": "catalog, fulfilment",
+      "wake": "14ms"
+    },
+    {
+      "name": "kafka",
+      "kind": "Modules",
+      "engine": "kafka 4",
+      "mem": "10M",
+      "held": "fulfilment, identity, notifications, orders, payments, recommendations",
+      "wake": "14ms"
+    },
+    {
+      "name": "postgres",
+      "kind": "Modules",
+      "engine": "postgres 18",
+      "mem": "12M",
+      "held": "catalog, identity, orders, payments, recommendations",
+      "wake": "34ms"
+    },
+    {
+      "name": "redis",
+      "kind": "Modules",
+      "engine": "valkey 9",
+      "mem": "5M",
+      "held": "gateway, payments, recommendations",
+      "wake": "19ms"
+    },
+    {
+      "name": "mailpit",
+      "kind": "Services",
+      "engine": "service",
+      "mem": "24M",
+      "held": "notifications",
+      "wake": "59ms"
+    },
+    {
+      "name": "catalog",
+      "kind": "Apps",
+      "engine": "app",
+      "mem": "16M",
+      "held": "gateway, orders, recommendations",
+      "wake": "527ms"
+    },
+    {
+      "name": "fulfilment",
+      "kind": "Apps",
+      "engine": "app",
+      "mem": "81M",
+      "held": "gateway",
+      "wake": "1.7s"
+    },
+    {
+      "name": "gateway",
+      "kind": "Apps",
+      "engine": "app",
+      "mem": "14M",
+      "held": "storefront",
+      "wake": "382ms"
+    },
+    {
+      "name": "identity",
+      "kind": "Apps",
+      "engine": "app",
+      "mem": "17M",
+      "held": "gateway",
+      "wake": "425ms"
+    },
+    {
+      "name": "notifications",
+      "kind": "Apps",
+      "engine": "app",
+      "mem": "45M",
+      "held": "",
+      "wake": "365ms"
+    },
+    {
+      "name": "orders",
+      "kind": "Apps",
+      "engine": "app",
+      "mem": "26M",
+      "held": "fulfilment, gateway",
+      "wake": "397ms"
+    },
+    {
+      "name": "payments",
+      "kind": "Apps",
+      "engine": "app",
+      "mem": "26M",
+      "held": "",
+      "wake": "422ms"
+    },
+    {
+      "name": "recommendations",
+      "kind": "Apps",
+      "engine": "app",
+      "mem": "85M",
+      "held": "gateway",
+      "wake": "2.7s"
+    },
+    {
+      "name": "storefront",
+      "kind": "Apps",
+      "engine": "app",
+      "mem": "4M",
+      "held": "",
+      "wake": "225ms"
+    }
+  ]
+}

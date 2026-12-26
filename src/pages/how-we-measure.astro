@@ -1,0 +1,60 @@
+---
+// The method behind every figure on the site. A figure changes here and where it is shown together.
+import Top from "../components/Top.astro";
+import Page from "../layouts/Page.astro";
+const shop = [
+  ["The shop’s nine services, Kafka and AWS", "344 MB"],
+  ["The container engine, with Postgres and Valkey in it", "278 MB"],
+  ["The doze app", "243 MB"],
+  ["Kafka, of the first line", "10 MB"],
+  ["AWS, of the first line", "9 MB"],
+  ["The services of two more projects, asleep", "0 MB"],
+];
+const engine = [
+  ["Engine up, no containers, five minutes", "110 to 114 MB", "0.03 to 0.04%"],
+  ["Postgres, Redis and nginx awake, nobody using them", "244 to 293 MB", "0.3 to 0.6%"],
+  ["The same three asleep, engine kept warm", "145 MB", "0.03%"],
+  ["The same three asleep, and the engine too", "14 MB", "none measured"],
+];
+const wake = [
+  ["From a stopped engine to a container’s first output", "0.31 to 0.35 s"],
+  ["First answer from a sleeping web server", "22 to 49 ms"],
+  ["The same, when the engine was asleep as well", "220 to 253 ms"],
+  ["The same web server, already awake", "about 1 ms"],
+];
+---
+<Page title="How we measure" ground="green" description="Where every number on this site comes from: what was running, how it was read, and when.">
+  <Top ground="green" title="Where the numbers come from." lead="Every figure on this site was read from doze doing real work. Here is what was running, how we read it, and when. Yours will differ with your laptop and your project." />
+  <section class="on-white">
+    <div class="w stack">
+      <div class="open"><h2>The shop</h2><p>The example shop, awake, just after a visit. These are the figures the app itself shows: the memory each program was holding.</p></div>
+      <div class="scroll"><table><tbody>{shop.map(([k, v]) => <tr><td>{k}</td><td class="n">{v}</td></tr>)}</tbody></table></div>
+      <p class="small">25 December 2026. The first three lines add up to 865 MB. You can run <a href="https://github.com/doze-dev/doze-examples/tree/main/market">the same shop</a> and look.</p>
+    </div>
+  </section>
+  <section class="on-paper">
+    <div class="w stack">
+      <div class="open"><h2>The container engine</h2><p>Real images, left alone, and read every ten seconds. Memory is what the Mac’s Activity Monitor calls Memory. The processor figure is a share of one core.</p></div>
+      <div class="scroll"><table><thead><tr><th>What was running</th><th class="n">Memory</th><th class="n">Processor</th></tr></thead><tbody>{engine.map(([k, m, c]) => <tr><td>{k}</td><td class="n">{m}</td><td class="n">{c}</td></tr>)}</tbody></table></div>
+      <div class="scroll"><table><thead><tr><th>Waking up</th><th class="n">Time</th></tr></thead><tbody>{wake.map(([k, v]) => <tr><td>{k}</td><td class="n">{v}</td></tr>)}</tbody></table></div>
+      <p class="small">9 December 2026, engine 0.1.2, on a Mac with an M5 Max and macOS 27. A database takes longer to wake than a web server, because it has its own starting up to do. <a href="https://github.com/doze-dev/doze-containers/blob/main/docs/compare/colima.md">The method and the raw readings</a></p>
+    </div>
+  </section>
+  <section class="on-white">
+    <div class="w half top-line">
+      <div class="text"><h2>The broker</h2><p>doze-broker’s speed and memory are measured with a script anyone can run, using the same Kafka client for every broker in it.</p><p><a href="https://github.com/doze-dev/doze-broker/blob/main/docs/kafka/benchmarks.md">The results, and how to repeat them</a></p></div>
+      <div class="text"><h2>The AWS answers</h2><p>We make each call to a real AWS account, keep the answer, and compare doze-cloud’s with it. A difference counts against us, even when it’s on purpose.</p><p><a href="/cloud/aws/">Every service’s score</a></p></div>
+    </div>
+  </section>
+  <section class="on-ink">
+    <div class="w stack">
+      <h2>What we don’t claim</h2>
+      <ul class="facts measure">
+        <li>That waking takes no time. It takes a moment, and we’ve written down how long.</li>
+        <li>That awake containers use nothing. Yours use what they use. doze keeps what’s around them small.</li>
+        <li>That one laptop speaks for all of them. These are readings from one, on one day.</li>
+      </ul>
+    </div>
+  </section>
+</Page>
+<style>.top-line { align-items: start; } .measure { max-width: 44em; }</style>

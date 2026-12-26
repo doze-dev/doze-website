@@ -1,0 +1,17 @@
+---
+// Every documentation page: src/docs/<id>.md at /docs/<id>/, and start/what-doze-is.md at /docs/.
+import { getCollection, render } from "astro:content";
+import Docs from "../../layouts/Docs.astro";
+import { at, menu } from "../../docs/menu";
+export async function getStaticPaths() {
+  const all = await getCollection("docs");
+  const listed = menu.flatMap((g) => g.pages.map((p) => p.id));
+  const has = new Set(all.map((e) => e.id));
+  const wrong = [...listed.filter((id) => !has.has(id)).map((id) => `menu lists ${id}, which has no file`), ...[...has].filter((id) => !listed.includes(id)).map((id) => `${id}.md is not in the menu`)];
+  if (wrong.length && import.meta.env.PROD && !process.env.DOCS_DRAFT) throw new Error(`docs: ${wrong.join("; ")}`);
+  return all.map((entry) => ({ params: { page: at(entry.id).slice("/docs/".length).replace(/\/$/, "") || undefined }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+<Docs id={entry.id} title={entry.data.title} lead={entry.data.lead} headings={headings.filter((h) => h.depth === 2)}><Content /></Docs>

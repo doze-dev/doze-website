@@ -1,0 +1,119 @@
+---
+import Film from "../../components/Film.astro";
+import Get from "../../components/Get.astro";
+import Look from "../../components/Look.astro";
+import Shot from "../../components/Shot.astro";
+import Top from "../../components/Top.astro";
+import Ways from "../../components/Ways.astro";
+import Page from "../../layouts/Page.astro";
+const block = `module kafka "kafka" {
+  version = 4
+  port    = 9092
+
+  topic "orders.placed" { partitions = 3 }
+  topic "payments.settled" { partitions = 3 }
+}`;
+const alone = "https://github.com/doze-dev/doze-broker/releases";
+const start = `$ tar -xzf doze-broker_*.tar.gz && cd doze-broker_*/
+$ ./doze-kafka`;
+const session = `$ kcat -b 127.0.0.1:9092 -t orders.placed -P -K '|'
+ord-48210|{"customer":"asha","total":8.95}
+ord-48211|{"customer":"mateo","total":12.60}
+$ kcat -b 127.0.0.1:9092 -t orders.placed -C -e -q
+{"customer":"asha","total":8.95}
+{"customer":"mateo","total":12.60}`;
+const pages = [
+  { label: "Home", src: "kafka-home", say: "The broker at a glance, and anything that needs you now.", alt: "The broker’s home page" },
+  { label: "Topics", src: "kafka-topics", say: "Every topic, how it’s split, how much is in it, and who reads it.", alt: "The list of the shop’s topics" },
+  { label: "Messages", src: "kafka-messages", say: "Read from the start, from a time, or look for one order by its key.", alt: "The messages of one topic" },
+  { label: "Groups", src: "kafka-groups", say: "Everyone who reads, and how far behind they are.", alt: "The consumer groups, one of them behind" },
+  { label: "Live", src: "kafka-live", say: "Every request to the broker as it happens: which program, what it asked, how long it took.", alt: "The Live page listing requests as they arrive" },
+  { label: "Tail", src: "kafka-tail", say: "New messages from several topics, in one stream.", alt: "New messages from several topics arriving together" },
+  { label: "Schemas", src: "kafka-schemas", say: "The shape of each message, every version of it, and what changed between two.", alt: "The schema registry’s page" },
+  { label: "The Lab", src: "kafka-lab", say: "Practise a bad day: slow answers, errors, a dropped connection.", alt: "The Lab, with rehearsals to choose from" },
+];
+---
+<Page title="Kafka" ground="yellow" description="doze-broker is a broker for laptops that speaks the Kafka protocol. Run it by itself or as part of doze. No Java, about 10 MB of memory, and a page where you can read every message.">
+  <Top ground="yellow" class="under" title="Kafka, in 10 MB." lead="<b>doze-broker</b> is a broker we wrote for laptops. It speaks the Kafka protocol, so your code and your tools talk to it as they talk to Kafka. There’s no Java to install and nothing to tune.">
+    <div class="row" slot="do"><a class="btn" href="#alone">Get the broker</a><a class="btn soft" href="/broker/compatibility/">What it supports</a></div>
+    <Shot src="kafka-topics" eager ratio="2880/1500" alt="The broker’s own page, listing a shop’s topics, their partitions and which services read each" />
+  </Top>
+
+  <section class="on-ink">
+    <div class="w stack">
+      <div class="open"><h2>Every part of it, opened up.</h2><p class="quiet">Kafka tells you what happened. This tells you why. The full build comes with a page for each thing you’d otherwise need a command for.</p></div>
+      <Look name="The broker’s pages" items={pages} />
+    </div>
+  </section>
+
+  <section class="on-yellow">
+    <div class="w stack">
+      <div class="open"><h2>Watch it happen.</h2><p>Follow several topics at once and see each order, payment and delivery land the moment your code sends it. A real shop, at real speed.</p></div>
+      <Film src="kafka-tail" ratio="1440/900" alt="The live tail: orders, payments, deliveries and stock changes arriving one after another" />
+    </div>
+  </section>
+
+  <section class="on-paper part">
+    <div class="w side flip">
+      <div class="text"><h2>See the message.</h2><p class="lead">When something downstream goes quiet, open the topic and look. Every message, with its key, its time and what was in it. Send one yourself and watch who picks it up.</p></div>
+      <Shot src="kafka-record" bleed ratio="2420/1300" alt="One message opened, with its key, headers and its contents laid out" />
+    </div>
+  </section>
+
+  <section class="on-yellow part">
+    <div class="w side">
+      <div class="text"><h2>Find who fell behind.</h2><p class="lead">Every group of readers has a page: its members, how far each has got, and the story of its rebalances with the reason for each one.</p><p>Fixed the bug? Move the group back and let it read those messages again.</p></div>
+      <Shot src="kafka-group" bleed ratio="2420/1300" alt="One consumer group opened, with its members and how far behind it is" />
+    </div>
+  </section>
+
+  <section class="on-ink part">
+    <div class="w side flip">
+      <div class="text"><h2>Practise a bad day.</h2><p class="lead">What does your code do when the broker is slow, says no, or hangs up? In the Lab you can make it happen, watch, and stop it again.</p><p class="quiet">Each rehearsal says what it stands for in production, and which settings decide how your code copes. It never touches a stored message.</p></div>
+      <Shot src="kafka-lab" bleed ratio="2420/1300" alt="The Lab, with a slow broker being rehearsed" />
+    </div>
+  </section>
+
+  <section class="on-white">
+    <div class="w stack">
+      <div class="open"><h2>Your code won’t know the difference.</h2><p>We recorded how the real Kafka answers and hold ours to it. The clients you use today connect without a change.</p></div>
+      <div class="three">
+        <div class="item"><h3>Groups and rebalancing</h3><p>The classic kind and the new one, share groups, and Kafka Streams’ own.</p></div>
+        <div class="item"><h3>Transactions</h3><p>All or nothing across topics, with producers that never write twice.</p></div>
+        <div class="item"><h3>Compaction and retention</h3><p>Keep the last word for each key, or drop what’s old.</p></div>
+        <div class="item"><h3>Sign-in and permissions</h3><p>Users with passwords, and who may read or write what.</p></div>
+        <div class="item"><h3>Schemas</h3><p>A registry beside it that Confluent’s serializers can use: Avro, Protobuf and JSON.</p></div>
+        <div class="item"><h3>The Kafka you run</h3><p>It can behave as 1.1, 2.8, 3.9 or 4.4, to match production.</p></div>
+      </div>
+      <p class="small"><a href="/broker/compatibility/">Everything it supports, request by request</a></p>
+    </div>
+  </section>
+
+  <section class="on-yellow">
+    <div class="w stack">
+      <div class="open"><h2>Small enough to leave running.</h2><p>A broker on a laptop mostly waits. Ours waits quietly, and it’s there the moment your code asks.</p></div>
+      <div class="three">
+        <div><b class="big">10 MB</b><p>of memory, with a real shop’s topics on it.</p></div>
+        <div><b class="big">A blink</b><p>from starting to answering.</p></div>
+        <div><b class="big">No Java</b><p>One small program, and nothing beside it.</p></div>
+      </div>
+      <p class="small"><a href="/how-we-measure/">How we measure</a></p>
+    </div>
+  </section>
+
+  <Ways tool="doze-broker" ground="yellow">
+    <Fragment slot="alone">
+      <p>One program, for Mac, Linux and Windows. <a href={alone}>Download it</a>, start it, and point your code at <code>127.0.0.1:9092</code>.</p>
+      <pre class="term">{start}</pre>
+      <p>Then talk to it with the tools you have:</p>
+      <pre class="term session">{session}</pre>
+      <p>This is the broker alone: topics, groups, transactions, sign-in and permissions. The pages above, the Lab and the schema registry are in the full build. That one comes with doze, or you can <a href="https://github.com/doze-dev/doze-broker/blob/main/docs/kafka/install.md">build it yourself</a>.</p>
+    </Fragment>
+    <Fragment slot="inside">
+      <p>The full build, started when your project needs it and put to sleep when it doesn’t. Name your topics in the project’s <code>doze.hcl</code>, and everybody has the same ones from the first start.</p>
+      <pre class="term">{block}</pre>
+      <div class="row"><a class="btn" href="/platform/">See the platform</a></div>
+    </Fragment>
+  </Ways>
+  <Get />
+</Page>
