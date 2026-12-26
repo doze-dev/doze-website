@@ -88,6 +88,8 @@ footer { background: var(--ink); color: #fff; padding-block: 44px; font-size: 16
 
 @media (max-width: 860px) {
   .side, .four { grid-template-columns: minmax(0, 1fr); } .side { gap: 32px; } .four { gap: 26px; }
+  .win:not(.bleed, .dzc) { --zoom: 1.9; aspect-ratio: 1/.8 !important; } .win:not(.bleed, .dzc) > :is(img, video) { width: 190%; max-width: none; }
+  .term, .term.session, .ways .term { font-size: 13px; padding: 16px; }
   .win.bleed { --zoom: 1.5; } .win.bleed > img { width: 150%; max-width: none; }
   .under .win { --zoom: 1.65; aspect-ratio: 1/.72 !important; } .under .win > img { width: 165%; max-width: none; }
   .folds thead { display: none; } .folds td { display: block; border: 0; padding: 4px 0; } .folds tr { display: block; padding: 14px 0; border-bottom: 1px solid #1a101626; }
