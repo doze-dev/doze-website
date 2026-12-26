@@ -1,15 +1,18 @@
 ---
-// A documentation page: the menu, the words, and what is on this page. The menu is src/docs/menu.ts and nowhere else.
+// A documentation page: the menu, the words, and what is on this page. A section's own page has the section's folder as its id. The menu is src/docs/menu.ts and nowhere else.
 import { getCollection } from "astro:content";
-import { at, menu as whole } from "../docs/menu";
+import { at, menu as whole, section } from "../docs/menu";
 import Page from "./Page.astro";
 interface Props { id: string; title: string; lead: string; headings?: { slug: string; text: string }[] }
 const { id, title, lead, headings = [] } = Astro.props;
 const written = new Set((await getCollection("docs")).map((e) => e.id));
 const menu = whole.map((g) => ({ ...g, pages: g.pages.filter((p) => written.has(p.id)) })).filter((g) => g.pages.length);
 const flat = menu.flatMap((g) => g.pages);
-const i = flat.findIndex((p) => p.id === id);
-const group = menu.find((g) => g.pages.some((p) => p.id === id));
+const top = menu.find((g) => g.dir === id);
+const group = top ?? menu.find((g) => g.pages.some((p) => p.id === id));
+// A section's page comes before its first page.
+const i = top ? flat.indexOf(top.pages[0]) - 1 : flat.findIndex((p) => p.id === id);
+const [before, next] = top ? [flat[i], flat[i + 1]] : [flat[i - 1], flat[i + 1]];
 ---
 <Page title={title} description={lead.replace(/`/g, "")} ground="paper">
   <div class="on-white">
@@ -17,20 +20,20 @@ const group = menu.find((g) => g.pages.some((p) => p.id === id));
       <aside>
         <div class="find"><input type="search" placeholder="Search the docs" aria-label="Search the docs" data-find autocomplete="off" /><kbd>/</kbd><ol data-found hidden></ol></div>
         <details class="menu" data-menu open>
-          <summary>{group?.name}: {title}</summary>
+          <summary>{top ? title : `${group?.name}: ${title}`}</summary>
           <nav aria-label="Docs">{menu.map((g) => (
             <details open={g === group}><summary>{g.name}</summary>{g.pages.map((p) => <a href={at(p.id)} aria-current={p.id === id ? "page" : undefined}>{p.label}</a>)}</details>
           ))}</nav>
         </details>
       </aside>
       <article class="prose">
-        <p class="where">{group?.name}</p>
+        <p class="where"><a href="/docs/">Docs</a>{group && !top && <> / <a href={section(group.dir)}>{group.name}</a></>}</p>
         <h1>{title}</h1>
         <p class="lead">{lead.split("`").map((t, n) => (n % 2 ? <code>{t}</code> : t))}</p>
         <slot />
         <nav class="turn" aria-label="Next and previous">
-          {i > 0 && <a href={at(flat[i - 1].id)}><small>Before</small>{flat[i - 1].label}</a>}
-          {flat[i + 1] && <a class="next" href={at(flat[i + 1].id)}><small>Next</small>{flat[i + 1].label}</a>}
+          {before && <a href={at(before.id)}><small>Before</small>{before.label}</a>}
+          {next && <a class="next" href={at(next.id)}><small>Next</small>{next.label}</a>}
         </nav>
       </article>
       {headings.length > 1 && <nav class="here" aria-label="On this page"><b>On this page</b>{headings.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}</nav>}
@@ -45,7 +48,7 @@ const group = menu.find((g) => g.pages.some((p) => p.id === id));
   .docs .menu { margin-top: 14px; } .docs .menu > summary { display: none; } .docs .menu nav details > summary { cursor: pointer; font-weight: 700; font-size: 16px; padding: 9px 10px; border-radius: 8px; } .docs .menu nav details > summary:hover { background: #f6f1ec; } .docs .menu nav details { margin-bottom: 2px; }
   .docs .menu nav a { display: block; text-decoration: none; padding: 6px 12px; margin-left: 12px; border-radius: 8px; font-size: 16px; line-height: 1.35; } .docs .menu nav a:hover { background: #f6f1ec; } .docs .menu nav a[aria-current] { background: var(--amber); font-weight: 700; }
   .docs .here { display: grid; gap: 7px; font-size: 14.5px; line-height: 1.35; } .docs .here a { text-decoration: none; color: #6b5a64; } .docs .here a:hover { color: var(--ink); text-decoration: underline; }
-  .docs .prose { max-width: 46em; font-size: 18px; } .docs .where { color: #6b5a64; font-size: 16px; margin: 0; } .docs h1 { font-size: clamp(36px, 4.4vw, 60px); line-height: 1.02; margin-bottom: 6px; } .docs h2 { letter-spacing: -.025em; font-size: clamp(26px, 2.6vw, 34px); scroll-margin-top: 20px; } .docs h3 { scroll-margin-top: 20px; }
+  .docs .prose { max-width: 46em; font-size: 18px; } .docs .where { color: #6b5a64; font-size: 16px; margin: 0; } .docs .where a { text-decoration: none; } .docs .where a:hover { color: var(--ink); text-decoration: underline; } .docs h1 { font-size: clamp(36px, 4.4vw, 60px); line-height: 1.02; margin-bottom: 6px; } .docs h2 { letter-spacing: -.025em; font-size: clamp(26px, 2.6vw, 34px); scroll-margin-top: 20px; } .docs h3 { scroll-margin-top: 20px; }
   .docs table { font-size: 16px; width: 100%; } .docs td:first-child { min-width: 9em; } .docs td:first-child code { white-space: nowrap; } .docs :is(p, li, td, th, h2, h3) code { background: #f6f1ec; border-radius: 5px; padding: 1px 5px; overflow-wrap: anywhere; }
   .docs blockquote { margin: 0; padding: 14px 20px; background: #fdf0df; border-radius: 10px; } .docs blockquote p { margin: 0; } .docs blockquote p + p { margin-top: 10px; } .docs .prose img { border-radius: 10px; max-width: 100%; height: auto; }
   .docs .turn { display: flex; justify-content: space-between; gap: 14px; border-top: 1px solid #1a101626; padding-top: 22px; margin-top: 36px; } .docs .turn a { text-decoration: none; font-weight: 700; } .docs .turn a:hover { text-decoration: underline; } .docs .turn small { display: block; font-weight: 400; color: #6b5a64; } .docs .turn .next { margin-left: auto; text-align: right; }

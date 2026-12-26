@@ -3,7 +3,7 @@
 import Glance from "../../components/Glance.astro";
 import Sheet from "../../layouts/Sheet.astro";
 import { inline } from "../../lib/md";
-import { app, byKind, images, kinds, type Recipe, recipe, recipes, type Way } from "../../lib/recipes";
+import { app, byKind, images, kinds, low, type Recipe, recipe, recipes, type Way } from "../../lib/recipes";
 export const getStaticPaths = () => recipes.map((r) => ({ params: { name: r.name }, props: { r } }));
 const { r } = Astro.props as { r: Recipe };
 const label = { container: "Container", installed: "Installed on your computer" };
@@ -15,6 +15,7 @@ const kind = kinds.find(([id]) => id === r.category)![1];
 const several = r.ways.length > 1;
 const id = (w: Way) => `way-${w.way}`;
 const files = Object.keys(r.text);
+const lowPort = low(r);
 ---
 <Sheet title={`${r.title} with doze`} ground="violet" description={`${r.line} A block for doze.hcl to copy, and the line your app needs.`} lead={r.line} parts="All recipes" label="Recipes">
   <Fragment slot="trail"><a href="/recipes/">Recipes</a> / <a href={`/recipes/#${r.category.replaceAll(" ", "-")}`}>{kind}</a></Fragment>
@@ -48,6 +49,7 @@ const files = Object.keys(r.text);
   {page && <>
     <h2 id="page">Open its web page</h2>
     <p>It’s at <code>http://{page.block}.shop.doze{page.path}</code>, with your project’s name in place of <code>shop</code>. <code>doze open --console {page.block}</code> opens it too.</p>
+    {lowPort && <p>If your file says <code>names = false</code>, add <code>host_port = 8080</code> to the block <code>{lowPort}</code>. {lowPort === page.block && <>Its page is then at <code>http://localhost:8080{page.path}</code>. </>}If <a href="/docs/idea/names/#before-its-done">names aren’t set up</a> on your computer, doze picks another port by itself, and <code>doze up</code> says which.</p>}
     <Fragment set:html={r.parts.Page ?? ""} />
     {r.picture && <div class="win"><img src={`/media/recipes/${r.name}.webp`} alt={r.picture} width="2560" height="1600" loading="lazy" decoding="async" /></div>}
   </>}

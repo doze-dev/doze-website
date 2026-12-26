@@ -40,6 +40,8 @@ The blocks in the [recipes](/recipes/) have the right path. For another image, l
 
 Its name in the engine is made from the project, the block and the volume: `shop-db-data`. So if you rename any of the three, the container starts with a new, empty volume. The old one stays where it was. Where `doze up` can see that this would happen, it tells you which data it's starting without.
 
+The same goes for a block that you take out of the file: its container stops, and its data stays. If you don't want the data any more, run `doze reset` on the block *before* you take it out.
+
 To see a folder of your computer inside a container, such as a settings file, use `mount`:
 
 ```hcl
@@ -203,7 +205,7 @@ $ doze containers disk
 $ doze containers clean --dry-run
 ```
 
-The first shows what images, containers and volumes take. The second shows what could go. Cleaning removes images nothing uses; volumes go only with `--volumes`, after you type a word to confirm. In the app it's under Containers. More in [Files and disk](/docs/containers/files-and-disk/).
+The first shows what images, containers and volumes take. The second shows what could go. Cleaning removes images nothing uses; volumes go only with `--volumes`, after you type a word to confirm, and never those of a doze project. In the app it's under Containers. More in [Files and disk](/docs/containers/files-and-disk/).
 
 Backups aren't in that list. They stay in `~/.doze/backups` until you delete them.
 

@@ -152,6 +152,8 @@ If losing it matters, it would matter in production as well, so it's worth knowi
 
 `doze sleep <name>` still puts these to sleep, and `doze wake <name>` brings them back.
 
+> After a plain `doze sleep`, use `doze wake` if the project has workers. Opening its web page wakes the page and what that needs, but not a worker that waits for messages. Those would lie there until you wake it.
+
 ## Sleep, off, down
 
 | | Runs? | Does a connection wake it? | Until |

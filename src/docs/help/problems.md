@@ -121,6 +121,10 @@ An app that asks its database something every few seconds keeps both awake. [Sle
 
 Pin it for now with `doze pin api`. For good, give the block a longer `sleep = "30m"`, or `sleep = "never"`. A worker that has to be there when no one connects is a program [with no port](/docs/guides/run-your-code/#workers-with-no-port): it stays up.
 
+### After doze sleep, some of it stays asleep
+
+A connection wakes a program, and what that program needs. A worker that waits for messages gets no connections, so it sleeps on, and its work isn't done. `doze wake` brings everything back.
+
 ### It won't wake
 
 `doze status` shows why.
@@ -138,7 +142,7 @@ A cache that only keeps its data in memory loses it when it stops, and sleep sto
 
 ### My container is slow the first time
 
-The first start downloads the image, and a database also sets itself up. `doze logs db` shows it at work. That's once.
+The first start downloads the image, which can take minutes for a large one, and a database also sets itself up. That's once. `doze logs db` has something to show when the download is done and the container runs.
 
 Later, on a Mac, the first container after a long quiet time also waits for the small virtual machine to wake. If you notice it often, keep it ready for longer:
 
@@ -214,10 +218,10 @@ The Postgres image reads the user and password only when its data is empty. Chan
 
 ### My data is gone
 
-Look before you change anything. Data is kept by the volume's name, which is made of the project, the block and the volume. If one of those was renamed, the old data is still there under the old name:
+Look before you change anything. Data is kept by the volume's name, which is made of the project, the block and the volume. If one of those was renamed, the old data is still there under the old name, such as `shop-db-data`. In the app, Containers has a list of all volumes. In a terminal, use the `docker` command, [pointed at doze's engine](/docs/containers/install-alone/#the-docker-command):
 
 ```sh
-doze containers disk
+docker volume ls
 ```
 
 Put the old name back in `doze.hcl` and `doze up`. The same goes for apps and modules in a project folder that was moved or renamed; see [Moving a project's folder](/docs/idea/data/#moving-a-projects-folder). If the block has no `volume` at all, its data went with the container.

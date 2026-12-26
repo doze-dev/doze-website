@@ -1,0 +1,16 @@
+---
+// A section of the documentation at /docs/<its folder>/: what it's for, and its pages, each with the words from under
+// its own title.
+import { getCollection } from "astro:content";
+import { at, menu } from "../../docs/menu";
+import Docs from "../../layouts/Docs.astro";
+export const getStaticPaths = () => menu.map((g) => ({ params: { section: g.dir }, props: { g } }));
+const { g } = Astro.props;
+const leads = new Map((await getCollection("docs")).map((e) => [e.id, e.data.lead]));
+---
+<Docs id={g.dir} title={g.name} lead={g.about}>
+  <dl class="pages">{g.pages.filter((p) => leads.has(p.id)).map((p) => <div><dt><a href={at(p.id)}>{p.label}</a></dt><dd>{leads.get(p.id)!.split("`").map((t, n) => (n % 2 ? <code>{t}</code> : t))}</dd></div>)}</dl>
+</Docs>
+<style>
+  .pages { display: grid; margin: 14px 0 0; } .pages div { border-top: 1px solid #1a101626; padding: 16px 0; } .pages dt { font-weight: 700; font-size: 20px; } .pages dd { margin: 4px 0 0; }
+</style>

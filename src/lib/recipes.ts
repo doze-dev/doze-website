@@ -61,6 +61,9 @@ export const byKind = kinds.map(([id, label]) => ({ id, label, of: recipes.filte
 /** The images a recipe runs. */
 export const images = (r: Recipe) => [...(r.block.container ?? "").matchAll(/^\s+image\s*= "([^"]+)"/gm)].map((m) => m[1]);
 
+/** The first container's block with a port that a system keeps from its users: without names it needs a `host_port`. */
+export const low = (r: Recipe) => [...(r.block.container ?? "").matchAll(/^container "([^"]+)" \{\n([\s\S]*?)^\}/gm)].find(([, , body]) => Number(body.match(/^  port\s*= (\d+)/m)?.[1] ?? 1024) < 1024 && !/^  host_port\s*=/m.test(body))?.[1];
+
 /** The lines an app's block takes to be connected. */
 export function app(w: Way): string {
   const env = Object.entries(w.connect ?? {});
