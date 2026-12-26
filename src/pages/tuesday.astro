@@ -1,0 +1,139 @@
+---
+// One Tuesday, told twice. Each beat is a whole picture with its words (src/lib/tuesday). With the script they share
+// one screen and the scroll turns them; without it, or for people who ask for less motion, they stand one under another.
+import Page from "../layouts/Page.astro";
+import { daylight, differs, lights } from "../lib/tuesday/light";
+import { scenes } from "../lib/tuesday/scenes";
+import { first, second, turn, type Beat } from "../lib/tuesday/story";
+
+let stop = 0;
+const place = (b: Beat) => ({ ...b, at: (stop = Math.round((stop + b.gap) * 100) / 100), light: scenes[b.scene].light, art: scenes[b.scene].art(), to: scenes[b.scene].to, pan: scenes[b.scene].pan });
+const title = place({ id: "start", scene: "title", gap: 0, say: [], alt: "" });
+const days = [
+  { name: "How the day can go", beats: first.map(place) },
+  { name: "The same day, with doze", beats: [turn, ...second].map(place) },
+];
+const end = Math.round((stop + 1.45) * 100) / 100;
+const tone = Object.keys(lights).map((l) => `.film [data-light="${l}"]{${differs(l)}}`).join("");
+const look = ({ to, pan }: ReturnType<typeof place>) => [to && `--x:${to[0]}%;--y:${to[1]}%;--near:${to[2]}`, pan && `--pan:${pan}%`].filter(Boolean).join(";") || undefined;
+const facts = [
+  ["Every part has a name and an address of its own", "/docs/idea/names/"],
+  ["Parts wake when you connect to them, and sleep when you stop", "/docs/idea/sleep/"],
+  ["When something crashes, doze tells you and keeps what it said", "/docs/guides/logs-and-debugging/"],
+  ["A colleague clones the project and types one command", "/docs/guides/with-your-team/"],
+  ["The shop is our example, and you can run it", "/docs/start/the-example-shop/"],
+];
+---
+<Page title="One Tuesday, twice" ground="dawn" description="Asha has one small thing to do today, and dal to make with her mother at seven. The same Tuesday, told twice: once as it can go, and once with doze.">
+  <style is:inline set:html={`.film{${daylight}}${tone}`}></style>
+  <div class="film" data-film style={`--end:${end}`}>
+    <span class="mark" id="start" style="--at:0"></span>
+    <article class="beat title" data-at="0" data-light={title.light} style={look(title)}>
+      <figure aria-hidden="true"><svg viewBox="0 0 1000 860" preserveAspectRatio="xMidYMid slice" set:html={title.art} /></figure>
+      <div class="say">
+        <h1>One Tuesday, twice</h1>
+        <p>Asha builds an online grocer called Market.</p>
+        <p>At seven tonight her mother will ring, to teach her to make dal.</p>
+      </div>
+    </article>
+    {days.map((day) => (
+      <section class="day" aria-label={day.name}>
+        <h2 class="unseen">{day.name}</h2>
+        {day.beats.map((b) => (
+          <>
+            <span class="mark" id={b.id} style={`--at:${b.at}`}></span>
+            <article class="beat" data-at={b.at} data-light={b.light} data-scene={b.scene} style={look(b)}>
+              <figure>
+                <svg viewBox="0 0 1000 860" preserveAspectRatio="xMidYMid slice" aria-hidden="true" set:html={b.art} />
+                <figcaption class="unseen">{b.alt}</figcaption>
+              </figure>
+              <div class="say">
+                {b.time ? <h3>{b.time}</h3> : <h3 class="same">{b.say[0]}</h3>}
+                {b.say.slice(b.time ? 0 : 1).map((s) => <p set:html={s} />)}
+              </div>
+            </article>
+          </>
+        ))}
+      </section>
+    ))}
+  </div>
+  <section class="on-paper after">
+    <div class="w">
+      <h2>doze looks after your project, so your evening is yours.</h2>
+      <div class="row"><a class="btn" href="/download/">Get doze</a><a class="btn soft" href="/platform/">See what it does</a></div>
+      <div class="true">
+        <p>Asha is made up. What doze does here is real:</p>
+        <ul>{facts.map(([say, href]) => <li><a href={href}>{say}</a></li>)}</ul>
+      </div>
+    </div>
+  </section>
+</Page>
+
+<style is:global>
+  .film { position: relative; }
+  .film .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .film .day { padding: 0; }
+  .film .mark { display: block; height: 0; }
+  .beat { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: var(--wall); color: var(--ink); }
+  .beat:is([data-light="dusk"], [data-light="night"]) { color: #fff; }
+  .beat figure { position: absolute; inset: 0; transform-origin: calc(34% + var(--x, 50%) * .66) var(--y, 50%); }
+  .beat svg { position: absolute; right: 0; top: 0; width: 66%; height: 100%; overflow: visible; font-family: var(--sans); }
+  .beat svg .m { font-family: var(--mono); letter-spacing: -.02em; }
+  .beat .say { position: absolute; left: max(var(--edge), min((100vw - 1360px) / 2 + 3vw, 8.5vw)); top: 15%; width: min(26.5vw, 450px); display: grid; gap: .7em; font-size: clamp(20px, min(1.95vw, 3.4vh), 33px); line-height: 1.32; font-weight: 500; letter-spacing: -.012em; text-wrap: pretty; }
+  .beat h3 { font-size: clamp(60px, min(7.4vw, 13vh), 128px); line-height: .9; letter-spacing: -.055em; font-weight: 800; margin-bottom: .12em; }
+  .beat h1, .beat h3.same { font-size: clamp(46px, min(5.9vw, 11vh), 104px); line-height: .92; letter-spacing: -.045em; font-weight: 800; margin-bottom: .2em; }
+  .beat h3.same { margin-right: -5vw; }
+  .beat .say code { font-size: .86em; font-weight: 600; white-space: nowrap; background: var(--ink); color: #fff; border-radius: .3em; padding: .12em .42em; }
+  .samc { --skin: #f0bf9b; --skin-1: #e0a883; --skin-2: #c07f5c; --hair: #8a3d1e; --hair-2: #b85c2e; --blush: #e0705555; --lip: #a8483f; }
+  /* As they are when nothing moves */
+  .tile .on, .hour { opacity: 0; } .hour.h0 { opacity: 1; }
+  [data-scene="a9-10"] .tile .on { opacity: 1; } [data-scene="a9-10"] .tile .off { opacity: 0; }
+  .after .w { display: grid; gap: 32px; justify-items: start; } .after h2 { max-width: 13em; font-size: clamp(40px, 5.6vw, 84px); } .after .btn.soft { background: #1a101614; }
+  .true { font-size: 18px; color: var(--quiet); margin-top: clamp(20px, 4vw, 56px); display: grid; gap: 10px; } .true ul { display: flex; flex-wrap: wrap; gap: 6px 28px; } .true li a { display: inline-block; padding: 4px 0; }
+
+  /* One screen for all of them */
+  .staged .film { display: grid; height: calc(var(--end) * 100vh); height: calc(var(--end) * 100lvh); }
+  .staged .day { display: contents; }
+  .staged .mark { position: absolute; top: calc(var(--at) * 100vh); top: calc(var(--at) * 100lvh); }
+  .staged .beat { grid-area: 1 / 1; position: sticky; top: 0; opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s .7s; }
+  .staged .beat:is(.on, .past) { opacity: 1; } .staged .beat.on { visibility: visible; transition: opacity .4s ease, visibility 0s; }
+  .staged .beat figure { transition: transform .9s cubic-bezier(.4, .1, .3, 1); } .staged .beat:not(.on, .past) figure { transform: scale(1.05); } .staged .beat.past figure { transform: scale(var(--near, 1.05)); }
+  .staged .beat .say { transition: opacity .45s ease .25s, transform .6s ease .2s; opacity: 0; transform: translateY(14px); } .staged .beat.on .say { opacity: 1; transform: none; }
+  .staged .beat.past .say { transition-delay: 0s; transition-duration: .2s; transform: none; }
+  .staged [data-scene="turn"], .staged [data-scene="turn"] svg * { transition: opacity .5s, fill .5s, stroke .5s, background-color .5s, color .5s, visibility 0s; } .staged [data-scene="turn"]:not(.on) { transition: opacity .55s, visibility 0s .7s; }
+  .staged [data-scene="turn"] .say p { transition: opacity .5s; opacity: 0; } .staged [data-scene="turn"].late .say p { opacity: 1; }
+  /* Small life, only in the picture you are looking at */
+  .staged .on .steam path { animation: rise 4.5s ease-in-out infinite; } .staged .on .steam path:nth-child(2) { animation-delay: -1.6s; } .staged .on .steam path:nth-child(3) { animation-delay: -3s; }
+  .staged .on .breathe { animation: breath 4.6s ease-in-out infinite; transform-origin: 0 0; }
+  .staged .on .tail { animation: tail 5s ease-in-out infinite; transform-origin: 38px -8px; }
+  .staged .on .blink { animation: blink 5.2s 1.4s infinite; transform-box: fill-box; transform-origin: 50% 60%; }
+  .staged .on .ring { animation: ring 1.9s 1s 2; }
+  @keyframes rise { 0%, 100% { transform: translateY(5px); opacity: .5; } 50% { transform: translateY(-9px); opacity: 1; } }
+  @keyframes breath { 50% { transform: scaleY(1.035); } } @keyframes tail { 50% { transform: rotate(-9deg); } }
+  @keyframes blink { 0%, 4%, 100% { transform: none; } 2% { transform: scaleY(.1); } }
+  @keyframes ring { 0%, 50%, 100% { transform: none; } 6%, 18%, 30%, 42% { transform: rotate(2.2deg); } 12%, 24%, 36% { transform: rotate(-2.2deg); } }
+  /* Waking, and falling asleep, one after another */
+  .staged .beat .tile > * { transition: opacity .45s calc(.7s + var(--n) * .5s); }
+  .staged [data-scene="a9-10"]:not(.on, .past) .tile .on { opacity: 0; } .staged [data-scene="a9-10"]:not(.on, .past) .tile .off { opacity: 1; }
+  .staged [data-scene="a9-10"] .opens { transition: opacity .4s 1.5s; } .staged [data-scene="a9-10"]:not(.on, .past) .opens { opacity: 0; }
+  .staged [data-scene="a17-40"] .tile > * { transition-delay: calc(.9s + var(--n) * .9s); } .staged [data-scene="a17-40"]:not(.on, .past) .tile .on { opacity: 1; } .staged [data-scene="a17-40"]:not(.on, .past) .tile .off { opacity: 0; }
+  .staged .slept { transition: opacity .5s 3.4s; } .staged .beat:not(.on, .past) .slept { opacity: 0; }
+
+  /* A phone, or a page taller than wide: the picture above, the words on the front of the desk */
+  @media (max-width: 860px), (max-aspect-ratio: 1/1) {
+    .beat { background: var(--desk-2); color: #fff; } .beat:is([data-scene="13-00"], [data-scene="turn"]) { background: var(--wall); } .beat:is([data-scene="13-00"], [data-scene="turn"]) { color: var(--ink); }
+    .beat figure { inset: 0 0 auto; height: 58%; overflow: hidden; background: var(--wall); transform-origin: 50% 50%; } .beat svg { width: 100%; right: var(--pan, 0); }
+    .beat .say { top: 58%; left: 0; right: 0; width: auto; max-width: 620px; padding: clamp(18px, 3vh, 36px) var(--edge) 0; gap: .4em; font-size: clamp(19px, 2.7vh, 30px); line-height: 1.32; }
+    .beat h3 { font-size: clamp(42px, 7vh, 88px); } .beat h1, .beat h3.same { font-size: clamp(42px, 6.4vh, 84px); }
+    .staged .beat figure, .staged .beat.past figure, .staged .beat:not(.on, .past) figure { transform: none; } .staged .beat figure > svg { transition: transform .9s cubic-bezier(.4, .1, .3, 1); } .staged .beat:not(.on, .past) figure > svg, .staged .beat.past figure > svg { transform: scale(1.06); }
+  }
+</style>
+
+<script is:inline>
+  // Before the first paint, so nothing jumps.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("staged");
+</script>
+<script>
+  import { film } from "../scripts/tuesday";
+  film(document.querySelector<HTMLElement>("[data-film]")!);
+</script>
