@@ -1,0 +1,36 @@
+---
+// What the home page believes, seen from a window seat: the land goes by, there is no signal, and the shop runs.
+import { differs, daylight } from "../lib/tuesday/light";
+import { outside, seat } from "../lib/train";
+const stars = [[6, 9], [13, 22], [21, 6], [29, 15], [38, 8], [47, 19], [55, 5], [63, 13], [70, 24], [77, 8], [92, 30], [96, 10], [4, 36], [34, 28], [58, 31], [82, 36]];
+---
+<section class="train on-ink" data-train>
+  <div class="glass" aria-hidden="true">
+    {stars.map(([x, y], i) => <i class="star" style={`left:${x}%;top:${y}%;--s:${2 + (i % 3)}px`} />)}
+    <svg class="moon" viewBox="0 0 100 100"><path d="M62 8a44 44 0 1 0 30 58a36 36 0 0 1 -30 -58z" fill="#ffe9bd" /></svg>
+    {outside.map((l) => <div class="land" style={`height:${l.h}px;background-image:${l.art};--s:${l.s}s`} />)}
+  </div>
+  <div class="w say">
+    <h2 class="huge">It shouldn’t take a cloud account to run your own code.</h2>
+    <p class="lead">Your project should run on the machine in front of you: on a train, with no signal, on your first morning. That’s what we’re building.</p>
+  </div>
+  <div class="w seat"><svg viewBox="0 190 1000 640" role="img" aria-label="Asha sits by the window of a train at night. Her phone says there is no signal. On her laptop the whole shop is running." style={`${daylight};${differs("night")}`} set:html={seat()} /></div>
+</section>
+<style>
+  .train { --frame: clamp(10px, 1.3vw, 20px); position: relative; padding: clamp(18px, 2.4vw, 36px) 0 0; background: #2b1c28; overflow: clip; isolation: isolate; }
+  .glass { position: absolute; z-index: -1; inset: clamp(18px, 2.4vw, 36px) clamp(12px, 2.4vw, 36px) 0; border: var(--frame) solid #46303f; border-bottom: 0; border-radius: clamp(28px, 4vw, 60px) clamp(28px, 4vw, 60px) 0 0; overflow: hidden; background: linear-gradient(#17102b, #2a1a46 34%, #6b3460 52%, #e07f52 66%); --ground: clamp(100px, 13.4vw, 205px); }
+  .star { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: .7; }
+  .moon { position: absolute; right: 7%; top: 9%; width: clamp(44px, 6.4vw, 96px); }
+  .land { position: absolute; left: 0; bottom: var(--ground); width: calc(100% + 1600px); background-repeat: repeat-x; animation: pass var(--s) linear infinite; will-change: transform; } .land:nth-last-child(2)::after { content: ""; position: absolute; inset: 100% 0 auto; height: 220px; background: #1f1330; }
+  @keyframes pass { to { transform: translateX(-1600px); } }
+  .train[data-still] .land { animation-play-state: paused; }
+  .say { display: grid; gap: clamp(20px, 2.4vw, 36px); padding-top: clamp(56px, 7.4vw, 112px); padding-inline: calc(var(--edge) + 1.6vw); } .say h2 { max-width: 10.6em; text-shadow: 0 2px 30px #17102b88; } .say .lead { max-width: 25em; color: #fff; text-shadow: 0 1px 14px #17102b; }
+  .seat { margin-top: clamp(-110px, -7vw, -30px); } .seat svg { width: min(62%, 860px); margin-left: auto; overflow: visible; font-family: var(--sans); } .seat :global(.m) { font-family: var(--mono); letter-spacing: -.02em; }
+  @media (max-width: 1100px) { .seat { margin-top: clamp(40px, 7vw, 70px); } .seat svg { width: min(94%, 680px); margin-right: 6%; } .glass { --ground: clamp(86px, 17vw, 170px); } }
+  @media (max-width: 560px) { .say { padding-inline: calc(var(--edge) + 14px); } }
+</style>
+<script>
+  // The land only moves while somebody can see it.
+  const train = document.querySelector<HTMLElement>("[data-train]");
+  if (train) new IntersectionObserver(([e]) => train.toggleAttribute("data-still", !e.isIntersecting)).observe(train);
+</script>
