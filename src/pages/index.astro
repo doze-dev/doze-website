@@ -1,4 +1,5 @@
 ---
+import Beside from "../components/Beside.astro";
 import Dzc from "../components/Dzc.astro";
 import Get from "../components/Get.astro";
 import Open from "../components/Open.astro";
@@ -6,6 +7,7 @@ import Look from "../components/Look.astro";
 import Shot from "../components/Shot.astro";
 import Story from "../components/Story.astro";
 import Train from "../components/Train.astro";
+import { colima, kafka } from "../data/beside";
 import Page from "../layouts/Page.astro";
 
 const week = [
@@ -151,6 +153,17 @@ const weight: [number, string, string][] = [
     </div>
   </section>
 
+  <section class="on-ink">
+    <div class="w stack">
+      <div class="open"><h2>Good tools already exist. We measured ours beside them.</h2><p class="quiet">Colima and Apache Kafka are excellent, and doze wouldn’t be here without tools like them. So we ran ours next to theirs, on the same Mac, doing the same work.</p></div>
+      <div class="two">
+        <Beside pairs={[colima[0], colima[3], colima[4]]} us="doze-containers" them="Colima" />
+        <Beside pairs={[kafka[0], kafka[1], kafka[5]]} us="doze-broker" them="Apache Kafka" />
+      </div>
+      <div class="text"><p class="measure">Yes, we lose the last one on each side. A sleeping container has to wake up first, and Kafka is very good at partitions.</p><a class="btn" href="/alternatives/">So why does doze exist?</a></div>
+    </div>
+  </section>
+
   <section class="on-violet part">
     <div class="w side">
       <div class="text">
@@ -218,6 +231,7 @@ const weight: [number, string, string][] = [
   .gap { gap: 16px 36px; } .cmd { background: var(--ink); color: #fff; border-radius: 10px; padding: 14px 22px; font-size: 17px; } .cmd span { color: var(--amber); }
   .measure { max-width: 44em; } .narrow { max-width: 14em; } .wide { justify-items: stretch; }
   .weight { display: flex; min-height: clamp(120px, 12vw, 170px); border-radius: 14px; overflow: hidden; } .weight div { flex-basis: 0; padding: clamp(12px, 1.6vw, 22px); display: flex; flex-direction: column; justify-content: space-between; gap: 18px; } .weight span { font-size: clamp(14px, 1.3vw, 18px); line-height: 1.25; } .weight b { font-size: clamp(20px, 2.6vw, 38px); letter-spacing: -.03em; line-height: 1; white-space: nowrap; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 56px 72px; } .two :global(.pairs) { grid-template-columns: minmax(0, 1fr); gap: 30px; }
   .native { align-items: start; }
   .part { padding-block: clamp(56px, 7vw, 100px); }
   @media (max-width: 560px) { .days { grid-template-columns: minmax(0, 1fr); gap: 10px; } .days div { display: grid; grid-template-columns: 6.4em 1fr; align-items: baseline; } .days p { margin: 0; font-size: 16px; } }

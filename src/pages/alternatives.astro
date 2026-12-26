@@ -1,0 +1,113 @@
+---
+// The other tools: what each is good at, how ours measure beside them, and when to pick them. What is said of a tool comes from its makers' own pages.
+import Beside from "../components/Beside.astro";
+import Get from "../components/Get.astro";
+import Top from "../components/Top.astro";
+import { colima, kafka } from "../data/beside";
+import Page from "../layouts/Page.astro";
+const engines = [
+  { name: "Docker Desktop", href: "https://www.docker.com/products/docker-desktop/", good: "Docker gave us all containers, and this is the tool most teams already share. It runs on Mac, Windows and Linux, with Kubernetes and a world of extensions.", pick: "you want what everyone else has, on any computer." },
+  { name: "OrbStack", href: "https://orbstack.dev/", good: "It showed how quick and pleasant containers on a Mac can be. It runs whole Linux machines and Kubernetes too.", pick: "you’re on a Mac and want polished containers, or a Linux to live in." },
+  { name: "Colima", href: "https://github.com/abiosoft/colima", good: "Free, open source, and true to Docker: it runs the real Docker Engine in a real Ubuntu, from one short command.", pick: "you want the very engine your servers run." },
+  { name: "Kiri", href: "https://github.com/libracoder/kiri", good: "Open source and written in Rust, like doze, and by its own figures just as light: about 15 MB asleep, awake again in 0.15 seconds. It also does Windows, Kubernetes and Linux machines.", pick: "containers are all you need, and you want them small." },
+  { name: "Podman", href: "https://podman.io/", good: "Containers with no service in the background and no need for root. It taught everybody to ask for less permission.", pick: "you care most about how your containers are locked down." },
+  { name: "Rancher Desktop", href: "https://rancherdesktop.io/", good: "Containers and Kubernetes in one open source app, from SUSE, a company that has looked after Linux for decades.", pick: "Kubernetes is where your code ends up." },
+];
+const clouds = [
+  { name: "LocalStack", href: "https://www.localstack.cloud/", good: "It made AWS on a laptop a normal thing to ask for. Its fullest plan covers more than 110 services, and it’s moving into other clouds.", pick: "you need breadth, and a company behind it." },
+  { name: "AWS Emulator", href: "https://github.com/aws/aws-emulator", good: "Made by AWS itself, and open source. It covers a huge part of AWS, and publishes how closely each service matches.", pick: "you want it from the people who run the real one." },
+  { name: "Floci", href: "https://floci.io/", good: "Open source, with no account to make. It speaks for AWS, Azure, Google and Oracle, and starts real databases behind the services that need one.", pick: "your project uses more than one cloud." },
+];
+const elsewhere = [
+  ["You need Kubernetes on your laptop", "Docker Desktop, OrbStack, Rancher Desktop, Colima and Kiri all have it. doze doesn’t."],
+  ["You’re on Windows, an Intel Mac or an older macOS", "doze is for Linux, and Macs with Apple silicon. Its containers need macOS 26. Docker Desktop and Kiri run on more."],
+  ["You use an AWS service we don’t have", "We have 25, and we list every operation. The other three cover more."],
+  ["You’re testing a Kafka cluster", "How brokers fail over and copy data to each other is Kafka’s own business. Use the real one."],
+  ["You need something with years behind it", "doze is new. These tools have been through things we haven’t met yet."],
+  ["You only need one container, now and then", "Whatever you already have is fine."],
+];
+---
+<Page title="doze and the alternatives" ground="paper" description="The other tools for local development, what each does best, how doze's own measure beside them, and when to choose one of them instead.">
+  <Top title="You may not need doze." lead="There are very good tools for running things on your own computer, and we’ve learned a lot from them. Here’s what each does best, how ours compare where we’ve measured, and when we’d tell a friend to pick something else.">
+    <div class="row" slot="do"><a class="btn" href="#why">So why doze?</a><a class="btn alt" href="#elsewhere">When to choose another</a></div>
+  </Top>
+
+  <section class="on-amber" id="why">
+    <div class="w stack">
+      <h2 class="cap">So why make another one?</h2>
+      <div class="three">
+        <div class="item"><h3>Because a project is more than its containers</h3><p>There’s the code you wrote, a database or two, Kafka, a bit of AWS. Each of these tools looks after its own part, and does it well. We wanted something that looks after the project: one file, one command, everything up in the right order.</p></div>
+        <div class="item"><h3>Because most of it is waiting</h3><p>You’re using three parts of your project, and all the rest are running too. In doze every part can sleep by itself, the programs you wrote included. A request wakes the ones it needs.</p></div>
+        <div class="item"><h3>Because it should fit beside your work</h3><p>Our example shop is nine services, two databases, Kafka and AWS, and it runs in under 1 GB. To get there we had to write the engine, the broker and the AWS APIs to go together.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="on-white">
+    <div class="w stack">
+      <div class="open"><h2>If you need containers</h2><p>Six tools we’d happily recommend. <a href="/containers/">doze-containers</a> is ours, and it takes the docker command and compose files you already have.</p></div>
+      <div class="others">{engines.map((t) => <div class="item"><h3><a href={t.href}>{t.name}</a></h3><p>{t.good}</p><p class="pick"><b>Pick it when</b> {t.pick}</p></div>)}</div>
+    </div>
+  </section>
+
+  <section class="on-ink">
+    <div class="w stack">
+      <div class="open"><h2>Beside Colima, on the same Mac.</h2><p class="quiet">Same images, same work, both running at once. We did it twice, and each pair here is Colima’s best run against our worst.</p></div>
+      <Beside pairs={colima} us="doze-containers" them="Colima" />
+      <div class="half told">
+        <p><b>Where Colima wins:</b> its containers never sleep, so nginx answers at once, while ours has to wake first. If our Linux has gone to sleep too, that takes 224 ms. Keep ours awake and they answer equally fast.</p>
+        <p><b>What this doesn’t say:</b> anything about speed under load, or how complete each one is. Colima runs all of Docker’s own engine in a full Ubuntu. That’s what the memory pays for.</p>
+      </div>
+      <p class="small">9 December 2026: Colima 0.10.3, doze-containers 0.1.2, on an M5 Max. We haven’t measured the other five, so we don’t say we’re lighter than they are. <a href="https://github.com/doze-dev/doze-containers/blob/main/docs/compare/colima.md">The method, the raw readings and how to repeat it</a></p>
+    </div>
+  </section>
+
+  <section class="on-yellow">
+    <div class="w half">
+      <div class="text"><h2>If you need Kafka</h2><p><a href="https://kafka.apache.org/">Apache Kafka</a> is the real thing. More than 80 of the Fortune 100 use it, and it’s probably what your code will meet in production. <a href="https://www.redpanda.com/">Redpanda</a> speaks the same language, runs in production too, and starts a local cluster with one command.</p></div>
+      <div class="text"><p><a href="/broker/">doze-broker</a> has a smaller job: to be Kafka for one developer, on one laptop. It gives up being a cluster, and gets to be tiny.</p><p><b>Pick the others when</b> you’re testing how the cluster itself behaves, or running anything people depend on.</p></div>
+    </div>
+  </section>
+
+  <section class="on-ink">
+    <div class="w stack">
+      <div class="open"><h2>Beside Apache Kafka, on the same Mac.</h2><p class="quiet">The same client, three rounds each, taken in turn. Kafka ran with the settings its own quickstart gives you.</p></div>
+      <Beside pairs={kafka} us="doze-broker" them="Apache Kafka" />
+      <div class="half told">
+        <p><b>Where Kafka wins:</b> it creates thousands of partitions almost three times as fast.</p>
+        <p><b>What this doesn’t say:</b> that Kafka is slow. It’s built for many machines and years of data, and we’ve only measured one copy of it on a laptop.</p>
+      </div>
+      <p class="small">doze-broker 0.2.5 and Apache Kafka 4.4.0, on an M5 Max. <a href="https://github.com/doze-dev/doze-broker/blob/main/docs/kafka/benchmarks.md">Every result, and the script to run it yourself</a></p>
+    </div>
+  </section>
+
+  <section class="on-blue">
+    <div class="w stack">
+      <div class="open"><h2>If you need AWS</h2><p>Three tools with more services than ours. <a href="/cloud/">doze-cloud</a> has 25, and one habit we’re proud of: we record what the real AWS answers, check ours against it, and <a href="/cloud/aws/">publish the score for each service</a>.</p></div>
+      <div class="three">{clouds.map((t) => <div class="item"><h3><a href={t.href}>{t.name}</a></h3><p>{t.good}</p><p class="pick"><b>Pick it when</b> {t.pick}</p></div>)}</div>
+      <p class="small">No bars here: we haven’t measured these side by side yet. When we have, they’ll be on this page, whoever wins.</p>
+    </div>
+  </section>
+
+  <section class="on-paper" id="elsewhere">
+    <div class="w stack">
+      <h2 class="cap">When we’d send you elsewhere.</h2>
+      <dl class="else">{elsewhere.map(([when, then]) => <div><dt>{when}</dt><dd>{then}</dd></div>)}</dl>
+    </div>
+  </section>
+
+  <section class="on-green">
+    <div class="w half">
+      <div class="text"><h2>Or don’t choose.</h2></div>
+      <div class="text"><p class="lead">Our Kafka broker and AWS APIs each run by themselves, next to whichever container tool you already like. Keep yours, and take the part that helps.</p>
+        <p class="small">What we say about other tools comes from their makers’ own pages, read on 27 December 2026. Did we get something wrong? <a href="https://github.com/doze-dev/doze-website/issues">Tell us</a>, and we’ll put it right.</p></div>
+    </div>
+  </section>
+  <Get />
+</Page>
+<style>
+  .cap { max-width: 12em; } .btn.alt { background: #1a101614; color: var(--ink); }
+  .others { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 44px 48px; } .item h3 { font-size: 25px; letter-spacing: -.02em; } .pick { font-size: 17px; margin-top: 4px; }
+  .told { align-items: start; max-width: 74em; } .told b { color: var(--amber); }
+  .else { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 0 64px; } .else div { border-top: 1px solid #1a101633; padding: 22px 0 26px; } .else dt { font-size: 23px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; } .else dd { margin-top: 8px; }
+</style>
