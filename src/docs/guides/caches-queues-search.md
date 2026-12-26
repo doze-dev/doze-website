@@ -1,45 +1,28 @@
 ---
 title: Caches, queues and search
-lead: Blocks for Valkey, Redis, RabbitMQ, NATS, Kafka, search engines and more, with what sleeping means for each of them.
+lead: Which one to take, how your code reaches it, and what sleeping means for each of them.
 ---
 
-Each of these is one command. The name of the block and the line for your app are printed with it:
+Nearly all of these have a [recipe](/recipes/): a block to copy into `doze.hcl`, and the line for your app. The blocks for Kafka and AWS are further down. This page helps you choose, and has what's worth knowing once it runs.
 
-```sh
-$ doze add valkey
-→ container "cache"
-  …
-  use it from an app:  REDIS_URL = container.cache.url
+## Which one
 
-✓ added to doze.hcl — doze lint · doze up
-```
+| You want | Take |
+|---|---|
+| a cache, sessions, or a job library that needs Redis | [Valkey](/recipes/valkey/) or [Redis](/recipes/redis/), whichever your servers have |
+| a cache and nothing else, for code that uses Memcached | [Memcached](/recipes/memcached/) |
+| Redis commands, with more data than you want in memory | [Kvrocks](/recipes/kvrocks/) |
+| a queue of work, for code that speaks AMQP | [RabbitMQ](/recipes/rabbitmq/) |
+| quick messages between programs, kept if you like | [NATS](/recipes/nats/) |
+| topics that many programs read, each at its own pace | [Kafka](#kafka) |
+| SQS, SNS, S3 and the rest of AWS | [the `aws` module](#sqs-sns-and-other-aws-services) |
+| search in an app or a shop | [Meilisearch](/recipes/meilisearch/) |
+| search through documents and logs, with a full query language | [OpenSearch](/recipes/opensearch/) |
+| work in many steps that carries on after a crash | [Temporal](/recipes/temporal/) |
 
-| You want | `doze add` | In your app |
-|---|---|---|
-| a cache | `valkey`, `redis`, `memcached` | `container.cache.url`, `container.memcached.url` |
-| Redis commands with the data on disk | `kvrocks` | `container.store.url` |
-| a queue | `rabbitmq`, `nats` | `container.rabbitmq.url`, `container.nats.url` |
-| Kafka | `kafka` | `module.events.address` |
-| SQS, SNS, S3 and the rest of AWS | `aws` | `module.local.url` |
-| search | `meilisearch`, `opensearch` | `container.meilisearch.url`, `container.opensearch.url` |
-| long-running workflows | `temporal` | `container.temporal.address` |
-
-`doze add --dry-run nats` shows a block without writing it.
-
-## Valkey and Redis
+The address goes into your app's `env`, under the name your code reads. For a cache:
 
 ```hcl
-container "cache" {
-  image = "valkey/valkey:9"
-  port  = 6379
-  ready = exec("valkey-cli ping | grep -qE 'PONG|NOAUTH'")
-  url   = "redis://$HOST:$PORT"
-
-  volume "data" {
-    path = "/data"
-  }
-}
-
 app "api" {
   run  = "npm run dev"
   port = 3000
@@ -50,118 +33,55 @@ app "api" {
 }
 ```
 
-For Redis itself, change two words: `image = "redis:8"` and `redis-cli` in `ready`. Every Redis client works with both.
+That gives your code the address, and has the cache ready before your app starts.
 
-**What sleeping does.** Valkey and Redis write their data to the volume when they're stopped, and read it when they start. So a cache that slept still has its keys. A key with a time limit keeps to the clock: if its time passed during the sleep, it's gone.
+## What sleeping does to each
 
-**What to watch for.** Client libraries keep a connection open for as long as your app runs, so the cache is awake while the app is. When the app sleeps, the cache follows.
+| | While it sleeps |
+|---|---|
+| Valkey, Redis | The keys are on the volume, and are read again when it wakes. A key whose time ran out in between is gone |
+| Memcached | It keeps nothing on disk, so a sleep would empty it. Its recipe says `sleep = "never"`. You can take that out if an empty cache is fine |
+| Kvrocks | The data is on disk all the time |
+| RabbitMQ | A message stays if its queue is durable and the message is persistent, as in production |
+| NATS | What JetStream keeps stays. Other messages only go to programs that are connected at that moment |
+| Kafka and AWS | What they keep is on disk, and stays |
+| Meilisearch, OpenSearch | The documents and indexes stay |
+| Temporal | The workflows stay. A timer that falls due waits until it wakes |
 
-Set a size or a password through `command`:
+Client libraries keep a connection open for as long as your app runs, so a cache is awake while the app is. When the app sleeps, the cache follows.
 
-```hcl
-container "cache" {
-  image = "valkey/valkey:9"
-  port  = 6379
-  ready = exec("valkey-cli ping | grep -qE 'PONG|NOAUTH'")
-  url   = "redis://:app@$HOST:$PORT/0"
+## Valkey and Redis
 
-  command = [
-    "valkey-server",
-    "--requirepass", "app",
-    "--maxmemory", "100mb",
-    "--maxmemory-policy", "allkeys-lru",
-  ]
+Every Redis client works with both, and the two recipes differ only in the image and the name of the command in `ready`.
 
-  volume "data" {
-    path = "/data"
-  }
-}
-```
-
-The number at the end of the `url` is the database, `/0` to `/15`. Two apps can use one cache with a number each. `doze connect cache` opens a prompt; `doze connect cache <<< FLUSHALL` empties it.
-
-## Memcached
+**A password or a memory limit** goes in through `command`. Add it to the recipe's block, and put the password in the `url` too:
 
 ```hcl
-container "memcached" {
-  image = "memcached:1.6"
-  port  = 11211
-  ready = tcp()
-  url   = "memcached://$HOST:$PORT"
-  sleep = "never"
-}
+url = "redis://:app@$HOST:$PORT/0"
+
+command = [
+  "valkey-server",
+  "--requirepass", "app",
+  "--maxmemory", "100mb",
+  "--maxmemory-policy", "allkeys-lru",
+]
 ```
 
-Memcached keeps everything in memory, so each sleep would empty it. That's allowed for a cache, and `sleep = "never"` is there if you'd rather it didn't happen. Most clients want `container.memcached.address`, the host and port with nothing in front.
+For Redis, the first word is `redis-server`. When the memory is full, `allkeys-lru` throws out the keys that were used least recently.
 
-## Kvrocks
+**Two apps, one cache.** The number at the end of the address is the database, `/0` to `/15`. Give each app its own.
 
-Kvrocks answers Redis commands and keeps its data on disk, for when there's more of it than you want in memory. `doze add kvrocks` writes the block; your Redis client doesn't notice the difference.
+**To look inside**, `doze connect cache` opens a prompt. `doze connect cache <<< FLUSHALL` empties it.
 
 ## RabbitMQ
 
-```hcl
-container "rabbitmq" {
-  image = "rabbitmq:4-management"
-  port  = 5672
-  ready = tcp()
-  url   = "amqp://app:app@$HOST:$PORT"
-
-  port "web" {
-    port = 15672
-  }
-
-  env = {
-    RABBITMQ_NODENAME     = "rabbit@localhost"
-    RABBITMQ_DEFAULT_USER = "app"
-    RABBITMQ_DEFAULT_PASS = "app"
-  }
-
-  volume "data" {
-    path = "/var/lib/rabbitmq"
-  }
-}
-
-app "worker" {
-  run = "node worker.js"
-
-  env = {
-    AMQP_URL = container.rabbitmq.url
-  }
-}
-```
-
-- Keep the `RABBITMQ_NODENAME` line. RabbitMQ files its data under that name, and without the line a container made again would start with empty queues.
-- Messages survive a sleep if the queue is durable and the message is persistent, as in production.
-- The user and password are read [once, at the first start](/docs/guides/databases/#the-user-and-password-are-read-once).
-
-RabbitMQ takes messages on 5672, and has a page to manage it on 15672. The block [`port "web"`](/docs/reference/doze-hcl/#more-ports) is for the page. Open it at `http://rabbitmq.shop.doze`, or with `doze open --console rabbitmq`, and sign in as `app` with `app`. Only the images with `management` in their tag have it.
-
-For a quick look, the command line does too:
+Its web page shows the queues and what waits in them, and [the recipe](/recipes/rabbitmq/) says how to open it. For a quick look, the command line does too:
 
 ```sh
 doze containers exec shop-rabbitmq rabbitmqctl list_queues
 ```
 
 `shop-rabbitmq` is the project's name and the block's name.
-
-## NATS
-
-```hcl
-container "nats" {
-  image   = "nats:2"
-  port    = 4222
-  command = ["-js", "-sd", "/data"]
-  ready   = tcp()
-  url     = "nats://$HOST:$PORT"
-
-  volume "data" {
-    path = "/data"
-  }
-}
-```
-
-`-js` turns on JetStream, which keeps messages, and `-sd` puts them on the volume. Without JetStream, NATS hands a message to whoever is connected and forgets it, so there's nothing to keep.
 
 ## Kafka
 
@@ -215,85 +135,11 @@ app "fulfilment" {
 
 ## Search
 
-Meilisearch is small and starts in a moment:
+[Meilisearch](/recipes/meilisearch/) is small and starts in a moment. It's made for people typing into a search box, and forgives their typing mistakes.
 
-```hcl
-container "meilisearch" {
-  image = "getmeili/meilisearch:v1.60"
-  port  = 7700
-  ready = http("/health")
+[OpenSearch](/recipes/opensearch/) answers many more kinds of question, and is a much larger program. It takes a while to start, and more than a gigabyte of memory while it's up. So sleeping helps, and the longer `sleep` in its recipe saves you from waiting for it too often. If your servers run it, use it here too: the two have different query languages.
 
-  volume "data" {
-    path = "/meili_data"
-  }
-}
-
-app "api" {
-  run  = "npm run dev"
-  port = 3000
-
-  env = {
-    MEILISEARCH_URL = container.meilisearch.url
-  }
-}
-```
-
-It opens in a browser too, at `http://meilisearch.shop.doze`, with a page to try searches. To use a key, add `env = { MEILI_MASTER_KEY = "a-long-dev-key-1234" }`.
-
-OpenSearch is a much larger program:
-
-```hcl
-container "opensearch" {
-  image         = "opensearchproject/opensearch:3"
-  port          = 9200
-  ready_timeout = "2m"
-  sleep         = "15m"
-
-  ready = http("/_cluster/health?wait_for_status=yellow&timeout=1s")
-
-  env = {
-    "discovery.type"        = "single-node"
-    DISABLE_SECURITY_PLUGIN = "true"
-    OPENSEARCH_JAVA_OPTS    = "-Xms512m -Xmx512m"
-  }
-
-  volume "data" {
-    path = "/usr/share/opensearch/data"
-  }
-}
-```
-
-It takes a while to start and a good part of a gigabyte while it's up, so sleeping helps, and a longer `sleep` saves you from waiting for it too often. `OPENSEARCH_JAVA_OPTS` is the most its Java part may take.
-
-## Temporal
-
-`doze add temporal` runs Temporal's development server, with its data on a volume:
-
-```hcl
-container "temporal" {
-  image = "temporalio/temporal:1.11.0"
-  port  = 7233
-  ready = exec("temporal operator cluster health")
-  url   = "grpc://$HOST:$PORT"
-
-  command = [
-    "server", "start-dev", "--ip", "0.0.0.0",
-    "--db-filename", "/home/temporal/temporal.db",
-  ]
-
-  port "web" {
-    port = 8233
-  }
-
-  volume "data" {
-    path = "/home/temporal"
-  }
-}
-```
-
-Workers and clients use `container.temporal.address`. Its web page is at `http://temporal.shop.doze`.
-
-A Temporal worker asks for work all the time, so both stay awake while it runs.
+To search by meaning and not by words, there's [Qdrant](/recipes/qdrant/).
 
 ## Queues and sleep
 
@@ -309,6 +155,8 @@ A queue wakes when somebody connects to it. It doesn't wake the program that sho
 
 So a worker without a port stays up, and its open connection holds the queue up. That's right while you work on it, and a waste when you don't. `doze off worker` stops it until `doze on worker`, and the queue can then sleep. There's more under [Workers with no port](/docs/guides/run-your-code/#workers-with-no-port).
 
+The same goes for a Temporal worker. It asks for work all the time, so it and Temporal both stay awake while it runs.
+
 ## Anything else
 
-Any image runs. `doze add <image> <name> --port <n>` writes the start of a block. Look for the folder it keeps data in and give it a `volume`; look for a health check and put it in `ready`. [Databases](/docs/guides/databases/#any-other-database) goes through it step by step.
+Any image runs as a container. Look for the folder it keeps data in and give it a `volume`; look for a health check and put it in `ready`. [Any other database](/docs/guides/databases/#any-other-database) goes through it step by step, and it's the same for everything else.

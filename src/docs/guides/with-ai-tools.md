@@ -77,7 +77,6 @@ $ doze lint --json
 | `doze why api --json` | why it's in that state, and its last events |
 | `doze logs api --json` | the lines it printed, with their times |
 | `doze env --json` | the addresses |
-| `doze add postgres --json` | the block it wrote, and the variable for your app |
 | `doze up --dry-run --json` | what would happen, and nothing done |
 
 `run`, `connect` and `completion` have no JSON, since their output is somebody else's. The `doze containers` commands use `-o json`. `DOZE_JSON=1` in the environment turns it on for all.
@@ -105,7 +104,7 @@ $ doze lint --json
 Agents have seen little `doze.hcl`, and will guess names from Terraform or Compose. Three things keep them right:
 
 1. `doze lint` after each edit. It's instant, starts nothing, and names the line.
-2. `doze add <what>` for databases and brokers. The block it writes is known to work.
+2. The [recipes](/recipes/) for databases, queues and other tools. Tell it to copy the block from there and not to make one up: each has been started and tried.
 3. The [doze.hcl reference](/docs/reference/doze-hcl/), when it can read the web. For the two modules, `doze modules docs aws` and `doze modules docs kafka` print every setting in the terminal.
 
 Then read the change yourself, as with any code. The file runs commands on your computer.

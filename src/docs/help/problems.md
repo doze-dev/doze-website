@@ -134,7 +134,7 @@ Pin it for now with `doze pin api`. For good, give the block a longer `sleep = "
 
 ### My cache is empty after a while
 
-A cache that only keeps its data in memory loses it when it stops, and sleep stops it. Give it a [volume and saving](/docs/guides/caches-queues-search/#valkey-and-redis), or `sleep = "never"`.
+A cache that only keeps its data in memory loses it when it stops, and sleep stops it. Valkey and Redis save it if their block has a `volume`, as in [the recipe](/recipes/valkey/). For one that can't, such as Memcached, write `sleep = "never"`.
 
 ### My container is slow the first time
 

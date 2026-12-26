@@ -5,11 +5,7 @@ lead: Add one block to doze.hcl, list your buckets and queues in it, and hand it
 
 ## Add it
 
-```sh
-$ doze add aws
-```
-
-That adds a small block to the file. This is a fuller one, for a shop:
+Put a `module aws` block in `doze.hcl`. `module aws "aws" {}` is enough to have all the services. This one is for a shop, with what it needs already in it:
 
 ```hcl
 stack = "market"

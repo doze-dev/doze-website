@@ -100,7 +100,7 @@ task "migrate" {
 
 ### Versions
 
-It chooses a recent database, such as `postgres:18`. If your servers run 16, ask for that before there's data in it: take the block out and run `doze add postgres --version 16`. Its data folder has another path than 18's, and `doze add` knows that.
+It chooses a recent database, such as `postgres:18`. If your servers run 16, change that before there's data in it: write `postgres:16` in the `image` line, and `/var/lib/postgresql/data` as the volume's `path`. Up to 17, Postgres keeps its data there.
 
 ## Start it
 
@@ -126,12 +126,9 @@ You can also leave your Compose file as it is, and run it on doze's container en
 
 ## Add things later
 
-```sh
-$ doze add valkey
-$ doze add kafka
-```
+`doze.hcl` is a file you write in, like your code. When the project needs a cache, a queue or an inbox for test mail, find it in the [recipes](/recipes/), copy its block to the end of the file, and give your app the line that's shown with it. For anything that has no recipe, write a [container](/docs/reference/doze-hcl/#container) with its image.
 
-`doze add` puts one block at the end of the file and tells you the line your app needs. It knows the common databases, caches, queues and search engines. For anything else, give it an image or write a [container](/docs/reference/doze-hcl/) yourself.
+Then `doze lint`, and `doze up` starts what's new.
 
 If there already is a `doze.hcl`, `doze init` won't touch it. `doze init --force` overwrites it.
 

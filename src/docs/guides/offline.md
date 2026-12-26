@@ -37,7 +37,7 @@ What doze doesn't fetch is what your own tools fetch. `npm ci`, `go mod download
 - `https` for those names, since doze makes the certificates.
 - S3, SQS, Lambda and the rest of AWS, and Kafka. They're programs on your computer, and that's the point of them.
 - Email, which is caught and never sent.
-- `doze lint`, `doze fmt`, `doze add postgres`, and `doze modules docs` for a module you have.
+- `doze lint`, `doze fmt`, and `doze modules docs` for a module you have.
 
 ## What doesn't
 

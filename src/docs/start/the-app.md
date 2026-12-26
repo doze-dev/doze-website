@@ -11,7 +11,7 @@ It's for a Mac. On Linux you have the command, which does everything on this pag
 
 Open Doze.app, or type `doze` in a project's folder. Close the window and doze stays in the menu bar, as a small bat. Quit it altogether and your projects still keep running: they aren't part of the app.
 
-A folder dropped on the window opens as a project. If it has no `doze.hcl` yet, the app says what it found there and offers three ways to begin: set it up from the project, add one thing, or start with an empty file. Nothing starts until you say so.
+A folder dropped on the window opens as a project. If it has no `doze.hcl` yet, the app says what it found there and offers three ways to begin: set it up from the project, copy a block from the [recipes](/recipes/), or start with an empty file. Nothing starts until you say so.
 
 ## Home
 

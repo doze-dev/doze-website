@@ -3,47 +3,27 @@ title: Email
 lead: Catch every email your project sends, read it in the browser, and be sure that no customer ever gets a test message.
 ---
 
-Mailpit is a small program that accepts mail and shows it on a web page. It delivers nothing. Run it beside your app:
+Mailpit is a small program that accepts mail and shows it on a web page. It delivers nothing. [Its recipe](/recipes/mailpit/) has the block to copy into `doze.hcl`, as a container or as a program installed on your computer.
+
+Give your app its address:
 
 ```hcl
-stack = "shop"
-
-service "mailpit" {
-  run     = "./mailpit --smtp $HOST:$PORT --listen 127.0.0.1:8025"
-  port    = 1025
-  console = "http://127.0.0.1:8025"
-
-  download = {
-    mac       = "${local.mailpit}-darwin-arm64.tar.gz"
-    mac_intel = "${local.mailpit}-darwin-amd64.tar.gz"
-    linux     = "${local.mailpit}-linux-amd64.tar.gz"
-    linux_arm = "${local.mailpit}-linux-arm64.tar.gz"
-  }
-}
-
-locals {
-  github  = "https://github.com/axllent/mailpit/releases/download"
-  mailpit = "${local.github}/v1.21.8/mailpit"
-}
-
 app "api" {
   run  = "npm run dev"
   port = 3000
 
   env = {
-    SMTP_HOST = service.mailpit.host
-    SMTP_PORT = service.mailpit.port
+    SMTP_HOST = container.mailpit.host
+    SMTP_PORT = container.mailpit.port
   }
 }
 ```
 
-Send something from your app, and open `http://mailpit.shop.doze`. Your mail is there, as the reader would see it, with the plain text and the raw message beside it.
+If you took the installed one, write `service` where this page says `container`.
 
-A `service` is a program that isn't yours. doze downloads it once, writes down its checksum, and runs it like your own. `port` is where mail comes in; `console` is where its web page is. Both wake it.
+Send something from your app, and open `http://mailpit.shop.doze`, with your project's name for `shop`. Your mail is there, as the reader would see it, with the plain text and the raw message beside it.
 
-## Keep the mail
-
-This one forgets its mail when it sleeps. To keep it, give Mailpit a file: add `--database $DATA/mail.db` to the `run` line. `$DATA` is a folder doze keeps for the service. `doze reset mailpit` empties it.
+Mailpit sleeps when no mail arrives and nobody has its page open. A new message wakes it, and so does opening the page. The mail it has stays; `doze reset mailpit` empties the inbox.
 
 ## Point your code at it
 
@@ -56,38 +36,9 @@ Mailpit wants no user, no password and no TLS.
 | Rails | `config.action_mailer.smtp_settings = { address: ENV["SMTP_HOST"], port: ENV["SMTP_PORT"] }` |
 | Laravel | set `MAIL_MAILER = "smtp"`, `MAIL_HOST` and `MAIL_PORT` in the block instead |
 | Spring Boot | set `SPRING_MAIL_HOST` and `SPRING_MAIL_PORT` in the block instead |
-| Go | `smtp.SendMail(os.Getenv("SMTP_ADDR"), nil, from, to, msg)`, with `SMTP_ADDR = service.mailpit.address` |
+| Go | `smtp.SendMail(os.Getenv("SMTP_ADDR"), nil, from, to, msg)`, with `SMTP_ADDR = container.mailpit.address` |
 
 > Links in an email should open your app, so your code needs its public address. Write it out, `SITE_URL = "http://web.shop.doze"`, and don't use `app.web.url`. A mail program doesn't need the website to be awake, and a reference would hold it awake.
-
-## As a container
-
-If the rest of your project runs in containers, this may fit better. `doze add mailpit` writes it for you:
-
-```hcl
-container "mailpit" {
-  image = "axllent/mailpit:v1.35"
-  port  = 1025
-  ready = tcp()
-  url   = "smtp://$HOST:$PORT"
-
-  port "web" {
-    port = 8025
-  }
-
-  env = {
-    MP_DATABASE = "/data/mailpit.db"
-  }
-
-  volume "data" {
-    path = "/data"
-  }
-}
-```
-
-Mail comes in at 1025, and the page is the second port, `web`. Open it at `http://mailpit.shop.doze`, or with `doze open --console mailpit`. This one keeps its mail on the volume.
-
-In your app, write `container.mailpit.host` and `container.mailpit.port` where the example above says `service`.
 
 ## If you send with AWS SES
 
@@ -121,7 +72,7 @@ Use a new address for each test, `ann+${Date.now()}@example.net`, and tests don'
 
 ## Send a real one
 
-Sometimes you want to see a message in a real mailbox, on a real phone. Let a variable choose the server, with the `mailpit` block as it was:
+Sometimes you want to see a message in a real mailbox, on a real phone. Let a variable choose the server, and leave the `mailpit` block as it is:
 
 ```hcl
 variable "real" {
@@ -134,8 +85,8 @@ app "api" {
   port = 3000
 
   env = {
-    SMTP_HOST = var.real ? "smtp.example.com" : service.mailpit.host
-    SMTP_PORT = var.real ? 587 : service.mailpit.port
+    SMTP_HOST = var.real ? "smtp.example.com" : container.mailpit.host
+    SMTP_PORT = var.real ? 587 : container.mailpit.port
   }
 }
 ```

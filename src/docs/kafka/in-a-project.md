@@ -5,11 +5,7 @@ lead: Add one block to doze.hcl, list your topics in it, and hand the address to
 
 ## Add it
 
-```sh
-$ doze add kafka
-```
-
-That writes the block for you. You can also write it yourself:
+Put a `module kafka` block in `doze.hcl`. `module kafka "kafka" {}` is enough to have a broker. This one is for a shop, with its topics and two programs that use them:
 
 ```hcl
 stack = "market"
