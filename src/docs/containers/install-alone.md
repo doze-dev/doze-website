@@ -56,7 +56,7 @@ You need systemd, and x86-64 or arm64. The kernel must have cgroup v2, overlayfs
    $ sudo dnf install ./doze-containers-<version>-1.x86_64.rpm
    ```
 
-   From the tar file, run `dzc install` instead. It asks for your password once.
+   From the tar file, unpack it and run its `bin/dzc install --from <the tar file>` instead. It asks for your password once.
 
 3. Let yourself use it, then log out and in again. (`dzc install` does this step for you.)
 

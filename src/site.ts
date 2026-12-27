@@ -6,6 +6,8 @@ export const site = {
     "A fast, light home for local development. doze runs your code with a Docker-compatible container engine, a Kafka broker and the AWS APIs, and lets whatever you aren’t using sleep. Free, open source and written in Rust.",
   github: "https://github.com/doze-dev",
   install: "brew install --cask doze-dev/tap/doze",
+  /** Where the first release has the Mac app. */
+  app: "https://github.com/doze-dev/doze/releases/latest",
   /** Whether a release is there to download. Until it is, no page offers a command that would fail. */
   released: false,
 };
