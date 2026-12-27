@@ -2,6 +2,7 @@
 # Installs one of doze's command line tools for you alone, without a password:
 #   curl -fsSL https://doze-dev.com/install.sh | sh -s -- dzc
 #   curl -fsSL https://doze-dev.com/install.sh | sh -s -- doze-broker
+#   curl -fsSL https://doze-dev.com/install.sh | sh -s -- doze-cloud
 # It downloads the release from GitHub, checks it against the checksum written below, unpacks it to
 # ~/.local/lib and links the command in ~/.local/bin. Run it again to update. It starts nothing.
 set -eu
@@ -14,7 +15,8 @@ main() {
   case "${1:-}" in
     dzc | doze-containers) tool=doze-containers command=dzc inside=bin/dzc ;;
     doze-broker) tool=doze-broker command=doze-broker inside=doze-broker ;;
-    *) fail "say what to install: dzc or doze-broker" ;;
+    doze-cloud) tool=doze-cloud command=doze-cloud inside=doze-cloud ;;
+    *) fail "say what to install: dzc, doze-broker or doze-cloud" ;;
   esac
   [ "$(id -u)" != 0 ] || fail "run it as yourself, without sudo: it installs into your own home folder"
   [ -n "${HOME:-}" ] || fail "HOME is not set"
@@ -79,6 +81,8 @@ main() {
   if [ "$command-$system" = dzc-linux ]; then
     say "Next, to set up the engine (it asks for your password once):"
     say "  $start install --from $lib/${url##*/}"
+  elif [ "$command" = doze-cloud ]; then
+    say "Next: $start aws"
   else
     say "Next: $start"
   fi

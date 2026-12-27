@@ -38,5 +38,23 @@
         "sha256": "8d6c5f5f008d0c5f9a2e949c8b336ab9fea546fd900dfa9447b3b1e73487f44a"
       }
     }
+  },
+  "doze-cloud": {
+    "version": "0.3.17",
+    "base": "https://github.com/doze-dev/doze-cloud/releases/download/module/aws/v0.3.17",
+    "files": {
+      "darwin-arm64": {
+        "file": "doze-cloud_0.3.17_darwin_arm64.tar.gz",
+        "sha256": "13a9e92c00d1ca9c120f255f30c8ae14189f33f9a222ec868ed70ce7bc0b2198"
+      },
+      "linux-arm64": {
+        "file": "doze-cloud_0.3.17_linux_arm64.tar.gz",
+        "sha256": "c80b0f3bc52d942fdf84033948c16f45cd8906c18386345f0f6729a420444de7"
+      },
+      "linux-x86_64": {
+        "file": "doze-cloud_0.3.17_linux_amd64.tar.gz",
+        "sha256": "c9e07a0ab832931277630a0740de0dd94002ca97cf74217e9418e1f02de4b903"
+      }
+    }
   }
 }

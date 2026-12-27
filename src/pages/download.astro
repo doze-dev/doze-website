@@ -31,7 +31,7 @@ const systems = [["mac", "macOS"], ["linux", "Linux"], ["windows", "Windows"]] a
           {site.released ? (
             <div class="text"><a class="btn" href={site.app}>Download for Mac</a><p class="small">Open it and drag doze to Applications.</p></div>
           ) : (
-            <div class="text"><a class="btn" href="https://github.com/doze-dev/doze">Follow it on GitHub</a><p class="small">The first release is nearly ready. Choose Watch, then Releases, and GitHub will tell you the day it’s out. The two tools below you can have now.</p></div>
+            <div class="text"><a class="btn" href="https://github.com/doze-dev/doze">Follow it on GitHub</a><p class="small">The first release is nearly ready. Choose Watch, then Releases, and GitHub will tell you the day it’s out. The three tools below you can have now.</p></div>
           )}
         </div>
         <div class="tool">
@@ -44,7 +44,15 @@ const systems = [["mac", "macOS"], ["linux", "Linux"], ["windows", "Windows"]] a
         <div class="tool">
           <div class="text"><h2 class="h25 lockup"><img src="/brand/doze-broker.svg" alt="" width="56" height="56" />Only the Kafka broker</h2><p>One small program, <code>doze-broker</code>, with nothing beside it. For Macs with Apple silicon.</p><p class="small"><a href="/docs/kafka/alone/">How to use it</a></p></div>
           <div class="commands">
-            <Command title="One line" line={script("doze-broker")}>Then type <code>doze-broker</code>, and point your Kafka clients at <code>localhost:9092</code>.</Command>
+            <Command title="Homebrew" line="brew install doze-dev/tap/doze-broker">Then type <code>doze-broker</code>, and point your Kafka clients at <code>localhost:9092</code>.</Command>
+            <Command title="Without Homebrew" line={script("doze-broker")}>Installs under <code>~/.local</code>, and checks the download first.</Command>
+          </div>
+        </div>
+        <div class="tool">
+          <div class="text"><h2 class="h25 lockup"><img src="/brand/doze-cloud.svg" alt="" width="56" height="56" />Only the AWS APIs</h2><p>S3, SQS, DynamoDB, Lambda and more on your own computer, in one program, <code>doze-cloud</code>. For Macs with Apple silicon.</p><p class="small"><a href="/docs/aws/alone/">How to use it</a></p></div>
+          <div class="commands">
+            <Command title="Homebrew" line="brew install doze-dev/tap/doze-cloud">Then type <code>doze-cloud aws</code>. The APIs are at <code>localhost:4566</code>, and it prints the line that points your AWS tools there.</Command>
+            <Command title="Without Homebrew" line={script("doze-cloud")}>Installs under <code>~/.local</code>, and checks the download first.</Command>
           </div>
         </div>
       </div>
@@ -55,7 +63,7 @@ const systems = [["mac", "macOS"], ["linux", "Linux"], ["windows", "Windows"]] a
           {site.released ? (
             <div class="text"><a class="btn" href="https://github.com/doze-dev/doze/releases/latest">Download for Linux</a><p class="small">As a <code>.deb</code>, an <code>.rpm</code> or an archive.</p></div>
           ) : (
-            <div class="text"><a class="btn" href="https://github.com/doze-dev/doze">Follow it on GitHub</a><p class="small">The first release is nearly ready. Choose Watch, then Releases, and GitHub will tell you the day it’s out. The two tools below you can have now.</p></div>
+            <div class="text"><a class="btn" href="https://github.com/doze-dev/doze">Follow it on GitHub</a><p class="small">The first release is nearly ready. Choose Watch, then Releases, and GitHub will tell you the day it’s out. The three tools below you can have now.</p></div>
           )}
         </div>
         <div class="tool">
@@ -68,7 +76,15 @@ const systems = [["mac", "macOS"], ["linux", "Linux"], ["windows", "Windows"]] a
         <div class="tool">
           <div class="text"><h2 class="h25 lockup"><img src="/brand/doze-broker.svg" alt="" width="56" height="56" />Only the Kafka broker</h2><p>One small program, <code>doze-broker</code>, with nothing beside it. For x86-64 and Arm.</p><p class="small"><a href="/docs/kafka/alone/">How to use it</a></p></div>
           <div class="commands">
-            <Command title="One line" line={script("doze-broker")}>Then type <code>doze-broker</code>, and point your Kafka clients at <code>localhost:9092</code>.</Command>
+            <Command title="Homebrew" line="brew install doze-dev/tap/doze-broker">Then type <code>doze-broker</code>, and point your Kafka clients at <code>localhost:9092</code>.</Command>
+            <Command title="Without Homebrew" line={script("doze-broker")}>Installs under <code>~/.local</code>, and checks the download first.</Command>
+          </div>
+        </div>
+        <div class="tool">
+          <div class="text"><h2 class="h25 lockup"><img src="/brand/doze-cloud.svg" alt="" width="56" height="56" />Only the AWS APIs</h2><p>S3, SQS, DynamoDB, Lambda and more on your own computer, in one program, <code>doze-cloud</code>. For x86-64 and Arm, from Ubuntu 22.04, Debian 12 or Fedora 36.</p><p class="small"><a href="/docs/aws/alone/">How to use it</a></p></div>
+          <div class="commands">
+            <Command title="Homebrew" line="brew install doze-dev/tap/doze-cloud">Then type <code>doze-cloud aws</code>. The APIs are at <code>localhost:4566</code>, and it prints the line that points your AWS tools there.</Command>
+            <Command title="Without Homebrew" line={script("doze-cloud")}>Installs under <code>~/.local</code>, and checks the download first.</Command>
           </div>
         </div>
       </div>

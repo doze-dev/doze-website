@@ -30,7 +30,13 @@ You need Apple silicon and macOS 26.
 
 There's nothing to start and nothing to leave running. "Set up" means macOS now knows about the engine and starts it when a program connects to it. When nothing has used it for a while, it leaves again.
 
-Without Homebrew, take `doze-containers-<version>-darwin-arm64.tar.gz` from [the releases](https://github.com/doze-dev/doze-containers/releases). Fetch it with `curl`: the programs aren't notarised by Apple, so macOS refuses to open a copy that a browser downloaded.
+Without Homebrew, this installs it under `~/.local`:
+
+```sh
+$ curl -fsSL https://doze-dev.com/install.sh | sh -s -- dzc
+```
+
+Or take `doze-containers-<version>-darwin-arm64.tar.gz` from [the releases](https://github.com/doze-dev/doze-containers/releases). Fetch it with `curl`: the programs aren't notarised by Apple, so macOS refuses to open a copy that a browser downloaded.
 
 ## On Linux
 

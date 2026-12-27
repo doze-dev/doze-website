@@ -7,6 +7,8 @@ const tools = {
     files: (v: string) => ({ "darwin-arm64": `doze-containers-${v}-darwin-arm64.tar.gz`, "linux-arm64": `doze-containers-${v}-linux-arm64.tar.gz`, "linux-x86_64": `doze-containers-${v}-linux-x86_64.tar.gz` }) },
   "doze-broker": { repo: "doze-dev/doze-broker", tag: /^module\/kafka\/v(\d+\.\d+\.\d+)$/, sums: "checksums.txt",
     files: (v: string) => ({ "darwin-arm64": `doze-broker_${v}_darwin_arm64.tar.gz`, "linux-arm64": `doze-broker_${v}_linux_arm64.tar.gz`, "linux-x86_64": `doze-broker_${v}_linux_amd64.tar.gz`, "windows-x86_64": `doze-broker_${v}_windows_amd64.zip` }) },
+  "doze-cloud": { repo: "doze-dev/doze-cloud", tag: /^module\/aws\/v(\d+\.\d+\.\d+)$/, sums: "checksums.txt",
+    files: (v: string) => ({ "darwin-arm64": `doze-cloud_${v}_darwin_arm64.tar.gz`, "linux-arm64": `doze-cloud_${v}_linux_arm64.tar.gz`, "linux-x86_64": `doze-cloud_${v}_linux_amd64.tar.gz` }) },
 };
 const newer = (a: string, b: string) => Bun.semver.order(b, a);
 const out: Record<string, unknown> = {};
