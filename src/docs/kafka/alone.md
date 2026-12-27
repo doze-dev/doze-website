@@ -19,6 +19,17 @@ The broker inside is the same. The download is kept small on purpose. It accepts
 
 ## Download and run
 
+On a Mac with Apple silicon, or on Linux:
+
+```sh
+$ curl -fsSL https://doze-dev.com/install.sh | sh -s -- doze-broker
+$ doze-broker
+```
+
+Or with Homebrew, `brew install doze-dev/tap/doze-broker`.
+
+The first puts the program under `~/.local` and checks that the download is the released one. Run it again to update. On Windows, or to do it by hand:
+
 1. Pick your file from [the releases](https://github.com/doze-dev/doze-broker/releases).
 
    | System | File |

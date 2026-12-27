@@ -1,0 +1,22 @@
+---
+// One command to copy, with what it is above it and a note under it. src/scripts/copy.ts does the copying.
+interface Props { title?: string; line: string }
+const { title, line } = Astro.props;
+---
+<div class="command">
+  {title && <h4>{title}</h4>}
+  <div class="line"><pre tabindex="0"><code>{line}</code></pre><button type="button" data-copy={line} aria-live="polite">Copy</button></div>
+  {Astro.slots.has("default") && <p class="small"><slot /></p>}
+</div>
+<style>
+  .command { display: grid; gap: 10px; }
+  h4 { margin: 0; font-size: 17px; font-weight: 700; }
+  .line { display: flex; background: var(--ink); color: #fff; border-radius: 10px; overflow: hidden; }
+  pre { flex: 1; overflow-x: auto; padding: 20px 22px; font-size: 15px; line-height: 1.5; scrollbar-width: none; }
+  pre:focus-visible { outline-offset: -3px; }
+  code { font-size: inherit; }
+  button { flex: none; min-width: 92px; font: 700 16px/1 var(--sans); color: #fff; background: #3a2b34; border: 0; cursor: pointer; padding: 0 20px; }
+  button:hover { background: #503c48; }
+  button:focus-visible { outline-offset: -3px; }
+  @media (max-width: 860px) { pre { font-size: 13px; padding: 16px; } button { min-width: 76px; padding: 0 14px; } }
+</style>

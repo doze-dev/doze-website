@@ -1,29 +1,107 @@
 ---
-import Top from "../components/Top.astro";
+import Command from "../components/Command.astro";
 import Page from "../layouts/Page.astro";
+import releases from "../data/releases.json";
 import { site } from "../site";
-const engine = "brew install doze-dev/tap/doze-containers";
+
+const script = (tool: string) => `curl -fsSL ${site.url}/install.sh | sh -s -- ${tool}`;
+const broker = releases["doze-broker"];
+const engine = releases["doze-containers"];
+const systems = [["mac", "macOS"], ["linux", "Linux"], ["windows", "Windows"]] as const;
 ---
 <Page title="Get doze" description="doze for Macs with Apple silicon, and Linux. Free and open source, with no account.">
-  <Top ground="amber" title="Get doze." lead={site.released ? "Free and open source. No account, and it sends nothing home." : "The first release is nearly ready. Free and open source, with no account, and it will send nothing home."}>
-    <div class="text wide">
-      {site.released ? (
-        <><pre class="term">$ {site.install}</pre><p><a href="https://github.com/doze-dev/doze/releases">Or download it from GitHub</a></p></>
-      ) : (
-        <><a class="btn" href="https://github.com/doze-dev/doze">Follow it on GitHub</a><p class="small">Choose Watch, then Releases, and GitHub will tell you the day it’s out.</p></>
-      )}
-    </div>
-  </Top>
-  <section class="on-white">
+  <section class="lede-top on-amber">
     <div class="w stack">
-      <h2>What you’ll need</h2>
-      <div class="three">
-        <div class="item"><h3>A Mac with Apple silicon</h3><p>The app, with the command inside it. Containers need macOS 26 or later.</p></div>
-        <div class="item"><h3>Or Linux</h3><p>The command, for Intel, AMD and Arm. Containers run without a virtual machine.</p></div>
-        <div class="item"><h3>Nothing else</h3><p>No Java for Kafka and no account for AWS. Keep your docker command if you like it; doze has its own if you don’t have one.</p></div>
+      <div class="open">
+        <h1>Get doze.</h1>
+        <div class="text"><p class="lead">Free and open source, with no account. Take all of it, or only the tool you came for.</p></div>
+      </div>
+      <fieldset class="systems">
+        <legend class="skip">Your system</legend>
+        {systems.map(([id, name], i) => <label><input type="radio" name="system" value={id} checked={i === 0} />{name}</label>)}
+      </fieldset>
+    </div>
+  </section>
+
+  <section class="on-white ways-in">
+    <div class="w">
+      <div data-for="mac">
+        <div class="tool">
+          <div class="text"><h2 class="h25 lockup"><img src="/brand/doze.svg" alt="" width="56" height="56" />The app</h2><p>All of doze: your projects, their containers, Kafka and AWS, with the <code>doze</code> command inside. For Macs with Apple silicon.</p></div>
+          {site.released ? (
+            <div class="text"><a class="btn" href={site.app}>Download for Mac</a><p class="small">Open it and drag doze to Applications.</p></div>
+          ) : (
+            <div class="text"><a class="btn" href="https://github.com/doze-dev/doze">Follow it on GitHub</a><p class="small">The first release is nearly ready. Choose Watch, then Releases, and GitHub will tell you the day it’s out. The three tools below you can have now.</p></div>
+          )}
+        </div>
+        <div class="tool">
+          <div class="text"><h2 class="h25 lockup"><img src="/brand/doze-containers.svg" alt="" width="56" height="56" />Only the containers</h2><p>A Docker-compatible engine with its own command, <code>dzc</code>. Your <code>docker</code> command works with it too. For Macs with Apple silicon and macOS 26.</p><p class="small"><a href="/docs/containers/install-alone/">How to set it up</a></p></div>
+          <div class="commands">
+            <Command title="Homebrew" line="brew install doze-dev/tap/doze-containers">Then type <code>dzc</code>. The first time, it sets the engine up. It asks for no password.</Command>
+            <Command title="Without Homebrew" line={script("dzc")}>Installs under <code>~/.local</code>, and checks the download first.</Command>
+          </div>
+        </div>
+        <div class="tool">
+          <div class="text"><h2 class="h25 lockup"><img src="/brand/doze-broker.svg" alt="" width="56" height="56" />Only the Kafka broker</h2><p>One small program, <code>doze-broker</code>, with nothing beside it. For Macs with Apple silicon.</p><p class="small"><a href="/docs/kafka/alone/">How to use it</a></p></div>
+          <div class="commands">
+            <Command title="Homebrew" line="brew install doze-dev/tap/doze-broker">Then type <code>doze-broker</code>, and point your Kafka clients at <code>localhost:9092</code>.</Command>
+            <Command title="Without Homebrew" line={script("doze-broker")}>Installs under <code>~/.local</code>, and checks the download first.</Command>
+          </div>
+        </div>
+        <div class="tool">
+          <div class="text"><h2 class="h25 lockup"><img src="/brand/doze-cloud.svg" alt="" width="56" height="56" />Only the AWS APIs</h2><p>S3, SQS, DynamoDB, Lambda and more on your own computer, in one program, <code>doze-cloud</code>. For Macs with Apple silicon.</p><p class="small"><a href="/docs/aws/alone/">How to use it</a></p></div>
+          <div class="commands">
+            <Command title="Homebrew" line="brew install doze-dev/tap/doze-cloud">Then type <code>doze-cloud aws</code>. The APIs are at <code>localhost:4566</code>, and it prints the line that points your AWS tools there.</Command>
+            <Command title="Without Homebrew" line={script("doze-cloud")}>Installs under <code>~/.local</code>, and checks the download first.</Command>
+          </div>
+        </div>
+      </div>
+
+      <div data-for="linux">
+        <div class="tool">
+          <div class="text"><h2 class="h25 lockup"><img src="/brand/doze.svg" alt="" width="56" height="56" />All of doze</h2><p>Your projects, their containers, Kafka and AWS, with the <code>doze</code> command. For x86-64 and Arm.</p></div>
+          {site.released ? (
+            <div class="text"><a class="btn" href="https://github.com/doze-dev/doze/releases/latest">Download for Linux</a><p class="small">As a <code>.deb</code>, an <code>.rpm</code> or an archive.</p></div>
+          ) : (
+            <div class="text"><a class="btn" href="https://github.com/doze-dev/doze">Follow it on GitHub</a><p class="small">The first release is nearly ready. Choose Watch, then Releases, and GitHub will tell you the day it’s out. The three tools below you can have now.</p></div>
+          )}
+        </div>
+        <div class="tool">
+          <div class="text"><h2 class="h25 lockup"><img src="/brand/doze-containers.svg" alt="" width="56" height="56" />Only the containers</h2><p>A Docker-compatible engine with its own command, <code>dzc</code>, and no virtual machine. Your <code>docker</code> command works with it too. For x86-64 and Arm, with systemd.</p><p class="small"><a href="/docs/containers/install-alone/">How to set it up</a></p></div>
+          <div class="commands">
+            <Command title="One line" line={script("dzc")}>Installs under <code>~/.local</code>, and checks the download first. It ends with the one command that sets the engine up, which asks for your password.</Command>
+            <div class="text"><h4>Debian, Ubuntu, Fedora and RHEL</h4><p class="small">There’s a <code>.deb</code> and an <code>.rpm</code> in <a href={engine.base.replace("/download/", "/tag/")}>the release</a>.</p></div>
+          </div>
+        </div>
+        <div class="tool">
+          <div class="text"><h2 class="h25 lockup"><img src="/brand/doze-broker.svg" alt="" width="56" height="56" />Only the Kafka broker</h2><p>One small program, <code>doze-broker</code>, with nothing beside it. For x86-64 and Arm.</p><p class="small"><a href="/docs/kafka/alone/">How to use it</a></p></div>
+          <div class="commands">
+            <Command title="Homebrew" line="brew install doze-dev/tap/doze-broker">Then type <code>doze-broker</code>, and point your Kafka clients at <code>localhost:9092</code>.</Command>
+            <Command title="Without Homebrew" line={script("doze-broker")}>Installs under <code>~/.local</code>, and checks the download first.</Command>
+          </div>
+        </div>
+        <div class="tool">
+          <div class="text"><h2 class="h25 lockup"><img src="/brand/doze-cloud.svg" alt="" width="56" height="56" />Only the AWS APIs</h2><p>S3, SQS, DynamoDB, Lambda and more on your own computer, in one program, <code>doze-cloud</code>. For x86-64 and Arm, from Ubuntu 22.04, Debian 12 or Fedora 36.</p><p class="small"><a href="/docs/aws/alone/">How to use it</a></p></div>
+          <div class="commands">
+            <Command title="Homebrew" line="brew install doze-dev/tap/doze-cloud">Then type <code>doze-cloud aws</code>. The APIs are at <code>localhost:4566</code>, and it prints the line that points your AWS tools there.</Command>
+            <Command title="Without Homebrew" line={script("doze-cloud")}>Installs under <code>~/.local</code>, and checks the download first.</Command>
+          </div>
+        </div>
+      </div>
+
+      <div data-for="windows">
+        <div class="tool">
+          <div class="text"><h2 class="h25 lockup"><img src="/brand/doze.svg" alt="" width="56" height="56" />doze for Windows</h2><p>Your projects, their containers, Kafka and AWS.</p></div>
+          <div class="text"><p class="h25">Coming soon</p><p class="small">Watch <a href="https://github.com/doze-dev/doze">doze on GitHub</a> to hear about it first.</p></div>
+        </div>
+        <div class="tool">
+          <div class="text"><h2 class="h25 lockup"><img src="/brand/doze-broker.svg" alt="" width="56" height="56" />Only the Kafka broker</h2><p>This one is here already: one small program, <code>doze-broker.exe</code>, for x86-64.</p><p class="small"><a href="/docs/kafka/alone/">How to use it</a></p></div>
+          <div class="text"><a class="btn" href={`${broker.base}/${broker.files["windows-x86_64"].file}`}>Download the zip</a><p class="small">Unzip it and run <code>.\doze-broker.exe</code>. It isn’t signed, so Windows may warn the first time.</p></div>
+        </div>
       </div>
     </div>
   </section>
+
   <section class="on-paper">
     <div class="w stack">
       <h2>When you first open it</h2>
@@ -34,18 +112,29 @@ const engine = "brew install doze-dev/tap/doze-containers";
       </ol>
     </div>
   </section>
-  <section class="on-violet">
-    <div class="w half">
-      <div class="text"><h2>Only want the containers?</h2><p>The engine comes on its own too, and it’s out now. Its command is <code>dzc</code>. This early release isn’t signed by Apple yet, so Homebrew is the easy way to get it on a Mac.</p><p><a href="https://github.com/doze-dev/doze-containers/releases">Files for Linux and the Mac</a></p></div>
-      <pre class="term">{`$ ${engine}
-$ dzc install
-$ dzc run -d -p 8080:80 nginx`}</pre>
-    </div>
-  </section>
-  <section class="on-yellow">
-    <div class="w half">
-      <div class="text"><h2>Or only the broker?</h2><p>One small program for the Mac or Linux, and nothing beside it. Start it, and point your Kafka clients at it.</p></div>
-      <div><a class="btn" href="https://github.com/doze-dev/doze-broker/releases">Get doze-broker</a></div>
-    </div>
-  </section>
 </Page>
+<style>
+  .systems { border: 0; margin: 0; padding: 6px; display: flex; width: fit-content; max-width: 100%; gap: 4px; background: #ffffff4d; border-radius: 14px; }
+  .systems label { position: relative; font: 700 19px/1 var(--sans); padding: 17px 26px; border-radius: 10px; cursor: pointer; white-space: nowrap; }
+  .systems label:hover { background: #ffffff66; }
+  .systems label:has(:checked) { background: var(--ink); color: #fff; }
+  .systems label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .systems input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  @media (max-width: 480px) { .systems { width: 100%; } .systems label { flex: 1; text-align: center; padding: 16px 8px; font-size: 17px; } }
+  .ways-in { padding-block: clamp(24px, 3vw, 48px); }
+  [data-for] { display: none; }
+  :global(main:has([value="mac"]:checked)) [data-for="mac"], :global(main:has([value="linux"]:checked)) [data-for="linux"], :global(main:has([value="windows"]:checked)) [data-for="windows"] { display: block; }
+  .tool { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px 64px; padding-block: clamp(32px, 4vw, 56px); border-bottom: 1px solid #1a101626; align-items: start; }
+  .tool:last-child { border-bottom: 0; }
+  .tool .text { gap: 14px; }
+  .commands { display: grid; gap: 28px; }
+  h4 { margin: 0; font-size: 17px; font-weight: 700; }
+  @media (max-width: 860px) { .tool { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<script>
+  // Opens on the visitor's own system; a link such as /download/#linux wins.
+  const pick = (id: string) => { const r = document.querySelector<HTMLInputElement>(`input[name="system"][value="${CSS.escape(id)}"]`); if (r) r.checked = true; return !!r; };
+  const agent = navigator.userAgent;
+  if (!pick(location.hash.slice(1))) pick(/Windows/.test(agent) ? "windows" : /Linux|X11/.test(agent) && !/Android/.test(agent) ? "linux" : "mac");
+  for (const r of document.querySelectorAll<HTMLInputElement>('input[name="system"]')) r.addEventListener("change", () => history.replaceState(null, "", `#${r.value}`));
+</script>

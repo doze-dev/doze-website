@@ -1,21 +1,25 @@
 ---
 title: Use it without doze
-lead: doze-cloud is one program. Build it, start it, and point the AWS tools at it.
+lead: doze-cloud is one program. Install it, start it, and point the AWS tools at it.
 ---
 
 If you have doze, use [a block in your project](/docs/aws/in-a-project/) instead. This page is for running it by hand.
 
-## Build it
+## Install it
 
-There's nothing to download yet. You need [Rust](https://rustup.rs) and git:
+On a Mac with Apple silicon, or on Linux:
 
 ```sh
-$ git clone https://github.com/doze-dev/doze-cloud
-$ cd doze-cloud
-$ cargo build --release -p doze-cloud
+$ curl -fsSL https://doze-dev.com/install.sh | sh -s -- doze-cloud
 ```
 
-The first build takes a while. The result is one file, `target/release/doze-cloud`. Copy it to a folder on your `PATH`. The word after its name is the cloud it answers for: `doze-cloud aws`.
+Or with Homebrew, `brew install doze-dev/tap/doze-cloud`.
+
+The first puts the program under `~/.local`, checks that the download is the released one, and starts nothing. Run it again to update. On Linux it needs glibc 2.35, which Ubuntu 22.04, Debian 12, Fedora 36 and newer ones have.
+
+To do it by hand, take the file for your system from [the releases](https://github.com/doze-dev/doze-cloud/releases), check it against `checksums.txt`, and unpack it. On a Mac, fetch it with `curl`: it isn't notarised by Apple, and macOS refuses to open a copy that a browser downloaded.
+
+The word after the program's name is the cloud it answers for: `doze-cloud aws`.
 
 ## Start it
 

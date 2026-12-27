@@ -1,0 +1,60 @@
+{
+  "doze-containers": {
+    "version": "0.1.11",
+    "base": "https://github.com/doze-dev/doze-containers/releases/download/engine/v0.1.11",
+    "files": {
+      "darwin-arm64": {
+        "file": "doze-containers-0.1.11-darwin-arm64.tar.gz",
+        "sha256": "7ae0b0849ee29fd28605abea4e9892dc9343aa27e6bfaeeac1fa55e290a8f16d"
+      },
+      "linux-arm64": {
+        "file": "doze-containers-0.1.11-linux-arm64.tar.gz",
+        "sha256": "a521387753b33ee10568318795f3927679c6222494a4eada16342f3ba4d12d76"
+      },
+      "linux-x86_64": {
+        "file": "doze-containers-0.1.11-linux-x86_64.tar.gz",
+        "sha256": "b22f9b2e3e117449dc2f9021da94f16a62d8ad847f2d12a70ba4b92a15cb1edb"
+      }
+    }
+  },
+  "doze-broker": {
+    "version": "0.2.11",
+    "base": "https://github.com/doze-dev/doze-broker/releases/download/module/kafka/v0.2.11",
+    "files": {
+      "darwin-arm64": {
+        "file": "doze-broker_0.2.11_darwin_arm64.tar.gz",
+        "sha256": "fb1613606cb807f971e385e7d21a2b8e505437251d0b395a1e00c9126d7933fe"
+      },
+      "linux-arm64": {
+        "file": "doze-broker_0.2.11_linux_arm64.tar.gz",
+        "sha256": "b9ab793e3ab421f6e116c4e7dc51f7df35666ceb587c1b282d312442e17f865e"
+      },
+      "linux-x86_64": {
+        "file": "doze-broker_0.2.11_linux_amd64.tar.gz",
+        "sha256": "9434f524cf5bd1ed84a0d8107d3e04b27f07e10ce0bda96611de6aa3021c34ea"
+      },
+      "windows-x86_64": {
+        "file": "doze-broker_0.2.11_windows_amd64.zip",
+        "sha256": "8d6c5f5f008d0c5f9a2e949c8b336ab9fea546fd900dfa9447b3b1e73487f44a"
+      }
+    }
+  },
+  "doze-cloud": {
+    "version": "0.3.17",
+    "base": "https://github.com/doze-dev/doze-cloud/releases/download/module/aws/v0.3.17",
+    "files": {
+      "darwin-arm64": {
+        "file": "doze-cloud_0.3.17_darwin_arm64.tar.gz",
+        "sha256": "13a9e92c00d1ca9c120f255f30c8ae14189f33f9a222ec868ed70ce7bc0b2198"
+      },
+      "linux-arm64": {
+        "file": "doze-cloud_0.3.17_linux_arm64.tar.gz",
+        "sha256": "c80b0f3bc52d942fdf84033948c16f45cd8906c18386345f0f6729a420444de7"
+      },
+      "linux-x86_64": {
+        "file": "doze-cloud_0.3.17_linux_amd64.tar.gz",
+        "sha256": "c9e07a0ab832931277630a0740de0dd94002ca97cf74217e9418e1f02de4b903"
+      }
+    }
+  }
+}
