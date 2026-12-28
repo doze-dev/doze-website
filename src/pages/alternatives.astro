@@ -105,10 +105,10 @@ const elsewhere = [
       </table></div>
       <Beside pairs={aws} us="doze-cloud" them="Floci" more={["AWS Emulator"]} />
       <div class="half told">
-        <p><b>Where the others win:</b> they have far more services. And if your code needs RDS or ElastiCache, Floci starts a real Postgres or Valkey for it. We don’t offer either one. In doze you’d put a Postgres in your project instead.</p>
-        <p><b>What this doesn’t say:</b> which one is fastest. We’ll add that when we’ve timed it properly. The other two were keeping your files in memory, so part of what they used is your own data. Floci can save them to disk instead.</p>
+        <p><b>Where the others win:</b> they have far more services, and they save small things faster. And if your code needs RDS or ElastiCache, Floci starts a real Postgres or Valkey for it. We don’t offer either one. In doze you’d put a Postgres in your project instead.</p>
+        <p><b>About saving:</b> we always write to disk, so your data is there after a restart. The other two were keeping it in memory, which is part of the memory they used. Floci can save to disk too. Then it takes longer than we do for SQS and DynamoDB, and is still faster for small files in S3.</p>
       </div>
-      <p class="small">27 December 2026: doze-cloud, Floci 2.7.0 and AWS Emulator 1.0.1401, each alone in a Linux container on an M5 Max, the middle of five rounds. We haven’t measured LocalStack. <a href="https://github.com/doze-dev/doze-cloud/blob/main/docs/compare/aws.md">The method, every reading and how to repeat it</a></p>
+      <p class="small">28 December 2026: doze-cloud 0.3.18, Floci 2.7.0 and AWS Emulator 1.0.1401, each alone in a Linux container on an M5 Max, the middle of five rounds. We haven’t measured LocalStack. <a href="https://github.com/doze-dev/doze-cloud/blob/main/docs/compare/aws.md">The method, every reading and how to repeat it</a></p>
     </div>
   </section>
 
