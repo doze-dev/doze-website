@@ -19,8 +19,12 @@ export const kafka: Pair[] = [
   { what: "Reading 1 KB records, time per million", ours: 0.52, theirs: 0.97, oursSaid: "0.52 s", theirsSaid: "0.97 s" },
   { what: "Creating 3,000 partitions", ours: 232, theirs: 80, oursSaid: "232 ms", theirsSaid: "80 ms" },
 ];
-/** 27 December 2026: doze-cloud, Floci 2.7.0 and AWS Emulator 1.0.1401, each alone in a Linux container, the middle of five rounds. The work: about 16,000 small calls and 20 files of 5 MB on S3, SQS and DynamoDB. */
+/** 28 December 2026: doze-cloud 0.3.18, Floci 2.7.0 and AWS Emulator 1.0.1401, each alone in a Linux container, the middle of five rounds. The work: about 16,000 small calls and 20 files of 5 MB on S3, SQS and DynamoDB. */
 export const aws: Pair[] = [
-  { what: "Memory while idle", ours: 13, theirs: 199, oursSaid: "13 MB", theirsSaid: "199 MB", more: [{ n: 505, said: "505 MB" }] },
-  { what: "Memory after the same work", ours: 21, theirs: 487, oursSaid: "21 MB", theirsSaid: "487 MB", more: [{ n: 860, said: "860 MB" }] },
+  { what: "Memory while idle", ours: 14, theirs: 210, oursSaid: "14 MB", theirsSaid: "210 MB", more: [{ n: 505, said: "505 MB" }] },
+  { what: "Memory after the same work", ours: 21, theirs: 500, oursSaid: "21 MB", theirsSaid: "500 MB", more: [{ n: 852, said: "852 MB" }] },
+  { what: "From start to first answer", ours: 15, theirs: 116, oursSaid: "15 ms", theirsSaid: "116 ms", more: [{ n: 342, said: "342 ms" }] },
+  { what: "Reading an item from DynamoDB", ours: 0.10, theirs: 0.24, oursSaid: "0.10 ms", theirsSaid: "0.24 ms", more: [{ n: 0.21, said: "0.21 ms" }] },
+  { what: "Sending a message with SQS", ours: 0.31, theirs: 0.23, oursSaid: "0.31 ms", theirsSaid: "0.23 ms", more: [{ n: 0.21, said: "0.21 ms" }] },
+  { what: "Saving a small file to S3", ours: 0.81, theirs: 0.26, oursSaid: "0.81 ms", theirsSaid: "0.26 ms", more: [{ n: 0.35, said: "0.35 ms" }] },
 ];
